@@ -57,7 +57,7 @@ export default async function Project({params}){
  if(projectUrlSegment(project)!==segment)permanentRedirect(projectHref(project));
  const id=project.id;
  const p=applyFieldVisibility({...project,name:listingName(project)});
- const visibility=projectSections(p),related=(all||[]).filter(v=>v.id!==id).sort((a,b)=>Number(b.mode===p.mode)-Number(a.mode===p.mode)).slice(0,12);
+ const visibility=projectSections(p),related=(all||[]).filter(v=>v.id!==id).map(cardProject).sort((a,b)=>Number(b.mode!=null&&b.mode===p.mode)-Number(a.mode!=null&&a.mode===p.mode)).slice(0,12);
  const editorial=visibility.overview&&fieldVisibility(project.fieldVisibility).editorial?projectEditorial(p,visibility):null;
  const guide=guides.find(item=>guideProjectIds(item).includes(id));
  const purchaseTool=p.mode==='New launch'&&['Residential','Commercial under HDA'].includes(p.titleType)
@@ -106,6 +106,6 @@ export default async function Project({params}){
 
   {visibility.enquiry&&<section className="project-story-contact"><div className="project-story-section project-story-contact-grid"><div className="project-story-contact-copy" data-reveal><span className="eyebrow">PROJECT ENQUIRIES</span><h2>Ask about<br/>a viewing.</h2><p>Contact Hauszy to confirm the latest price and available units for {p.name}, or request a viewing time.</p><span className="project-story-contact-location"><Icon name="mapPin"/>{hasProjectInfo(p.location)?p.location:'Penang'}</span></div><EnquiryCard project={p} agent={{name:String(profile?.name||'').trim(),ren:profile?.ren||'',agency:profile?.agency||'',portrait:safeUrl(profile?.portrait)?profile.portrait:'',whatsapp:whatsappNumber(profile)}}/></div></section>}
   {visibility.video&&videoSource(p.videoUrl)&&<FloatingVideo url={p.videoUrl} name={p.name}/>}
-  {visibility.related&&related.length>0&&<section className="project-story-section project-story-related" id="keep-exploring"><SectionHeading label="KEEP EXPLORING" title={<>Another place.<br/>Another possibility.</>}><Link className="project-story-pill" href="/projects">All Penang projects <Icon name="arrowUpRight"/></Link></SectionHeading><RelatedProjectGrid projects={related.map(cardProject)}/></section>}
+  {visibility.related&&related.length>0&&<section className="project-story-section project-story-related" id="keep-exploring"><SectionHeading label="KEEP EXPLORING" title={<>Another place.<br/>Another possibility.</>}><Link className="project-story-pill" href="/projects">All Penang projects <Icon name="arrowUpRight"/></Link></SectionHeading><RelatedProjectGrid projects={related}/></section>}
  </ProjectStory>;
 }

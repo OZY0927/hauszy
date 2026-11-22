@@ -8,6 +8,7 @@ import CardPhoto from './ProjectCardPhoto';
 import {listingName} from '../lib/project';
 import {HOT_PROJECT_LIMIT} from '../lib/featured-projects';
 import {penangOutline,penangViewBox} from '../lib/penang-outline';
+import {placeStep} from '../lib/place-step';
 
 // Landmark renders that float around the hero wordmark (x/y in % of the hero, w in vw, r = resting rotation).
 const HERO_LANDMARKS=[
@@ -70,7 +71,7 @@ export default function PenangHome({featuredProjects=[],popularProjects=false}){
  const root=useRef(null),placeTabs=useRef(null),playButton=useRef(null),closeFilm=useRef(null);
  const hotProjects=featuredProjects.slice(0,HOT_PROJECT_LIMIT),ringCount=hotProjects.length||ARC_PHOTOS.length;
  const [place,setPlace]=useState(0),[playing,setPlaying]=useState(false);
- const current=PLACES[place];
+ const current=PLACES[place]??PLACES[0];
  useEffect(()=>{if(playing)closeFilm.current?.focus({preventScroll:true})},[playing]);
  // Keep the active place tab visible in the (horizontally scrolling) row as scroll steps through places.
  useEffect(()=>{
@@ -121,6 +122,9 @@ export default function PenangHome({featuredProjects=[],popularProjects=false}){
   measure();
   const update=()=>{
    frame=0;const reduced=media.matches;
+   // A hidden or just-opening tab can report a zero viewport height; every value below divides by it, so wait for a
+   // real measurement (resize/visibilitychange re-measure) rather than writing NaN into state and styles.
+   if(!(vh>0)){measure();if(!(vh>0))return}
    // Read every box first, then write: mixing the two forced a fresh layout several times per frame.
    const heroTop=hero.getBoundingClientRect().top,placesTop=places.getBoundingClientRect().top,arcBox=arc.getBoundingClientRect();
    const mBox=firstMoment?.getBoundingClientRect(),deckTop=momentsSection.getBoundingClientRect().top;
@@ -134,9 +138,11 @@ export default function PenangHome({featuredProjects=[],popularProjects=false}){
    // Places: rises over the hero, then stays pinned while each half-screen of scroll steps to the next place.
    dome(placesStage,reduced?1:clamp((vh-placesTop)/vh));
    if(!reduced){
-    const raw=-placesTop/(vh*.5),idx=Math.min(PLACES.length-1,Math.max(0,Math.floor(raw)));
-    set(places,'--hh-step',clamp(raw-idx).toFixed(3));
-    if(idx!==placeRef.current&&performance.now()>lockUntil.current){placeRef.current=idx;setPlace(idx)}
+    const stepAt=placeStep(placesTop,vh,PLACES.length);
+    if(stepAt){const {idx,step}=stepAt;
+     set(places,'--hh-step',step.toFixed(3));
+     if(idx!==placeRef.current&&performance.now()>lockUntil.current){placeRef.current=idx;setPlace(idx)}
+    }
    }else set(places,'--hh-step','.5');
    // Arc: rises over the pinned places, then the sticky stage turns the ring of photos.
    const arcIn=reduced?1:clamp((vh-arcBox.top)/vh);
@@ -206,6 +212,7 @@ export default function PenangHome({featuredProjects=[],popularProjects=false}){
   };
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
   const resize=()=>{measure();schedule()};
+  const visible=()=>{if(document.visibilityState==='visible')resize()};
   const pointer=event=>{
    if(event.pointerType!=='mouse'||media.matches)return;
    hero.style.setProperty('--hh-mx',((event.clientX/innerWidth)*2-1).toFixed(3));
@@ -222,8 +229,8 @@ export default function PenangHome({featuredProjects=[],popularProjects=false}){
    idle(next);
   };
   if(document.readyState==='complete')warm();else addEventListener('load',warm,{once:true});
-  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',resize);media.addEventListener('change',schedule);hero.addEventListener('pointermove',pointer);
-  return()=>{warmCancelled=true;removeEventListener('load',warm);cancelAnimationFrame(frame);probe.remove();removeEventListener('scroll',schedule);removeEventListener('resize',resize);media.removeEventListener('change',schedule);hero.removeEventListener('pointermove',pointer)};
+  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',resize);document.addEventListener('visibilitychange',visible);media.addEventListener('change',schedule);hero.addEventListener('pointermove',pointer);
+  return()=>{warmCancelled=true;removeEventListener('load',warm);cancelAnimationFrame(frame);probe.remove();removeEventListener('scroll',schedule);removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visible);media.removeEventListener('change',schedule);hero.removeEventListener('pointermove',pointer)};
  },[]);
 
  // Tabs stay usable: picking one scrolls the pinned section to that place's step.
