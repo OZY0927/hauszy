@@ -405,6 +405,7 @@ img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;user-select
 .project-catalog .catalog-filters label{width:100%;border:0;flex:none;font-size:var(--text-label);letter-spacing:1.3px;line-height:1.6}
 .project-catalog .catalog-filters .location input{width:100%;padding:13px 12px;margin-top:10px;background:var(--paper);border:1px solid transparent;border-radius:6px;font-size:var(--text-small)}
 .project-catalog .catalog-filters .location input:focus{border-color:var(--secondary)}
+.project-catalog .catalog-filters .location .location-suggest{margin-top:10px}
 .catalog-types{border:0;padding:0;margin:0;min-width:0}.catalog-types legend{font-size:var(--text-label);letter-spacing:1.3px;color:var(--muted);padding:0;margin-bottom:12px}
 .catalog-type-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .catalog-type-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px 3px;min-height:86px;background:color-mix(in srgb,var(--paper) 47.8%,transparent);border:1px solid transparent;border-radius:7px;color:var(--muted);transition:background .18s,color .18s,border-color .18s}

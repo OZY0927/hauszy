@@ -167,15 +167,18 @@ body:has(.hz-header.is-expanded) .catalog-floating-trigger:not(:focus){opacity:0
  .catalog-top.project-catalog .catalog-filters form,.catalog-top.project-catalog .catalog-filters.is-open form,.catalog-tools-compact.project-catalog .catalog-filters:not(.is-open) form,.catalog-top .catalog-filters form>*,.catalog-top .catalog-filters.is-open form>*,.catalog-floating-trigger>.icon{transition:none;transform:none}
 }
 
-/* The icon opens a right-hand sidebar; the original toolbar keeps its inline panel. */
+/* Filters always open as a right-hand sidebar, from the toolbar button or the floating icon. */
 .catalog-sidebar-backdrop{position:fixed;inset:0;z-index:1100;width:100%;height:100dvh;padding:0;border:0;border-radius:0;background:color-mix(in srgb,var(--ink) 34.9%,transparent);backdrop-filter:blur(4px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .4s}
 .catalog-sidebar-backdrop.is-open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s ease,visibility 0s}
 .catalog-sidebar-backdrop:hover{filter:none}
-.catalog-tools-compact.project-catalog .catalog-filters.is-open{z-index:1200}
-.catalog-tools-compact.project-catalog .catalog-filters form{display:flex;flex-direction:column;position:fixed;inset:0 0 0 auto;width:min(460px,100%);height:100dvh;max-height:100dvh;max-width:none;margin:0;padding:28px;gap:24px;border:0;border-left:1px solid var(--line);border-radius:24px 0 0 24px;box-shadow:-16px 0 60px color-mix(in srgb,var(--ink) 14.9%,transparent);transform-origin:right center;transform:translateX(100%);opacity:1;transition:transform .4s cubic-bezier(.22,1,.36,1),visibility 0s .4s}
-.catalog-tools-compact.project-catalog .catalog-filters:not(.is-open) form{transform:translateX(100%)}
-.catalog-tools-compact.project-catalog .catalog-filters.is-open form{transform:translateX(0);transition:transform .45s cubic-bezier(.22,1,.36,1),visibility 0s}
-.catalog-tools-compact .catalog-filters form>*{grid-column:auto!important;grid-row:auto!important;flex:none;width:100%}
+.catalog-sidebar-mode.project-catalog .catalog-filters.is-open{z-index:1200}
+/* <main> isolates its children, so lift it over the fixed site header while the sidebar is open (and until it has slid away). */
+main:has(.catalog-sidebar-mode){transition:z-index 0s .45s}
+main:has(.catalog-sidebar-mode .catalog-filters.is-open){z-index:1100;transition:none}
+.catalog-sidebar-mode.project-catalog .catalog-filters form{display:flex;flex-direction:column;position:fixed;inset:0 0 0 auto;width:min(460px,100%);height:100dvh;max-height:100dvh;max-width:none;margin:0;padding:28px;gap:24px;border:0;border-left:1px solid var(--line);border-radius:24px 0 0 24px;box-shadow:-16px 0 60px color-mix(in srgb,var(--ink) 14.9%,transparent);transform-origin:right center;transform:translateX(100%);opacity:1;transition:transform .4s cubic-bezier(.22,1,.36,1),visibility 0s .4s}
+.catalog-sidebar-mode.project-catalog .catalog-filters:not(.is-open) form{transform:translateX(100%)}
+.catalog-sidebar-mode.project-catalog .catalog-filters.is-open form{transform:translateX(0);transition:transform .45s cubic-bezier(.22,1,.36,1),visibility 0s}
+.catalog-sidebar-mode .catalog-filters form>*{grid-column:auto!important;grid-row:auto!important;flex:none;width:100%}
 .catalog-sidebar-heading{position:sticky;top:-28px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 0 18px;background:var(--paper);border-bottom:1px solid var(--line)}
 .catalog-sidebar-heading .eyebrow{font-size:var(--text-caption);letter-spacing:.13em}
 .catalog-sidebar-heading h2{font-family:var(--font-site);font-size:var(--text-subheading);font-weight:500;line-height:1.2;letter-spacing:-.035em;margin:10px 0 0}
@@ -185,12 +188,12 @@ body:has(.hz-header.is-expanded) .catalog-floating-trigger:not(:focus){opacity:0
 .catalog-tools-compact .catalog-floating-options .catalog-collection-tabs{width:100%;margin:0}
 .catalog-tools-compact .catalog-floating-options .catalog-floating-sort{width:0;flex:1}
 .catalog-tools-compact .catalog-floating-sort>select{width:100%;min-width:0}
-.catalog-tools-compact .catalog-apply-filters{justify-content:space-between}
-@media(max-width:560px){.catalog-tools-compact.project-catalog .catalog-filters form{padding:22px;border-radius:18px 0 0 18px}.catalog-sidebar-heading{top:-22px}}
-@media(prefers-reduced-motion:reduce){.catalog-sidebar-backdrop,.catalog-sidebar-backdrop.is-open,.catalog-tools-compact.project-catalog .catalog-filters form,.catalog-tools-compact.project-catalog .catalog-filters:not(.is-open) form,.catalog-tools-compact.project-catalog .catalog-filters.is-open form{transition:none}}
+.catalog-sidebar-mode .catalog-apply-filters{justify-content:space-between}
+@media(max-width:560px){.catalog-sidebar-mode.project-catalog .catalog-filters form{padding:22px;border-radius:18px 0 0 18px}.catalog-sidebar-heading{top:-22px}}
+@media(prefers-reduced-motion:reduce){.catalog-sidebar-backdrop,.catalog-sidebar-backdrop.is-open,.catalog-sidebar-mode.project-catalog .catalog-filters form,.catalog-sidebar-mode.project-catalog .catalog-filters:not(.is-open) form,.catalog-sidebar-mode.project-catalog .catalog-filters.is-open form{transition:none}}
 
 /* Global forms wrap on mobile. A height-constrained sidebar must never create columns. */
-.catalog-top.catalog-tools-compact .catalog-filters form.catalog-filter-sidebar{
+.catalog-top.catalog-sidebar-mode .catalog-filters form.catalog-filter-sidebar{
  display:flex;
  flex-flow:column nowrap;
  align-items:stretch;

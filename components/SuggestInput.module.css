@@ -1,0 +1,44 @@
+/* Styled suggestion list for free-text filters (location, developer). Warm paper popover in the site palette. */
+.field{position:relative;display:block;width:100%}
+/* Lift the whole filter group while open: neighbouring groups animate in and form their own stacking layers. */
+:global(label):has(> .field[data-open]),.field[data-open]{position:relative;z-index:60}
+.field>input{width:100%;margin-top:0!important;padding-right:72px!important;text-overflow:ellipsis}
+.field>input::-webkit-search-cancel-button{display:none}
+
+.controls{position:absolute;right:6px;top:0;bottom:0;display:flex;align-items:center;gap:2px;pointer-events:none}
+.clear,.toggle{pointer-events:auto;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer;transition:background-color .15s,color .15s,transform .2s}
+.clear:hover,.toggle:hover{background:var(--line);color:var(--ink)}
+.clear:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.clear :global(.icon){width:15px;height:15px}
+.toggle :global(.icon){width:17px;height:17px}
+.field[data-open] .toggle{transform:rotate(180deg);color:var(--primary)}
+
+.panel{position:absolute;z-index:60;letter-spacing:normal;text-transform:none;left:0;right:0;top:calc(100% + 8px);display:flex;flex-direction:column;max-height:min(320px,55vh);overflow:hidden;
+ background:var(--paper);border:1px solid var(--line-strong);border-radius:14px;
+ box-shadow:0 18px 40px -18px rgba(53,42,37,.38),0 2px 6px rgba(53,42,37,.06);
+ animation:suggest-in .16s ease-out;transform-origin:top center}
+.panel[hidden]{display:none}
+@keyframes suggest-in{from{opacity:0;transform:translateY(-4px) scale(.985)}to{opacity:1;transform:none}}
+
+.meta{margin:0;padding:11px 16px 9px;border-bottom:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+.list{list-style:none;margin:0;padding:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.list::-webkit-scrollbar{width:6px}
+.list::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:3px}
+
+.option{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:9px;color:var(--ink);font-size:var(--text-small);line-height:1.3;cursor:pointer;user-select:none;transition:background-color .12s}
+.option[data-active]{background:color-mix(in srgb,var(--secondary) 26%,var(--paper))}
+.option[aria-selected=true]{font-weight:700}
+
+.pin{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--secondary) 22%,var(--paper));color:var(--primary);transition:background-color .12s,color .12s}
+.option .pin :global(.icon){width:15px;height:15px;color:inherit}
+.option[data-active] .pin,.option[aria-selected=true] .pin{background:var(--primary);color:var(--paper)}
+
+.name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.name mark{background:none;color:var(--primary);font-weight:800}
+
+.count{flex:none;min-width:26px;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--muted);font-size:11px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.tick{flex:none;display:grid;place-items:center;color:var(--primary)}
+.tick :global(.icon){width:16px;height:16px}
+
+@media (prefers-reduced-motion:reduce){.panel{animation:none}.toggle{transition:none}}

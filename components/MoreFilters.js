@@ -1,5 +1,6 @@
 'use client';
 import Icon from './Icon';
+import SuggestInput from './SuggestInput';
 // Extra listing filters (after PropertyGuru / iProperty): bedrooms, bathrooms, built-up size, tenure, construction
 // status, ready-by year, developer and new launches. `value` is a MORE_FILTERS object; `onChange` receives a patch.
 const BEDS=[['','Any'],['studio','Studio'],['1','1+'],['2','2+'],['3','3+'],['4','4+'],['5','5+']];
@@ -41,8 +42,7 @@ export default function MoreFilters({value,onChange,developers=[]}){
   </label>
   <label className="catalog-more-group">
    <span className="catalog-more-label"><Icon name="badgeCheck"/>DEVELOPER</span>
-   <input type="search" className="catalog-more-input" list="catalog-developers" placeholder="e.g. Eco World" value={value.developer} onChange={e=>onChange({developer:e.target.value})}/>
-   <datalist id="catalog-developers">{developers.map(d=><option key={d} value={d}/>)}</datalist>
+   <SuggestInput inputClassName="catalog-more-input" icon="badgeCheck" noun="developer" placeholder="e.g. Eco World" value={value.developer} onChange={developer=>onChange({developer})} options={developers.map(value=>({value}))}/>
   </label>
   <label className="catalog-more-group catalog-more-toggle">
    <input type="checkbox" checked={value.newLaunch} onChange={e=>onChange({newLaunch:e.target.checked})}/>
