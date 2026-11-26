@@ -1,0 +1,460 @@
+/* FAQ Drawer: a card-index drawer of questions in Hauszy's five-colour palette.
+   Every colour is one of the site tokens (globals.css), a mix of them, or one
+   with transparency; fallbacks keep the block whole outside the site. Rules are
+   scoped under .root so the page's own `.project-story p/h2` rules don't win. */
+
+.root {
+  --fd-ink: var(--ink, #352a25);
+  --fd-primary: var(--primary, #96351e);
+  --fd-sand: var(--secondary, #dbb98f);
+  --fd-muted: var(--muted, #77665b);
+  --fd-paper: var(--paper, #fcf8f2);
+  --fd-sh: 53 42 37; /* --ink as rgb channels, for shadows */
+  --fd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fd-font: var(--font-site, "Manrope", ui-sans-serif, system-ui, sans-serif);
+
+  /* The cabinet: warm sand metal, a darker recessed tray. */
+  --fd-face: color-mix(in srgb, var(--fd-sand) 34%, var(--fd-paper));
+  --fd-face-hi: color-mix(in srgb, var(--fd-sand) 16%, var(--fd-paper));
+  --fd-face-lo: color-mix(in srgb, var(--fd-sand) 60%, var(--fd-paper));
+  --fd-well: color-mix(in srgb, var(--fd-sand) 58%, var(--fd-muted) 12%);
+  --fd-hl: rgb(255 255 255 / 0.75);
+  --fd-drop: rgb(var(--fd-sh) / 0.26);
+
+  /* Index-card stock and its rules. */
+  --fd-card: var(--fd-paper);
+  --fd-type-2: var(--fd-muted);
+  --fd-rule: color-mix(in srgb, var(--fd-sand) 45%, transparent);
+  --fd-rule-2: color-mix(in srgb, var(--fd-primary) 35%, transparent);
+  --fd-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+
+  --fd-inset:
+    inset 0 3px 3px -2px rgb(var(--fd-sh) / 0.36),
+    inset 0 9px 12px -9px rgb(var(--fd-sh) / 0.3),
+    inset 0 0 0 1px rgb(var(--fd-sh) / 0.1),
+    0 1px 0 var(--fd-hl);
+
+  position: relative;
+  container: faq-drawer / inline-size;
+  interpolate-size: allow-keywords;
+  color: var(--fd-ink);
+  font-family: var(--fd-font);
+}
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+.root p {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ layout */
+.root .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.35fr);
+  gap: 40px clamp(40px, 6cqi, 104px);
+  align-items: start;
+}
+/* The head stays in view while cards are pulled, clear of the section nav. */
+.root .head {
+  position: sticky;
+  top: 120px;
+  padding-top: 34px;
+}
+.root .head h2 {
+  margin: 14px 0 0;
+  font-size: var(--text-section, clamp(2rem, 4cqi, 3rem));
+  text-wrap: balance;
+}
+.root .head > p:not(:first-child),
+.root .lead {
+  margin-top: 20px;
+  max-width: 36ch;
+  font-size: var(--text-small, 0.9375rem);
+  line-height: 1.8;
+  color: var(--fd-muted);
+  text-wrap: pretty;
+}
+.root .label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: var(--text-small, 0.9375rem);
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+.root .label span {
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+  background: var(--fd-primary);
+}
+.root .title {
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------------ the drawer */
+.root .drawer {
+  position: relative;
+  isolation: isolate;
+  padding: 12px 12px 0;
+  border-radius: 18px;
+  background: linear-gradient(170deg, var(--fd-face-hi), var(--fd-face) 45%);
+  box-shadow:
+    inset 0 1px 0 var(--fd-hl),
+    0 0 0 1px rgb(var(--fd-sh) / 0.08),
+    0 1px 1.5px rgb(var(--fd-sh) / 0.14),
+    0 18px 36px -22px rgb(var(--fd-sh) / 0.45);
+}
+/* The tray: a slim recess the cards stand in, dark under its back wall. */
+.root .tray {
+  display: grid;
+  padding: 40px 12px 16px;
+  border-radius: 11px 11px 4px 4px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--fd-well) 82%, var(--fd-ink)), var(--fd-well) 55%);
+  box-shadow: var(--fd-inset);
+}
+
+/* ------------------------------------------------------------------ a card */
+.root .card {
+  --shade: calc(var(--depth, 0) * 0.09);
+  position: relative;
+  margin-inline: calc(var(--depth, 0) * 5px);
+  border-radius: 5px 5px 2px 2px;
+  background:
+    linear-gradient(rgb(var(--fd-sh) / var(--shade)), rgb(var(--fd-sh) / var(--shade))),
+    var(--fd-fibre),
+    var(--fd-card);
+  color: var(--fd-ink);
+  /* The top edge catches the light; the card in front shades the one behind. */
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 2px 0 rgb(var(--fd-sh) / 0.04),
+    0 -1px 0 rgb(var(--fd-sh) / 0.1),
+    0 -7px 10px -5px var(--fd-drop);
+  transition:
+    transform 240ms var(--fd-ease),
+    box-shadow 240ms var(--fd-ease);
+}
+.root .card:first-child {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 -1px 0 rgb(var(--fd-sh) / 0.08);
+}
+.root .card:not([open]):hover {
+  transform: translateY(-3px);
+}
+/* Pulled: out of the drawer and above the rest, with room left for its tab. */
+.root .card {
+  scroll-margin-top: 140px; /* #anchor links land clear of the fixed header and section nav */
+}
+.root .card[open] {
+  z-index: 2;
+  margin-top: 9px;
+  transform: translateY(-12px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 -5px 9px -5px var(--fd-drop),
+    0 22px 30px -16px var(--fd-drop),
+    0 2px 3px rgb(var(--fd-sh) / 0.12);
+}
+
+/* The top edge: the index number and the question typed along it. */
+.root .edge {
+  display: grid;
+  grid-template-columns: 4.6ch minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 12px;
+  padding: 16px 18px 22px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--fd-ink); /* hosts often colour bare summary elements */
+  font-size: var(--text-control, 0.9375rem);
+  font-weight: 600;
+  line-height: 1.5;
+  border-radius: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.root .edge::-webkit-details-marker {
+  display: none;
+}
+.root .edge::marker {
+  content: "";
+}
+.root .edge:focus-visible {
+  outline: 2px solid var(--fd-primary);
+  outline-offset: -5px;
+}
+.root .card[open] .q,
+.root .edge:hover .q {
+  color: var(--fd-primary);
+}
+.root .no {
+  font-size: var(--text-caption, 0.8125rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--fd-type-2);
+  font-variant-numeric: tabular-nums;
+}
+.root .q {
+  /* An h3: undo the host's heading styles so it reads as the card's own type. */
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-wrap: pretty;
+  transition: color 240ms var(--fd-ease);
+}
+.root .mark {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  align-self: center;
+}
+.root .mark::before,
+.root .mark::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 5.25px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--fd-primary);
+}
+.root .mark::after {
+  transform: rotate(90deg);
+  transition: transform 240ms var(--fd-ease);
+}
+.root .card[open] .mark::after {
+  transform: rotate(0deg);
+}
+
+/* The tab stands up from the card's top edge at its station. */
+.root .tab {
+  position: absolute;
+  bottom: 100%;
+  left: calc(var(--tab-at, 0) * 100%);
+  height: 20px;
+  padding: 3px 11px 0;
+  border-radius: 6px 6px 0 0;
+  background:
+    linear-gradient(rgb(var(--fd-sh) / var(--shade)), rgb(var(--fd-sh) / var(--shade))),
+    var(--fd-fibre),
+    var(--fd-card);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 -4px 7px -4px var(--fd-drop);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fd-type-2);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* The face: the answer on ruled stock, under a double heading rule. */
+.root .card::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size 340ms var(--fd-ease),
+    content-visibility 340ms allow-discrete;
+}
+.root .card[open]::details-content {
+  block-size: auto;
+}
+.root .face {
+  margin: -8px 18px 0;
+  padding: 16px 0 22px calc(4.6ch + 12px);
+  border-top: 3px double var(--fd-rule-2);
+  background: repeating-linear-gradient(to bottom, transparent 0 27px, var(--fd-rule) 27px 28px) 0 20px / 100% calc(100% - 44px)
+    no-repeat;
+}
+.root .a {
+  max-width: 62ch;
+  font-size: var(--text-small, 0.9375rem);
+  line-height: 28px;
+  color: var(--fd-ink);
+  white-space: pre-line;
+}
+.root .filed {
+  margin-top: 26px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: right;
+  color: var(--fd-type-2);
+}
+
+/* ------------------------------------------------------------------ the drawer front */
+.root .front {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 0 -12px;
+  padding: 16px 0 18px;
+  border-radius: 0 0 18px 18px;
+  background: linear-gradient(to bottom, var(--fd-face-hi), var(--fd-face));
+  box-shadow:
+    inset 0 1px 0 var(--fd-hl),
+    inset 0 2px 0 rgb(var(--fd-sh) / 0.12),
+    0 -1px 0 rgb(var(--fd-sh) / 0.18);
+}
+/* A label holder: a pressed frame with a card slid into it. */
+.root .holder {
+  display: block;
+  padding: 3px;
+  border-radius: 4px;
+  background: linear-gradient(var(--fd-face-lo), var(--fd-face-hi));
+  box-shadow:
+    0 0 0 1px rgb(var(--fd-sh) / 0.22),
+    0 1px 0 var(--fd-hl),
+    inset 0 1px 1px rgb(var(--fd-sh) / 0.25);
+}
+.root .holderCard {
+  display: block;
+  min-width: 140px;
+  max-width: min(320px, 70cqi);
+  overflow: hidden;
+  padding: 3px 12px 2px;
+  border-radius: 1px;
+  background: var(--fd-fibre), var(--fd-card);
+  box-shadow: inset 0 1px 2px rgb(var(--fd-sh) / 0.22);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--fd-ink);
+}
+/* A cup pull: a half-round recess the fingers go into. */
+.root .pull {
+  display: block;
+  width: 108px;
+  height: 22px;
+  border-radius: 3px 3px 54px 54px / 3px 3px 22px 22px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--fd-well) 82%, var(--fd-ink)), var(--fd-well) 55%);
+  box-shadow: var(--fd-inset);
+}
+
+/* ------------------------------------------------------------------ ask */
+.root .ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-top: 28px;
+  padding-inline: 4px;
+}
+.root .note {
+  max-width: 44ch;
+  font-size: var(--text-small, 0.9375rem);
+  line-height: 1.7;
+  color: var(--fd-muted);
+}
+/* The one contrast key on the section, in the site's terracotta. */
+.root .key {
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: var(--text-control, 0.9375rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--fd-paper);
+  text-decoration: none;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.14), transparent 60%),
+    var(--fd-primary);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 3px 0 color-mix(in srgb, var(--fd-primary) 70%, var(--fd-ink)),
+    0 9px 14px -6px rgb(var(--fd-sh) / 0.4);
+  transition:
+    transform 80ms var(--fd-ease),
+    box-shadow 80ms var(--fd-ease);
+}
+.root .key:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 3px 5px rgb(var(--fd-sh) / 0.35),
+    0 0 0 color-mix(in srgb, var(--fd-primary) 70%, var(--fd-ink));
+}
+.root .key:focus-visible {
+  outline: 2px solid var(--fd-primary);
+  outline-offset: 4px;
+}
+
+/* ------------------------------------------------------------------ re-composed by the width it is given */
+@container faq-drawer (max-width: 959px) {
+  .root .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .root .head {
+    position: static;
+    padding-top: 0;
+    max-width: 640px;
+  }
+}
+@container faq-drawer (max-width: 559px) {
+  .root .drawer {
+    padding: 8px 8px 0;
+  }
+  .root .tray {
+    padding: 34px 6px 12px;
+  }
+  .root .card {
+    margin-inline: calc(var(--depth, 0) * 3px);
+  }
+  .root .edge {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 14px 14px 20px;
+  }
+  .root .no {
+    display: none;
+  }
+  .root .tab {
+    font-size: 0.625rem;
+    padding-inline: 8px;
+  }
+  .root .face {
+    margin-inline: 14px;
+    padding-left: 0;
+  }
+  .root .front {
+    margin-inline: -8px;
+  }
+  .root .ask {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .root .key {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root .card,
+  .root .q,
+  .root .mark::after,
+  .root .key,
+  .root .card::details-content {
+    transition: none;
+  }
+  .root .card:not([open]):hover {
+    transform: none;
+  }
+}

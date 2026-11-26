@@ -1,7 +1,7 @@
 import {ContainerScroll} from '../../../components/ui/container-scroll-animation';
 import HighlightNumber from '../../../components/HighlightNumber';
 import ProjectFacilities from '../../../components/ProjectFacilities';
-import {pageMetadata,projectStructuredData} from '../../../lib/seo';
+import {pageMetadata,projectStructuredData,faqAnchors} from '../../../lib/seo';
 import JsonLd from '../../../components/JsonLd';
 import Link from 'next/link';
 import {notFound,permanentRedirect} from 'next/navigation';
@@ -25,6 +25,7 @@ import ProjectScrollIntroduction from '../../../components/ProjectScrollIntroduc
 import ProjectDetails from '../../../components/ProjectDetails';
 import {fieldVisibility} from '../../../lib/project-sections';
 import {projectEditorial} from '../../../lib/project-editorial';
+import {FaqDrawer} from '../../../components/ui/faq-drawer';
 
 export async function generateStaticParams(){return []}
 function projectDescription(p){
@@ -63,9 +64,9 @@ export default async function Project({params}){
  const purchaseTool=p.mode==='New launch'&&['Residential','Commercial under HDA'].includes(p.titleType)
   ? ['/tools/upfront-cash-calculator/','Estimate upfront purchase costs']
   : p.titleType==='Residential'?['/tools/loan-calculator/','Estimate monthly loan repayments']:null;
- const sections=[...(visibility.overview||visibility.photos?[['overview','The project']]:[]),...(visibility.photos&&p.images.length?[['project-photos','Gallery']]:[]),...(visibility.details?[['details','Details']]:[]),...(visibility.units.length?[['units','Layouts']]:[]),...(visibility.facilities.length?[['amenities','Facilities']]:[]),...(visibility.location?[['location','Neighbourhood']]:[]),...(visibility.maintenance?[['maintenance','Charges']]:[]),...(visibility.showroom.length?[['showroom','Showroom']]:[])];
+ const sections=[...(visibility.overview||visibility.photos?[['overview','The project']]:[]),...(visibility.photos&&p.images.length?[['project-photos','Gallery']]:[]),...(visibility.details?[['details','Details']]:[]),...(visibility.units.length?[['units','Layouts']]:[]),...(visibility.facilities.length?[['amenities','Facilities']]:[]),...(visibility.location?[['location','Neighbourhood']]:[]),...(visibility.maintenance?[['maintenance','Charges']]:[]),...(visibility.showroom.length?[['showroom','Showroom']]:[]),...(visibility.faqs.length?[['faq','FAQs']]:[])];
  return <ProjectStory key={id} previewImages={[...(visibility.photos?p.images:[]),...visibility.units.flatMap(unit=>unit.floorPlanUrls),...visibility.showroom]}>
-  <JsonLd data={projectStructuredData(p,projectDescription(p))}/>
+  <JsonLd data={projectStructuredData(p,projectDescription(p),visibility.faqs)}/>
   <ProjectGallery photos={visibility.photos?p.images:[]} name={p.name} hero={{id:p.id,location:hasProjectInfo(p.location)?p.location:null,type:p.type,mode:p.mode,price:startingPrice(p),target:sections[0]?.[0]||(visibility.enquiry?'enquiry':null)}}/>
   <ProjectSectionNav sections={sections} enquiry={visibility.enquiry}/>
 
@@ -103,6 +104,13 @@ export default async function Project({params}){
   </section>}
 
   {visibility.showroom.length>0&&<section className="project-story-section project-story-showroom" id="showroom"><SectionHeading label="STEP INSIDE" title={<>Picture the<br/>possibilities.</>}><p>A look inside the showroom.</p></SectionHeading><ShowroomGallery photos={visibility.showroom} name={p.name}/><p className="project-story-fine-print">Showroom units are for illustration only and may include furnishings and finishes not included in the sale.</p></section>}
+
+  {visibility.faqs.length>0&&<section className="project-story-section project-story-faq" id="faq" aria-labelledby="project-faq-title">
+   <FaqDrawer items={visibility.faqs.map((faq,i)=>({...faq,id:faqAnchors(visibility.faqs)[i]}))} name={`faq-${id}`} drawer={`${p.name} · FAQ`}
+    heading={<><span className="eyebrow">FREQUENTLY ASKED</span><h2 id="project-faq-title">Questions about<br/>{p.name}.</h2><p>Answers to what buyers ask most about this project. Pull a card to read it.</p></>}
+    askNote={visibility.enquiry?'Not in the drawer? Ask Hauszy and we will confirm the details for you.':null}
+    askLabel="Ask a question" askHref={visibility.enquiry?'#enquiry':undefined}/>
+  </section>}
 
   {visibility.enquiry&&<section className="project-story-contact"><div className="project-story-section project-story-contact-grid"><div className="project-story-contact-copy" data-reveal><span className="eyebrow">PROJECT ENQUIRIES</span><h2>Ask about<br/>a viewing.</h2><p>Contact Hauszy to confirm the latest price and available units for {p.name}, or request a viewing time.</p><span className="project-story-contact-location"><Icon name="mapPin"/>{hasProjectInfo(p.location)?p.location:'Penang'}</span></div><EnquiryCard project={p} agent={{name:String(profile?.name||'').trim(),ren:profile?.ren||'',agency:profile?.agency||'',portrait:safeUrl(profile?.portrait)?profile.portrait:'',whatsapp:whatsappNumber(profile)}}/></div></section>}
   {visibility.video&&videoSource(p.videoUrl)&&<FloatingVideo url={p.videoUrl} name={p.name}/>}
