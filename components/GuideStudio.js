@@ -8,14 +8,12 @@ import {getFirebase,refreshSite,uploadPhoto} from '../lib/firebase-client';
 import {authErrorMessage} from '../lib/auth-errors';
 import {isAdminToken} from '../lib/admin-access';
 import {isPublicProject} from '../lib/publication';
-import {GUIDE_CATEGORIES,GUIDE_TOOLS,guideContent,guideHref,guidePath,guideProjectIds,guideRecords,relatedGuideProjects,suggestGuideSlug,validGuideSlug} from '../lib/guides';
-import {STARTER_GUIDES} from '../lib/starter-guides';
+import {GUIDE_CATEGORIES,GUIDE_TOOLS,guideContent,guideHref,guidePath,guideProjectIds,guideRecords,parseGuideJson,relatedGuideProjects,suggestGuideSlug,validGuideSlug} from '../lib/guides';
 import GuideArticle from './GuideArticle';
 import PhotoPicker from './PhotoPicker';
 import {Checkbox} from './ui/checkbox';
 import Icon from './Icon';
 
-const starterDrafts=STARTER_GUIDES.map(guide=>({...guide,isPublished:true,revision:0}));
 const blankGuide={title:'',slug:'',category:GUIDE_CATEGORIES[0],summary:'',body:'',author:'Hauszy',seoTitle:'',seoDescription:'',coverAlt:'',coverUrl:'',tools:[],sources:[]};
 const blankSource={label:'',url:'',checkedOn:''};
 const errorText=error=>error.code==='permission-denied'
@@ -27,11 +25,10 @@ async function saveGuide({slug,record,form,action}){
  if(!auth.currentUser||!isAdminToken(await auth.currentUser.getIdTokenResult()))throw Error('Administrator access required. Sign in again.');
  const draftRef=doc(db,'guideDrafts',slug);
  const liveRef=doc(db,'guidePublications',slug);
- const starter=starterDrafts.find(guide=>guide.slug===slug);
  const now=new Date().toISOString();
  const {draft,publication}=await runTransaction(db,async transaction=>{
   const saved=await transaction.get(draftRef);
-  const current=saved.data()||starter;
+  const current=saved.data();
   if(!record&&current)throw Error('That article URL is already in use.');
   if(record&&record.revision!==current?.revision)throw Error('This article changed in another session. Close the editor and reload the Guides list.');
   const versions=guideRecords({slug,form,current,action,now});
@@ -44,16 +41,14 @@ async function saveGuide({slug,record,form,action}){
 }
 
 export default function GuideStudio({projects}){
- const [records,setRecords]=useState(starterDrafts),[record,setRecord]=useState(undefined),[status,setStatus]=useState(''),[loading,setLoading]=useState(true),[pending,setPending]=useState('');
+ const [records,setRecords]=useState([]),[record,setRecord]=useState(undefined),[status,setStatus]=useState(''),[loading,setLoading]=useState(true),[pending,setPending]=useState('');
  const publicProjects=projects.filter(isPublicProject).sort((a,b)=>a.name.localeCompare(b.name));
  const fetchGuides=useCallback(async isCurrent=>{
   setLoading(true);setStatus('');
   try{
    const data=await getDocsFromServer(collection(getFirebase().db,'guideDrafts'));
    if(!isCurrent())return;
-   const all=new Map(starterDrafts.map(guide=>[guide.slug,guide]));
-   for(const draft of data.docs)all.set(draft.id,{...draft.data(),slug:draft.id});
-   setRecords([...all.values()]);
+   setRecords(data.docs.map(draft=>({...draft.data(),slug:draft.id})).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))));
   }catch(error){if(isCurrent())setStatus(errorText(error))}
   finally{if(isCurrent())setLoading(false)}
  },[]);
@@ -80,6 +75,7 @@ export default function GuideStudio({projects}){
   </div>
   {(status||loading)&&<div className="st-alert" role="status"><Icon name="info"/><p>{loading?'Loading guides…':status}</p></div>}
   <div className="st-card">
+   {!loading&&!records.length&&<p className="st-guide-empty">No articles yet. Select New article, then write one or paste it under Import from JSON.</p>}
    {records.map(guide=><article className="st-guide-row" key={guide.slug}>
     <div><span className="st-eyebrow">{guide.category}</span><h3>{guide.title}</h3><p>{guidePath(guide.slug)}</p></div>
     <span className={`st-pill${guide.isPublished?' good':''}`}>{guide.hasDraftChanges?'Published · Draft edits':guide.isPublished?'Published':'Draft'}</span>
@@ -104,6 +100,7 @@ function GuideEditor({record,projects,onClose,onSave}){
  const [editedSlug,setEditedSlug]=useState(false),[preview,setPreview]=useState(false),[device,setDevice]=useState('desktop');
  const [photo,setPhoto]=useState(()=>record?.coverUrl?[{url:record.coverUrl}]:[]);
  const [link,setLink]=useState(null),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);
+ const [json,setJson]=useState(''),[importNotice,setImportNotice]=useState('');
  useEffect(()=>{dialog.current.showModal()},[]);
  const change=(key,value)=>setForm(previous=>({...previous,[key]:value}));
  const selectedProjects=relatedGuideProjects(form,projects);
@@ -140,6 +137,19 @@ function GuideEditor({record,projects,onClose,onSave}){
   insert(`[${text}](<${url.replace(/[<>]/g,char=>encodeURIComponent(char))}>)`,selection.current);
   setLink(null);setStatus('');
  }
+ function importJson(){
+  try{
+   const {form:imported,unknown}=parseGuideJson(json);
+   const slug=record?record.slug:imported.slug;
+   setForm({...blankGuide,...imported,slug});setEditedSlug(true);
+   setPhoto(imported.coverUrl?[{url:imported.coverUrl}]:[]);setJson('');
+   setImportNotice([
+    'Imported. Review the article, then save a draft or publish.',
+    record&&imported.slug!==record.slug?`The URL stays ${guidePath(record.slug)}; an existing article’s URL can’t change.`:'',
+    unknown.length?`Ignored unknown fields: ${unknown.join(', ')}.`:'',
+   ].filter(Boolean).join(' '));
+  }catch(error){setImportNotice(error.message)}
+ }
  function updateSource(index,key,value){change('sources',form.sources.map((source,i)=>i===index?{...source,[key]:value}:source))}
  async function persist(action){
   if(busy)return;
@@ -166,6 +176,11 @@ function GuideEditor({record,projects,onClose,onSave}){
      <div className="st-toolbar"><div className="st-segment" aria-label="Preview width">{['desktop','mobile'].map(width=><button key={width} type="button" aria-pressed={device===width} onClick={()=>setDevice(width)}>{width==='desktop'?'Desktop':'Mobile'}</button>)}</div></div>
      <div className={`st-guide-preview${device==='mobile'?' is-mobile':''}`}><GuideArticle guide={{...form,coverUrl:photo[0]?.url}} projects={selectedProjects} preview/></div>
     </div>:<fieldset disabled={busy}>
+     <details className="st-card st-import"><summary><span><Icon name="table"/>Import from JSON</span><small>Optional<Icon name="chevronDown"/></small></summary><div className="st-card-body">
+      <p>Paste one article to fill every field below. Fields missing from the JSON are cleared. Accepted fields: slug, title, category, summary, body (Markdown), author, seoTitle, seoDescription, coverUrl, coverAlt, projectIds, tools and sources. Nothing is saved until you select Save draft or Publish.</p>
+      <label className="st-field" htmlFor="guide-json">Article JSON</label><textarea className="st-input" id="guide-json" rows={10} value={json} onChange={event=>setJson(event.target.value)} placeholder={'{"title": "What should I check before booking?", "summary": "…", "body": "## First question\\n\\nAnswer…"}'} spellCheck={false}/>
+      <div className="st-toolbar"><button type="button" className="st-btn" disabled={!json.trim()} onClick={importJson}><Icon name="table"/>Import JSON</button><p className="st-status" role="status">{importNotice}</p></div>
+     </div></details>
      <section className="st-card"><div className="st-card-head"><h3>Article details</h3></div><div className="st-card-body st-grid">
       <label className="st-field st-wide">Title<input maxLength={120} value={form.title} onChange={event=>{const title=event.target.value;setForm(previous=>({...previous,title,...(!record&&!editedSlug&&{slug:suggestGuideSlug(title)})}))}}/></label>
       <label className="st-field">URL ending<input readOnly={!!record} maxLength={80} value={form.slug} onChange={event=>{setEditedSlug(true);change('slug',event.target.value)}}/></label>

@@ -1,11 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {guideContent,guideHref,guideProjectIds,guideRecords,publishedGuides,relatedGuideProjects,suggestGuideSlug} from '../lib/guides.js';
-import {STARTER_GUIDES} from '../lib/starter-guides.js';
+import fs from 'node:fs';
+import {GUIDE_IMPORT_FIELDS,guideContent,guideHref,guideProjectIds,guideRecords,parseGuideJson,publishedGuides,relatedGuideProjects,suggestGuideSlug} from '../lib/guides.js';
+
+// The article import files double as fixtures, so every file is checked against the publish rules.
+const importDir=new URL('../guide-imports/',import.meta.url);
+const IMPORTS=fs.readdirSync(importDir).filter(name=>name.endsWith('.json')).sort().map(name=>({name,text:fs.readFileSync(new URL(name,importDir),'utf8')}));
+const GUIDE={...JSON.parse(IMPORTS.find(file=>file.name==='first-home-buyer-penang.json').text),publishedAt:'2026-11-20T04:00:00.000Z'};
 import {validateUploadRequest} from '../lib/storage-upload.js';
 
 test('draft edits stay private while published and withdrawn guides update the public collection',()=>{
- const original=STARTER_GUIDES[0],slug=original.slug;
+ const original=GUIDE,slug=original.slug;
  const current={...original,isPublished:true,revision:0};
  const form={...original,title:'A revised guide'};
  const now='2026-11-21T03:00:00.000Z';
@@ -14,7 +19,7 @@ test('draft edits stay private while published and withdrawn guides update the p
  assert.equal(draft.isPublished,true);
  assert.equal(draft.hasDraftChanges,true);
  assert.equal(draft.revision,1);
- assert.equal(publishedGuides(STARTER_GUIDES,[]).find(item=>item.slug===slug).title,original.title);
+ assert.equal(publishedGuides([{...original,status:'Published'}]).find(item=>item.slug===slug).title,original.title);
  const published=guideRecords({slug,form,current:draft,action:'publish',now});
  assert.equal(published.publication.publishedAt,original.publishedAt);
  assert.equal(published.publication.title,form.title);
@@ -23,7 +28,7 @@ test('draft edits stay private while published and withdrawn guides update the p
  const withdrawn=guideRecords({slug,current:published.draft,action:'withdraw',now});
  assert.deepEqual(withdrawn.publication,{status:'Withdrawn'});
  assert.equal(withdrawn.draft.body,form.body);
- assert.equal(publishedGuides(STARTER_GUIDES,[{slug,...withdrawn.publication}]).some(item=>item.slug===slug),false);
+ assert.equal(publishedGuides([{slug,...withdrawn.publication}]).some(item=>item.slug===slug),false);
 });
 
 test('article links and cover uploads accept Hauszy paths and safe URLs',()=>{
@@ -31,7 +36,7 @@ test('article links and cover uploads accept Hauszy paths and safe URLs',()=>{
  assert.equal(guideHref('/tools/upfront-cash-calculator/'),'/tools/upfront-cash-calculator/');
  assert.equal(guideHref('https://example.com/guide'), 'https://example.com/guide');
  for(const url of ['javascript:alert(1)','//example.com','/\\example.com','data:text/html,hello'])assert.equal(guideHref(url),'');
- const guide=STARTER_GUIDES[0];
+ const guide=GUIDE;
  assert.throws(()=>guideContent({...guide,coverAlt:''},true),/Describe the cover/);
  assert.throws(()=>guideContent({...guide,sources:[{label:'One',url:'https://example.com',checkedOn:'2026-02-29'}]},true),/valid source check date/);
  assert.equal(validateUploadRequest({folder:'guides/first-home-penang',contentType:'image/webp',size:128}).folder,'guides/first-home-penang');
@@ -39,7 +44,7 @@ test('article links and cover uploads accept Hauszy paths and safe URLs',()=>{
 });
 
 test('related projects preserve order, migrate older records and hide unavailable projects',()=>{
- const legacy={...STARTER_GUIDES[0],projectIds:undefined,projectId:'legacy-1'};
+ const legacy={...GUIDE,projectIds:undefined,projectId:'legacy-1'};
  assert.deepEqual(guideProjectIds(legacy),['legacy-1']);
  assert.deepEqual(guideContent(legacy,true).projectIds,['legacy-1']);
  assert.deepEqual(guideProjectIds({...legacy,projectIds:[]}),[]);
@@ -51,4 +56,30 @@ test('related projects preserve order, migrate older records and hide unavailabl
  const published=[{id:'a',name:'A'},{id:'b',name:'B'},{id:'c',name:'C'}];
  assert.deepEqual(relatedGuideProjects(publication,published).map(project=>project.name),['B','A']);
  assert.throws(()=>guideContent({...form,projectIds:['a','../hidden']},true),/Choose related projects/);
+});
+
+test('every article import file parses and is ready to publish',()=>{
+ assert.ok(IMPORTS.length>0);
+ for(const file of IMPORTS){
+  const {form,unknown}=parseGuideJson(file.text);
+  assert.deepEqual(unknown,[],file.name);
+  assert.equal(form.slug+'.json',file.name);
+  assert.doesNotThrow(()=>guideContent(form,true),file.name);
+ }
+});
+
+test('JSON import clears omitted fields, suggests a URL and rejects bad input',()=>{
+ const {form,unknown}=parseGuideJson(JSON.stringify({title:'Is a dual-key unit right for me?',body:'## Why\n\nBecause.',extra:1}));
+ assert.equal(form.slug,'is-a-dual-key-unit-right-for-me');
+ assert.equal(form.summary,'');assert.equal(form.author,'Hauszy');assert.deepEqual(form.sources,[]);
+ assert.deepEqual(unknown,['extra']);
+ assert.ok(GUIDE_IMPORT_FIELDS.every(key=>key in form));
+ assert.equal(parseGuideJson(JSON.stringify([{title:'One'}])).form.title,'One');
+ assert.throws(()=>parseGuideJson('{title:'),/not valid JSON/);
+ assert.throws(()=>parseGuideJson('[{},{}]'),/one article/);
+ assert.throws(()=>parseGuideJson('{"body":"x"}'),/Enter a title/);
+ assert.throws(()=>parseGuideJson('{"title":"T","slug":"Bad Slug"}'),/slug must/);
+ assert.throws(()=>parseGuideJson('{"title":"T","tools":["/elsewhere/"]}'),/tools must/);
+ assert.throws(()=>parseGuideJson('{"title":"T","category":"News"}'),/category/);
+ assert.throws(()=>parseGuideJson(JSON.stringify({title:'T',coverUrl:'javascript:alert(1)'})),/cover/);
 });

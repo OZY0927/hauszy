@@ -513,3 +513,4 @@ body:has(.studio){background:var(--surface-soft)}
 .st-guide-preview.is-mobile .guide-article-heading h1{font-size:34px}
 .st-guide-preview.is-mobile .guide-prose h2{font-size:24px}
 @media(max-width:640px){.st-guide-row{grid-template-columns:minmax(0,1fr) auto;padding:14px}.st-guide-row-actions{grid-column:1/-1}}
+.st-guide-empty{margin:0;padding:22px;color:var(--st-muted)}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PENANG_GUIDE_PATH,aboutStructuredData,getSiteUrl,homeStructuredData,pageMetadata,projectStructuredData,serializeJsonLd,toolStructuredData} from '../lib/seo.js';
+import {aboutStructuredData,getSiteUrl,homeStructuredData,pageMetadata,projectStructuredData,serializeJsonLd,toolStructuredData} from '../lib/seo.js';
 import {analyticsPage} from '../lib/analytics.js';
 import {publicationHold,isPublicProject} from '../lib/publication.js';
 import {buildProject} from '../lib/project-editor.js';
@@ -71,9 +71,7 @@ test('sourced project notes accept explicit edits and reject invalid URLs and da
  assert.equal(value.publicSummary,'Public summary.');
  assert.equal(value.sourcesCheckedOn,'2026-11-20');
 });
-test('home markup describes Penang and points to the Penang buying guide',async()=>{
- const {STARTER_GUIDES}=await import('../lib/starter-guides.js');
- const {guideContent,guidePath}=await import('../lib/guides.js');
+test('home markup describes Penang and points to the projects and guides',()=>{
  const previous=process.env.NEXT_PUBLIC_SITE_URL;
  process.env.NEXT_PUBLIC_SITE_URL='https://hauszy.example';
  try{
@@ -81,8 +79,6 @@ test('home markup describes Penang and points to the Penang buying guide',async(
   const place=graph.find(node=>node['@type']==='AdministrativeArea'),page=graph.find(node=>node['@type']==='WebPage');
   assert.equal(place.name,'Penang');assert.equal(page.about['@id'],place['@id']);
   assert.equal(graph.some(node=>node['@type']==='FAQPage'),false);
-  const guide=STARTER_GUIDES.find(item=>guidePath(item.slug)===PENANG_GUIDE_PATH);
-  assert.ok(guide);assert.ok(page.significantLink.includes('https://hauszy.example'+PENANG_GUIDE_PATH));
-  assert.doesNotThrow(()=>guideContent(guide,true));
+  assert.deepEqual(page.significantLink,['https://hauszy.example/projects/','https://hauszy.example/guides/']);
  }finally{if(previous===undefined)delete process.env.NEXT_PUBLIC_SITE_URL;else process.env.NEXT_PUBLIC_SITE_URL=previous}
 });
