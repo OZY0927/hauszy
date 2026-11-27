@@ -66,7 +66,7 @@ const arcSlot=rel=>{const t=Math.min(Math.abs(rel),3),i=Math.min(3*ARC_STEPS-1,M
 // Each landmark flies outward from the hero's centre (--dx/--dy) as the hero scrolls away.
 const floatStyle=(l,d)=>({'--x':l.x+'%','--y':l.y+'%','--w':l.w+'vw','--r':l.r+'deg','--d':d,'--dx':((l.x+l.w/2-50)/50).toFixed(2),'--dy':((l.y+12-50)/50).toFixed(2)});
 
-export default function PenangHome({featuredProjects=[],popularProjects=false,children}){
+export default function PenangHome({featuredProjects=[],popularProjects=false}){
  const root=useRef(null),placeTabs=useRef(null),playButton=useRef(null),closeFilm=useRef(null);
  const hotProjects=featuredProjects.slice(0,HOT_PROJECT_LIMIT),ringCount=hotProjects.length||ARC_PHOTOS.length;
  const [place,setPlace]=useState(0),[playing,setPlaying]=useState(false);
@@ -319,9 +319,6 @@ export default function PenangHome({featuredProjects=[],popularProjects=false,ch
    <div className="hh-tool-deck">{TOOLS.map((t,i)=><Link key={t.href} href={t.href} className="hh-tool"><span className="hh-tool-no">0{i+1}</span><h3>{t.title}</h3><p>{t.copy}</p><Icon name="arrowUpRight"/></Link>)}</div>
    </div>
   </section>
-
-  {/* Server-rendered Penang property primer (crawlable text + FAQ) */}
-  {children}
 
   {/* 6. Closing call to action: headline sharpens as landmarks fly in */}
   <section className="hh-final" aria-labelledby="hh-final-title">

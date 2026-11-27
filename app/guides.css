@@ -50,3 +50,7 @@
 .project-guide-link{margin:12px 0 0;font-size:var(--text-control)}
 .project-guide-link a{color:inherit;text-decoration:underline;text-underline-offset:.22em}
 @media(max-width:540px){.guides-grid{grid-template-columns:1fr}.guide-table :is(td,th){padding:9px 11px}}
+
+/* Guide tables read as text: override the global right-aligned table cells. */
+.guide-table :is(td,th){text-align:left;overflow-wrap:normal;word-break:normal;hyphens:manual}
+.guide-table table{min-width:600px}
