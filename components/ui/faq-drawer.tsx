@@ -124,7 +124,8 @@ export function FaqDrawer({
                       } as CSSProperties
                     }
                   >
-                    <summary className={styles.edge}>
+                    {/* data-sound: SiteSounds plays a paper page-flip for index cards. */}
+                    <summary className={styles.edge} data-sound="page">
                       <span className={styles.tab} aria-hidden="true">
                         {topic}
                       </span>

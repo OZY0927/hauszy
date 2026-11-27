@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {interactionSound,changeSound,navigationHoverTarget,playUISound} from '../lib/ui-sounds.js';
+import {PAPER_SOUNDS,interactionSound,changeSound,navigationHoverTarget,playUISound} from '../lib/ui-sounds.js';
 
 function element(selectors,attributes={},within=[]){
  return {matches:query=>query.split(',').some(s=>selectors.includes(s)),closest:query=>query.split(',').some(s=>within.includes(s)),getAttribute:name=>attributes[name],parentElement:{open:false}};
@@ -42,4 +42,25 @@ test('navigation hover sounds once on entry, ignoring child crossings and inert 
  item.closest=()=>({});
  assert.equal(navigationHoverTarget(target,null),null);
  assert.equal(navigationHoverTarget({closest:()=>null},null),null);
+});
+
+test('FAQ index cards play a paper page-flip that is quiet, short and cleans up',()=>{
+ const card=open=>({...element(['[data-sound="page"]','summary']),parentElement:{open}});
+ assert.equal(interactionSound(card(false)),'pageOpen');
+ assert.equal(interactionSound(card(true)),'pageClose');
+ assert.equal(interactionSound({...element(['summary']),parentElement:{open:false}}),'open');
+ for(const name of PAPER_SOUNDS){
+  const peaks=[],stops=[],nodes=[],buffers=[];
+  const parameter=()=>({setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(value){peaks.push(value)}});
+  const node=()=>{const n={frequency:parameter(),gain:parameter(),Q:parameter(),connect(){},disconnect(){this.disconnected=true},start(){},stop(at){stops.push(at)}};nodes.push(n);return n};
+  const context={currentTime:0,sampleRate:8000,destination:{},createGain:node,createBiquadFilter:node,createBufferSource:node,
+   createBuffer(channels,length){const data=new Float32Array(length);buffers.push(data);return {getChannelData:()=>data}}};
+  playUISound(context,name);playUISound(context,name);
+  assert.equal(buffers.length,1,'noise is generated once per context');
+  assert.ok(buffers[0].every(value=>Math.abs(value)<=1));
+  assert.ok(peaks.length&&peaks.every(value=>value<=.06));
+  assert.ok(stops.every(at=>at<.3));
+  nodes.filter(n=>n.onended).forEach(n=>n.onended());
+  assert.ok(nodes.every(n=>n.disconnected));
+ }
 });
