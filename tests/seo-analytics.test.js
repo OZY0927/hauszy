@@ -71,3 +71,17 @@ test('sourced project notes accept explicit edits and reject invalid URLs and da
  assert.equal(value.publicSummary,'Public summary.');
  assert.equal(value.sourcesCheckedOn,'2026-11-20');
 });
+test('home markup describes Penang and mirrors the visible Penang property FAQ',async()=>{
+ const {PENANG_FAQS,PENANG_AREAS}=await import('../lib/penang-guide.js');
+ const previous=process.env.NEXT_PUBLIC_SITE_URL;
+ process.env.NEXT_PUBLIC_SITE_URL='https://hauszy.example';
+ try{
+  const graph=homeStructuredData('Hauszy Penang','Browse Penang property projects.')['@graph'];
+  const place=graph.find(node=>node['@type']==='AdministrativeArea'),faq=graph.find(node=>node['@type']==='FAQPage'),page=graph.find(node=>node['@type']==='WebPage');
+  assert.equal(place.name,'Penang');assert.equal(page.about['@id'],place['@id']);assert.equal(page.hasPart['@id'],faq['@id']);
+  assert.equal(place.containsPlace.length,PENANG_AREAS.length);
+  assert.deepEqual(faq.mainEntity.map(q=>[q.name,q.acceptedAnswer.text]),PENANG_FAQS.map(f=>[f.question,f.answer]));
+  assert.equal(new Set(faq.mainEntity.map(q=>q['@id'])).size,PENANG_FAQS.length);
+  assert.ok(!serializeJsonLd(graph).includes('<'));
+ }finally{if(previous===undefined)delete process.env.NEXT_PUBLIC_SITE_URL;else process.env.NEXT_PUBLIC_SITE_URL=previous}
+});
