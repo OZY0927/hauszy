@@ -40,6 +40,18 @@ test('home, profile and tool markup share the site identity and only use supplie
   assert.equal(about.mainEntity.image,'https://hauszy.example/media/portrait.webp');
   assert.equal(about.mainEntity.identifier.value,'REN 12345');
   assert.equal(aboutStructuredData({name:'Public agent'}).mainEntity.worksFor,undefined);
+  const specialist=aboutStructuredData({name:'Public agent',bio:'Helps Penang buyers compare projects.'}).mainEntity;
+  assert.equal(specialist.jobTitle,'Penang Property Specialist');
+  assert.equal(specialist.description,'Helps Penang buyers compare projects.');
+  assert.deepEqual(specialist.areaServed.map(p=>p.name),['Penang Island, Malaysia','Seberang Perai, Penang, Malaysia']);
+  assert.ok(specialist.areaServed.every(p=>p['@type']==='Place'));
+  assert.ok(specialist.knowsAbout.includes('Penang property')&&specialist.knowsAbout.includes('Developer-direct projects'));
+  assert.equal(aboutStructuredData({name:'Public agent',jobTitle:'Negotiator'}).mainEntity.jobTitle,'Negotiator');
+  assert.equal(specialist.description===undefined,false);
+  assert.equal(aboutStructuredData({name:'Public agent'}).mainEntity.description,undefined);
+  assert.equal(specialist.sameAs,undefined);
+  assert.deepEqual(aboutStructuredData({name:'Public agent',sameAs:['https://example.com/profile']}).mainEntity.sameAs,['https://example.com/profile']);
+  assert.ok(!serializeJsonLd(aboutStructuredData({name:'Agent </script>',bio:'Needs <escaping>'})).includes('<'));
   const tool=toolStructuredData(pageMetadata('Loan estimator','Estimate repayments.','/tools/loan-calculator/'));
   assert.equal(tool.isPartOf['@id'],site['@id']);
   assert.equal(tool.breadcrumb.itemListElement[1].item,'https://hauszy.example/tools/loan-calculator/');
