@@ -2,7 +2,9 @@
 import {useEffect} from 'react';
 import {usePathname} from 'next/navigation';
 import {CONSENT_KEY} from '../lib/analytics';
-const projectId=path=>/^\/projects\/([a-zA-Z0-9_-]{1,128})\/?$/.exec(path)?.[1];
+import {basePath} from '../lib/i18n';
+// Project pages exist in every language (/projects/x/, /zh/projects/x/); both count for the same project.
+const projectId=path=>/^\/projects\/([a-zA-Z0-9_-]{1,128})\/?$/.exec(basePath(path))?.[1];
 export default function ProjectActivity(){
  const path=usePathname();
  useEffect(()=>{

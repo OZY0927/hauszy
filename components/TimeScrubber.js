@@ -1,6 +1,7 @@
 'use client';
 // Adapted from Bencho Time scrubber, MIT: https://bencho.dev/licence
 import { useEffect, useRef, useState } from "react";
+import { useLocale } from "../lib/use-locale";
 
 /* ══ Time scrubber ════════════════════════════════════════
    A time over a ruler. Drag the ruler under the centre mark and
@@ -100,6 +101,7 @@ function label(m, h24) {
 }
 
 export default function TimeScrubber({min=540,max=1110,start=min,onChange,step="30",momentum=50,format="12h",corner=16}) {
+  const { locale, t: tr } = useLocale();
   const still = stillness();
   const change = useRef(onChange);change.current=onChange;
   const [pos, setPos] = useState(start);
@@ -253,20 +255,21 @@ export default function TimeScrubber({min=540,max=1110,start=min,onChange,step="
   return (
     <div className="tms" style={{ "--tms-r": `${Math.max(0, corner)}px` }}>
       <div className="tms-read" aria-hidden="true">
+        {locale !== "en" && mer && <span className="tms-mer">{tr(mer)}</span>}
         <span className="tms-time">
           {time.split("").map((c, i) =>
             c === ":" ? <span key={`c${i}`} className="tms-colon">:</span> : <Digit key={time.length - i} d={c} />,
           )}
         </span>
-        {mer && <span className="tms-mer">{mer}</span>}
+        {mer && locale === "en" && <span className="tms-mer">{mer}</span>}
       </div>
       <div
         ref={ruler}
         className="tms-ruler"
         role="slider"
         tabIndex={0}
-        aria-label="Preferred viewing time"
-        aria-valuetext={`${time} ${mer}`}
+        aria-label={tr("Preferred viewing time")}
+        aria-valuetext={locale === "en" ? `${time} ${mer}` : `${tr(mer)}${time}`}
         aria-valuenow={clamp(Math.round(pos/s)*s,min,max)}
         aria-valuemin={min}
         aria-valuemax={max}
@@ -302,7 +305,7 @@ export default function TimeScrubber({min=540,max=1110,start=min,onChange,step="
                 className="tms-hour"
                 style={{ transform: `translateX(${t.x.toFixed(2)}px) translateX(-50%)`, opacity: 0.15 + 0.85 * t.f }}
               >
-                {h24 ? String(h).padStart(2, "0") : `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`}
+                {h24 ? String(h).padStart(2, "0") : locale === "en" ? `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}` : `${tr(h < 12 ? "AM" : "PM")}${h % 12 || 12}`}
               </span>
             );
           })}

@@ -1,0 +1,137 @@
+import {ContainerScroll} from '../ui/container-scroll-animation';
+import HighlightNumber from '../HighlightNumber';
+import ProjectFacilities from '../ProjectFacilities';
+import {pageMetadata,projectStructuredData,faqAnchors} from '../../lib/seo';
+import JsonLd from '../JsonLd';
+import Link from 'next/link';
+import {notFound,permanentRedirect} from 'next/navigation';
+import {getProfile,getPublishedGuides,getPublishedProjectForRoute,getPublishedProjects} from '../../lib/firestore-server';
+import {projectHref,projectUrlSegment} from '../../lib/project-links';
+import {guidePath,guideProjectIds} from '../../lib/guides';
+import {whatsappNumber,whatsappLink,projectMessage} from '../../lib/whatsapp';
+import {hasProjectInfo,visibleFacts,projectSections,applyFieldVisibility} from '../../lib/project-visibility';
+import {sinkingFundText,maintenanceText,unitCountRange,safeUrl,startingPrice,priceText,wholeMoney,cardProject,listingName,publicImages} from '../../lib/project';
+import ProjectGallery from '../ProjectGallery';
+import ProjectSectionNav,{ProjectStory} from '../ProjectSectionNav';
+import ShowroomGallery from '../ShowroomGallery';
+import ProjectLayouts from '../ProjectLayouts';
+import ProjectNeighbourhood from '../ProjectNeighbourhood';
+import EnquiryCard from '../EnquiryCard';
+import FloatingVideo from '../FloatingVideo';
+import {videoSource} from '../../lib/video';
+import RelatedProjectGrid from '../RelatedProjectGrid';
+import Icon from '../Icon';
+import ProjectScrollIntroduction from '../ProjectScrollIntroduction';
+import ProjectDetails from '../ProjectDetails';
+import {fieldVisibility} from '../../lib/project-sections';
+import {projectEditorial} from '../../lib/project-editorial';
+import {FaqDrawer} from '../ui/faq-drawer';
+import {formatDate,localizedHref,translator} from '../../lib/i18n';
+import {placeLabel} from '../../lib/place-names';
+import {projectFaqsZh,projectOverviewZh} from '../../lib/project-answers-zh';
+
+const CJK=/[一-鿿]/;
+
+// Shared by app/projects/[id]/page.js (English) and app/zh/projects/[id]/page.js (Simplified Chinese).
+// Project data from admin (names, headlines, summaries, layouts, facilities, FAQs) is shown as entered in both.
+// Placeholder values ("To be confirmed") are dropped before translating, so a translation never slips past the filter.
+// On Chinese pages the location gains its Chinese name ("大山脚 Bukit Mertajam") so either spelling matches a search.
+function projectDescription(p,t,locale='en'){
+ const facts=[
+  hasProjectInfo(p.type)&&t(p.type),
+  hasProjectInfo(p.tag)&&t(p.tag),
+  hasProjectInfo(p.size)?t('{size} sqft',{size:p.size}):null,
+  priceText(p,wholeMoney,t),
+ ].filter(hasProjectInfo);
+ const located=hasProjectInfo(p.location);
+ return facts.length
+  ?t(located?'{name} in {location}. {facts}.':'{name}. {facts}.',{name:p.name,location:placeLabel(p.location,locale),facts:facts.join(' · ')})
+  :t(located?'{name} in {location}. Explore the project details.':'{name}. Explore the project details.',{name:p.name,location:placeLabel(p.location,locale)});
+}
+
+export async function generateProjectMetadata({params},locale='en'){
+ const t=translator(locale);
+ const {id}=await params;
+ const project=await getPublishedProjectForRoute(id);
+ if(!project)return {title:t('Project unavailable'),robots:{index:false,follow:false}};
+ const p=applyFieldVisibility({...project,name:listingName(project)});
+ const location=hasProjectInfo(p.location)?String(p.location).trim():'';
+ const title=location&&!p.name.toLowerCase().includes(location.toLowerCase())?t('{name} in {location}',{name:p.name,location:placeLabel(location,locale)}):p.name;
+ return pageMetadata(title,projectDescription(p,t,locale),projectHref(p),publicImages(p).slice(0,1),{locale});
+}
+function Facts({rows}){return <dl className="property-facts">{visibleFacts(rows).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+function SectionHeading({label,title,children}){return <div className="project-story-section-heading"><div><span className="eyebrow">{label}</span><h2>{title}</h2></div>{children&&<div className="project-story-section-note">{children}</div>}</div>}
+
+export default async function ProjectPage({params,locale='en'}){
+ const t=translator(locale),zh=locale!=='en',stop=zh?'。':'.';
+ const {id:segment}=await params;
+ const [project,all,profile,guides]=await Promise.all([getPublishedProjectForRoute(segment),getPublishedProjects().catch(()=>null),getProfile().catch(()=>null),getPublishedGuides().catch(()=>[])]);
+ if(!project)notFound();
+ if(projectUrlSegment(project)!==segment)permanentRedirect(localizedHref(projectHref(project),locale));
+ const id=project.id;
+ const p=applyFieldVisibility({...project,name:listingName(project)});
+ const visibility=projectSections(p),related=(all||[]).filter(v=>v.id!==id).map(cardProject).sort((a,b)=>Number(b.mode!=null&&b.mode===p.mode)-Number(a.mode!=null&&a.mode===p.mode)).slice(0,12);
+ const editorial=visibility.overview&&fieldVisibility(project.fieldVisibility).editorial?projectEditorial(p,visibility,locale):null;
+ const guide=guides.find(item=>guideProjectIds(item).includes(id));
+ // Chinese pages: a code-written Chinese overview and answers from the project's own data. Admin FAQs stay visible
+ // (marked as English); the FAQPage markup carries the Chinese answers so it matches the page language.
+ const zhFaqs=zh?projectFaqsZh(p,visibility):[],faqs=[...zhFaqs,...visibility.faqs.map(faq=>zh&&!CJK.test(faq.question+faq.answer)?{...faq,lang:'en-MY'}:faq)];
+ const overviewZh=zh&&visibility.overview&&!CJK.test(editorial?.summary||'')?projectOverviewZh(p,visibility):null;
+ const summaryLang=zh&&editorial&&!CJK.test(editorial.summary)?'en-MY':undefined;
+ const purchaseTool=p.mode==='New launch'&&['Residential','Commercial under HDA'].includes(p.titleType)
+  ? [localizedHref('/tools/upfront-cash-calculator/',locale),t('Estimate upfront purchase costs')]
+  : p.titleType==='Residential'?[localizedHref('/tools/loan-calculator/',locale),t('Estimate monthly loan repayments')]:null;
+ const sections=[...(visibility.overview||visibility.photos?[['overview','The project']]:[]),...(visibility.photos&&p.images.length?[['project-photos','Gallery']]:[]),...(visibility.details?[['details','Details']]:[]),...(visibility.units.length?[['units','Layouts']]:[]),...(visibility.facilities.length?[['amenities','Facilities']]:[]),...(visibility.location?[['location','Neighbourhood']]:[]),...(visibility.maintenance?[['maintenance','Charges']]:[]),...(visibility.showroom.length?[['showroom','Showroom']]:[]),...(faqs.length?[['faq','FAQs']]:[])].map(([section,label])=>[section,t(label)]);
+ return <ProjectStory key={id} previewImages={[...(visibility.photos?p.images:[]),...visibility.units.flatMap(unit=>unit.floorPlanUrls),...visibility.showroom]}>
+  <JsonLd data={projectStructuredData(p,projectDescription(p,t,locale),zh?zhFaqs:visibility.faqs,locale)}/>
+  <ProjectGallery photos={visibility.photos?p.images:[]} name={p.name} hero={{id:p.id,location:hasProjectInfo(p.location)?p.location:null,type:p.type,mode:p.mode,price:startingPrice(p,wholeMoney,t),target:sections[0]?.[0]||(visibility.enquiry?'enquiry':null)}}/>
+  <ProjectSectionNav sections={sections} enquiry={visibility.enquiry}/>
+
+  {(visibility.overview||visibility.photos)&&<ProjectScrollIntroduction photos={visibility.photos?p.images:[]}>
+   {visibility.overview&&<div className={`project-story-intro-main${editorial||overviewZh?' has-project-summary':''}`}>
+    <div className="eyebrow">{t('THE PROJECT')}</div>
+    <h2>{hasProjectInfo(p.title)&&p.title.trim().toLowerCase()!==p.name.trim().toLowerCase()?p.title:<>{t('Project')}<br/>{t('overview.')}</>}</h2>
+    {overviewZh&&<p className="project-summary">{overviewZh}</p>}
+    {editorial&&<p className="project-summary" lang={summaryLang}>{editorial.summary}</p>}
+    {(Boolean(editorial?.sources.length)||guide)&&<div className="project-summary-sources">
+     <ul aria-label={guide?t('Project sources and buyer guide'):t('Project sources')}>
+      {editorial?.sources.map(([label,url])=><li key={label}><a href={url}>{label}</a></li>)}
+      {guide&&<li><Link href={localizedHref(guidePath(guide.slug),locale)}>{t('Read the buyer guide')}</Link></li>}
+     </ul>
+     {editorial?.checkedOn&&<span>{t('Sources checked')+' '}<time dateTime={editorial.checkedOn}>{formatDate(editorial.checkedOn+'T00:00:00Z',locale,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</time></span>}
+    </div>}
+    {visibility.enquiry&&<a className="project-story-pill" href="#enquiry">{t('Enquire about this project')+' '}<Icon name="arrowUpRight"/></a>}
+   </div>}
+  </ProjectScrollIntroduction>}
+
+  {visibility.photos&&p.images.length>0&&<section className="project-story-section project-story-photography" id="project-photos"><ContainerScroll titleComponent={<SectionHeading label={t('TAKE A LOOK AROUND')} title={<>{t('A first look at')}<br/>{p.name}{stop}</>}><p>{t('Explore the project, one photo at a time.')}</p></SectionHeading>}><ProjectGallery photos={p.images} name={p.name}/></ContainerScroll></section>}
+
+  {visibility.overview&&[p.beds,p.baths,p.size,p.tag].some(hasProjectInfo)&&<section className="project-story-highlights" aria-label={t('Project highlights')}><div className="project-story-highlights-inner">{[[unitCountRange(p.units,'bedrooms'),'Bedrooms','bed'],[unitCountRange(p.units,'bathrooms'),'Bathrooms','bath'],[p.size,'Built-up · sqft','ruler'],[p.tag,'Tenure','key']].filter(([v])=>hasProjectInfo(v)).map(([value,label,icon])=><div key={label} data-reveal><Icon name={icon}/><HighlightNumber value={icon==='key'?t(value):value}/><span>{t(label)}</span></div>)}</div></section>}
+
+  {visibility.details&&<ProjectDetails project={p} purchaseTool={visibility.maintenance?null:purchaseTool} locale={locale}/>}
+
+  {visibility.units.length>0&&<ProjectLayouts units={visibility.units.map(unit=>({...unit,enquiryHref:whatsappNumber(profile)?whatsappLink(whatsappNumber(profile),projectMessage({kind:'enquiry',agent:profile?.name,project:p.name,layout:unit.name||t('Unit layout'),...(zh?{locale}:{})})):'#enquiry'}))} enquiry={visibility.enquiry}/>}
+
+  {visibility.facilities.length>0&&<section className="project-story-section project-story-facilities" id="amenities"><ProjectFacilities facilities={visibility.facilities}/></section>}
+
+  {visibility.location&&<ProjectNeighbourhood project={{id:p.id,name:p.name,location:p.location,latitude:p.latitude??null,longitude:p.longitude??null}} hasCoordinates={visibility.hasCoordinates} amenities={visibility.nearby}/>}
+
+  {visibility.maintenance&&<section className="project-story-section project-story-charges" id="maintenance">
+   <SectionHeading label={t('ONGOING PROPERTY COSTS')} title={<><span className="charges-heading-line">{t('Maintenance')}</span><span className="charges-heading-line">{t('and sinking fund.')}</span></>}/>
+   <Facts rows={[[t('Maintenance fee'),hasProjectInfo(p.maintenance)?maintenanceText(p,t):null],[t('Sinking fund'),sinkingFundText(p,t)]]}/>
+  </section>}
+
+  {visibility.showroom.length>0&&<section className="project-story-section project-story-showroom" id="showroom"><SectionHeading label={t('STEP INSIDE')} title={locale==='en'?<>Picture the<br/>possibilities.</>:t('Picture the possibilities.')}><p>{t('A look inside the showroom.')}</p></SectionHeading><ShowroomGallery photos={visibility.showroom} name={p.name}/><p className="project-story-fine-print">{t('Showroom units are for illustration only and may include furnishings and finishes not included in the sale.')}</p></section>}
+
+  {faqs.length>0&&<section className="project-story-section project-story-faq" id="faq" aria-labelledby="project-faq-title">
+   <FaqDrawer items={faqs.map((faq,i)=>({...faq,id:faqAnchors(faqs)[i]}))} name={`faq-${id}`} drawer={t('{name} · FAQ',{name:p.name})} locale={locale}
+    heading={<><span className="eyebrow">{t('FREQUENTLY ASKED')}</span><h2 id="project-faq-title">{zh?<>{p.name}<br/>{t('FAQs')}{stop}</>:<>Questions about<br/>{p.name}.</>}</h2><p>{t('Answers to what buyers ask most about this project. Pull a card to read it.')}</p></>}
+    askNote={visibility.enquiry?t('Not in the drawer? Ask Hauszy and we will confirm the details for you.'):null}
+    askLabel={t('Ask a question')} askHref={visibility.enquiry?'#enquiry':undefined}/>
+  </section>}
+
+  {visibility.enquiry&&<section className="project-story-contact"><div className="project-story-section project-story-contact-grid"><div className="project-story-contact-copy" data-reveal><span className="eyebrow">{t('PROJECT ENQUIRIES')}</span><h2>{t('Ask about')}<br/>{t('a viewing.')}</h2><p>{zh?t('Contact Hauszy to confirm the latest price and available units for {name}, or request a viewing time.',{name:p.name}):<>Contact Hauszy to confirm the latest price and available units for {p.name}, or request a viewing time.</>}</p><span className="project-story-contact-location"><Icon name="mapPin"/>{hasProjectInfo(p.location)?p.location:t('Penang')}</span></div><EnquiryCard project={p} agent={{name:String(profile?.name||'').trim(),ren:profile?.ren||'',agency:profile?.agency||'',portrait:safeUrl(profile?.portrait)?profile.portrait:'',whatsapp:whatsappNumber(profile)}}/></div></section>}
+  {visibility.video&&videoSource(p.videoUrl)&&<FloatingVideo url={p.videoUrl} name={p.name}/>}
+  {visibility.related&&related.length>0&&<section className="project-story-section project-story-related" id="keep-exploring"><SectionHeading label={t('KEEP EXPLORING')} title={<>{t('Another place.')}<br/>{t('Another possibility.')}</>}><Link className="project-story-pill" href={localizedHref('/projects',locale)}>{t('All Penang projects')+' '}<Icon name="arrowUpRight"/></Link></SectionHeading><RelatedProjectGrid projects={related}/></section>}
+ </ProjectStory>;
+}

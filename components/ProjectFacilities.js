@@ -4,12 +4,14 @@ import Icon from './Icon';
 import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {facilityIcon} from '../lib/icon-match';
+import {useLocale} from '../lib/use-locale';
 
 function FacilityList({items,className=''}){
   return <ul className={`facility-list ${className}`}>{items.map((label,index)=><li key={index}><Icon name={facilityIcon(label)}/><span>{label}</span></li>)}</ul>;
 }
 
 export default function ProjectFacilities({facilities}){
+  const {locale,t}=useLocale();
   const dialog=useRef(null),titleId=useId(),[open,setOpen]=useState(false);
   const vision=useRef(null),trigger=useRef(null),[active,setActive]=useState(0);
   const [preview,setPreview]=useState(()=>facilities.slice(0,10));
@@ -87,19 +89,19 @@ export default function ProjectFacilities({facilities}){
   return <>
     <div ref={vision} className={'facility-vision'+(hasMore&&current===preview.length-1?' is-at-end':'')}>
       <div className="facility-vision-stage">
-        <div className="facility-vision-top"><span className="eyebrow">A LITTLE MORE TO EVERY DAY</span><span>{preview.length} featured facilities</span></div>
-        <h2 className="facility-vision-heading"><span>More facilities.</span><span>To enjoy life.</span></h2>
+        <div className="facility-vision-top"><span className="eyebrow">{t('A LITTLE MORE TO EVERY DAY')}</span><span>{locale==='en'?<>{preview.length} featured facilities</>:t('{count} featured facilities',{count:preview.length})}</span></div>
+        <h2 className="facility-vision-heading"><span>{t('More facilities.')}</span><span>{t('To enjoy life.')}</span></h2>
         <div className="facility-vision-word"><strong key={current}>{preview[current]}</strong></div>
         <div className="facility-vision-bottom">
-          <div className="facility-vision-controls" aria-label="Explore facilities"><button type="button" disabled={preview.length<2} onClick={()=>change(-1)} aria-label="Previous facility"><Icon name="arrowLeft"/></button><span aria-live="polite">{String(current+1).padStart(2,'0')} / {String(preview.length).padStart(2,'0')}</span><button type="button" disabled={preview.length<2} onClick={()=>change(1)} aria-label="Next facility"><Icon name="arrowRight"/></button></div>
-          <span className="facility-vision-hint">Scroll to explore <Icon name="arrowDown"/></span>
-          {hasMore&&<div className="facility-vision-more"><div className="facility-vision-more-anchor"><button type="button" className="facilities-see-all" onClick={show} aria-haspopup="dialog"><span className="facility-vision-more-label">See all facilities</span><Icon name="arrowUpRight"/></button></div><p className="facility-vision-more-note">{moreCount} more {moreCount===1?'facility':'facilities'} to discover.</p></div>}
+          <div className="facility-vision-controls" aria-label={t('Explore facilities')}><button type="button" disabled={preview.length<2} onClick={()=>change(-1)} aria-label={t('Previous facility')}><Icon name="arrowLeft"/></button><span aria-live="polite">{String(current+1).padStart(2,'0')} / {String(preview.length).padStart(2,'0')}</span><button type="button" disabled={preview.length<2} onClick={()=>change(1)} aria-label={t('Next facility')}><Icon name="arrowRight"/></button></div>
+          <span className="facility-vision-hint">{t('Scroll to explore')+' '}<Icon name="arrowDown"/></span>
+          {hasMore&&<div className="facility-vision-more"><div className="facility-vision-more-anchor"><button type="button" className="facilities-see-all" onClick={show} aria-haspopup="dialog"><span className="facility-vision-more-label">{t('See all facilities')}</span><Icon name="arrowUpRight"/></button></div><p className="facility-vision-more-note">{locale==='en'?<>{moreCount} more {moreCount===1?'facility':'facilities'} to discover.</>:t(moreCount===1?'{count} more facility to discover.':'{count} more facilities to discover.',{count:moreCount})}</p></div>}
         </div>
         <div className="facility-vision-progress" aria-hidden="true"><span style={{transform:`scaleX(${(current+1)/preview.length})`}}/></div>
       </div>
     </div>
     <dialog ref={dialog} className="facilities-dialog project-dialog" aria-labelledby={titleId} onClose={()=>setOpen(false)} onClick={event=>{if(event.target===dialog.current)close()}}>
-      <div className="facilities-dialog-heading"><h2 id={titleId}>Project Facilities</h2><button type="button" className="project-dialog-close" onClick={close} aria-label="Close facilities" autoFocus><Icon name="x"/></button></div>
+      <div className="facilities-dialog-heading"><h2 id={titleId}>{t('Project Facilities')}</h2><button type="button" className="project-dialog-close" onClick={close} aria-label={t('Close facilities')} autoFocus><Icon name="x"/></button></div>
       <div className="facilities-dialog-body"><FacilityList items={facilities}/></div>
     </dialog>
   </>;

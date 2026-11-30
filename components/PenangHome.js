@@ -9,6 +9,9 @@ import {listingName} from '../lib/project';
 import {HOT_PROJECT_LIMIT} from '../lib/featured-projects';
 import {penangOutline,penangViewBox} from '../lib/penang-outline';
 import {placeStep} from '../lib/place-step';
+import {LOCALES,localizedHref} from '../lib/i18n';
+import {placeLabel} from '../lib/place-names';
+import {useLocale} from '../lib/use-locale';
 
 // Landmark renders that float around the hero wordmark (x/y in % of the hero, w in vw, r = resting rotation).
 const HERO_LANDMARKS=[
@@ -72,6 +75,7 @@ export default function PenangHome({featuredProjects=[],popularProjects=false}){
  const hotProjects=featuredProjects.slice(0,HOT_PROJECT_LIMIT),ringCount=hotProjects.length||ARC_PHOTOS.length;
  const [place,setPlace]=useState(0),[playing,setPlaying]=useState(false);
  const current=PLACES[place]??PLACES[0];
+ const {locale,t}=useLocale(),href=h=>localizedHref(h,locale);
  useEffect(()=>{if(playing)closeFilm.current?.focus({preventScroll:true})},[playing]);
  // Keep the active place tab visible in the (horizontally scrolling) row as scroll steps through places.
  useEffect(()=>{
@@ -246,13 +250,13 @@ export default function PenangHome({featuredProjects=[],popularProjects=false}){
   {/* 1. Hero: giant wordmark with floating landmarks */}
   <section className="hh-hero" aria-labelledby="hh-hero-title">
    <div className="hh-hero-stage">
-   <img className="hh-hero-photo" src="/penang/skyline.jpg" alt="Penang’s skyline, green hills and the Penang Bridge at sunrise" fetchPriority="high" width="2200" height="1467"/>
+   <img className="hh-hero-photo" src="/penang/skyline.jpg" alt={t('Penang’s skyline, green hills and the Penang Bridge at sunrise')} fetchPriority="high" width="2200" height="1467"/>
    <div className="hh-hero-shade" aria-hidden="true"/>
    {HERO_LANDMARKS.filter(l=>!l.front).map((l,i)=><img key={l.src} className="hh-float" src={l.src} alt="" aria-hidden="true" width="1254" height="1254" style={floatStyle(l,i)}/>)}
-   <h1 id="hh-hero-title" className="hh-hero-title"><span className="hh-hero-kicker">Find your rhythm. In</span>{' '}<span className="hh-wordmark">Penang</span></h1>
+   <h1 id="hh-hero-title" className="hh-hero-title"><span className="hh-hero-kicker">{t('Find your rhythm. In')}</span>{' '}<span className="hh-wordmark" lang={locale==='en'?undefined:LOCALES[locale].htmlLang}>{t('Penang')}</span></h1>
    {HERO_LANDMARKS.filter(l=>l.front).map((l,i)=><img key={l.src} className="hh-float hh-float-front" src={l.src} alt="" aria-hidden="true" width="1254" height="1254" style={floatStyle(l,i+2)}/>)}
-   <p className="hh-hero-tagline">Explore Penang projects.<br/>Compare prices and floor plans.</p>
-   <a className="hh-hero-scroll" href="#hh-places"><Icon name="arrowDown"/><span>Scroll to discover</span></a>
+   <p className="hh-hero-tagline">{t('Explore Penang projects.')}<br/>{t('Compare prices and floor plans.')}</p>
+   <a className="hh-hero-scroll" href="#hh-places"><Icon name="arrowDown"/><span>{t('Scroll to discover')}</span></a>
    </div>
   </section>
 
@@ -262,17 +266,17 @@ export default function PenangHome({featuredProjects=[],popularProjects=false}){
    <div className="hh-blobs" aria-hidden="true"><i/><i/><i/></div>
    <div className="hh-place" role="tabpanel" id={`hh-place-${current.key}`} aria-labelledby={`hh-tab-${current.key}`} key={current.key}>
     <div className="hh-place-copy">
-     <span className="hh-place-areas">{current.areas}</span>
-     <h2>{current.title}</h2>
-     <p>{current.copy}</p>
-     <Link className="hh-pill" href="/projects">Browse Penang projects <Icon name="arrowRight"/></Link>
+     <span className="hh-place-areas">{t(current.areas)}</span>
+     <h2>{t(current.title)}</h2>
+     <p>{t(current.copy)}</p>
+     <Link className="hh-pill" href={href('/projects')}>{t('Browse Penang projects')} <Icon name="arrowRight"/></Link>
     </div>
-    <img className="hh-place-hero" src={current.image} alt={current.alt} width="1254" height="1254"/>
+    <img className="hh-place-hero" src={current.image} alt={t(current.alt)} width="1254" height="1254"/>
    </div>
    <div className="hh-place-picker">
-    <span id="hh-places-label" className="hh-place-label">Choose your Penang</span>
+    <span id="hh-places-label" className="hh-place-label">{t('Choose your Penang')}</span>
     <div className="hh-place-tabs" role="tablist" aria-labelledby="hh-places-label" ref={placeTabs}>
-     {PLACES.map((p,i)=><button key={p.key} type="button" role="tab" id={`hh-tab-${p.key}`} aria-selected={place===i} aria-controls={`hh-place-${p.key}`} tabIndex={place===i?0:-1} onClick={()=>choosePlace(i)} onKeyDown={e=>{if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){e.preventDefault();choosePlace(e.key==='Home'?0:e.key==='End'?PLACES.length-1:(place+(e.key==='ArrowRight'?1:PLACES.length-1))%PLACES.length,true)}}}><img src={p.image} alt="" width="1254" height="1254"/><span>{p.name}</span></button>)}
+     {PLACES.map((p,i)=><button key={p.key} type="button" role="tab" id={`hh-tab-${p.key}`} aria-selected={place===i} aria-controls={`hh-place-${p.key}`} tabIndex={place===i?0:-1} onClick={()=>choosePlace(i)} onKeyDown={e=>{if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){e.preventDefault();choosePlace(e.key==='Home'?0:e.key==='End'?PLACES.length-1:(place+(e.key==='ArrowRight'?1:PLACES.length-1))%PLACES.length,true)}}}><img src={p.image} alt="" width="1254" height="1254"/><span>{t(p.name)}</span></button>)}
     </div>
    </div>
    <div className="hh-place-progress" aria-hidden="true">{PLACES.map((p,i)=><i key={p.key} className={i<place?'is-done':i===place?'is-current':undefined}/>)}</div>
@@ -287,18 +291,18 @@ export default function PenangHome({featuredProjects=[],popularProjects=false}){
      <g className="hh-penang-base">{penangOutline.map((d,i)=><path key={i} d={d}/>)}</g>
      <g className="hh-penang-glow">{penangOutline.map((d,i)=><path key={i} d={d} pathLength="1000"/>)}</g>
     </svg>
-    <h2 id="hh-arc-title" className="hh-statement">{hotProjects.length?<>Featured Penang <em>projects.</em></>:<>Penang, <em>up close.</em></>}</h2>
+    <h2 id="hh-arc-title" className="hh-statement">{hotProjects.length?<>{t('Featured Penang')} <em>{t('projects.')}</em></>:<>{t('Penang,')} <em>{t('up close.')}</em></>}</h2>
     <div className="hh-arc-ring">{hotProjects.length?hotProjects.map((item,i)=><figure key={item.id} className="hh-arc-card hh-arc-project">
-     <Link href={projectHref(item)} className="hh-arc-link">
+     <Link href={href(projectHref(item))} className="hh-arc-link">
       <span className="hh-arc-photo"><CardPhoto src={item.images?.[0]} alt={listingName(item)}/></span>
-      <span className="hh-arc-name">{listingName(item)}{item.location&&<small>{item.location}</small>}</span>
+      <span className="hh-arc-name">{listingName(item)}{item.location&&<small>{locale==='en'?item.location:placeLabel(item.location,locale)}</small>}</span>
      </Link>
-    </figure>):ARC_PHOTOS.map(p=><figure key={p.src} className="hh-arc-card"><img src={p.src} alt={p.alt} loading="lazy"/></figure>)}</div>
+    </figure>):ARC_PHOTOS.map(p=><figure key={p.src} className="hh-arc-card"><img src={p.src} alt={t(p.alt)} loading="lazy"/></figure>)}</div>
     <div className="hh-arc-foot">
      {hotProjects.length?<>
-      <p className="hh-arc-note">{popularProjects?'The most-viewed projects.':'Handpicked by Hauszy.'}<span>{popularProjects?'Based on the last 30 days.':'From the island to the mainland.'}</span></p>
-      <Link className="hh-pill" href="/projects">View all Penang listings <Icon name="arrowUpRight"/></Link>
-     </>:<p className="hh-arc-note">Before you find a home,<br/>find a place that feels like you.</p>}
+      <p className="hh-arc-note">{t(popularProjects?'The most-viewed projects.':'Handpicked by Hauszy.')}<span>{t(popularProjects?'Based on the last 30 days.':'From the island to the mainland.')}</span></p>
+      <Link className="hh-pill" href={href('/projects')}>{t('View all Penang listings')} <Icon name="arrowUpRight"/></Link>
+     </>:<p className="hh-arc-note">{t('Before you find a home,')}<br/>{t('find a place that feels like you.')}</p>}
     </div>
    </div>
   </section>
@@ -311,9 +315,9 @@ export default function PenangHome({featuredProjects=[],popularProjects=false}){
    <div className="hh-moments-stage">
    {MOMENTS.map((m,i)=><article key={m.src} className="hh-moment" style={{'--i':i,zIndex:MOMENTS.length-i}}>
     {/* The section title rides on the first card, which the hot-projects ring hands off into. */}
-    {i===0&&<h2 id="hh-moments-title" className="hh-moments-title">Different days.<br/><em>Same Penang.</em></h2>}
-    {m.film&&playing?<div className="hh-moment-film"><iframe src="https://player.vimeo.com/video/100688808?autoplay=1&dnt=1" title="MyPenang: Discover, Indulge, Explore — Penang Global Tourism" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen/><button ref={closeFilm} type="button" className="hh-film-close" onClick={()=>{setPlaying(false);requestAnimationFrame(()=>playButton.current?.focus({preventScroll:true}))}} aria-label="Close Penang film"><Icon name="x"/></button></div>
-    :<><img src={m.src} alt="" loading="lazy"/><div className="hh-moment-copy"><h3>{m.title}</h3><p>{m.line}</p>{m.film&&<button ref={playButton} type="button" className="hh-pill hh-pill-light" onClick={()=>setPlaying(true)}><span aria-hidden="true">▷</span> Watch the Penang film</button>}</div></>}
+    {i===0&&<h2 id="hh-moments-title" className="hh-moments-title">{t('Different days.')}<br/><em>{t('Same Penang.')}</em></h2>}
+    {m.film&&playing?<div className="hh-moment-film"><iframe src="https://player.vimeo.com/video/100688808?autoplay=1&dnt=1" title="MyPenang: Discover, Indulge, Explore — Penang Global Tourism" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen/><button ref={closeFilm} type="button" className="hh-film-close" onClick={()=>{setPlaying(false);requestAnimationFrame(()=>playButton.current?.focus({preventScroll:true}))}} aria-label={t('Close Penang film')}><Icon name="x"/></button></div>
+    :<><img src={m.src} alt="" loading="lazy"/><div className="hh-moment-copy"><h3>{t(m.title)}</h3><p>{t(m.line)}</p>{m.film&&<button ref={playButton} type="button" className="hh-pill hh-pill-light" onClick={()=>setPlaying(true)}><span aria-hidden="true">▷</span> {t('Watch the Penang film')}</button>}</div></>}
    </article>)}
    </div>
   </section>
@@ -322,8 +326,8 @@ export default function PenangHome({featuredProjects=[],popularProjects=false}){
   <section className="hh-tools" aria-labelledby="hh-tools-title" style={{'--n':TOOLS.length}}>
    <div className="hh-tools-stage">
    <div className="hh-tools-glow" aria-hidden="true"/>
-   <h2 id="hh-tools-title" className="hh-tools-title">Plan your property budget.</h2>
-   <div className="hh-tool-deck">{TOOLS.map((t,i)=><Link key={t.href} href={t.href} className="hh-tool"><span className="hh-tool-no">0{i+1}</span><h3>{t.title}</h3><p>{t.copy}</p><Icon name="arrowUpRight"/></Link>)}</div>
+   <h2 id="hh-tools-title" className="hh-tools-title">{t('Plan your property budget.')}</h2>
+   <div className="hh-tool-deck">{TOOLS.map((tool,i)=><Link key={tool.href} href={href(tool.href)} className="hh-tool"><span className="hh-tool-no">0{i+1}</span><h3>{t(tool.title)}</h3><p>{t(tool.copy)}</p><Icon name="arrowUpRight"/></Link>)}</div>
    </div>
   </section>
 
@@ -332,12 +336,12 @@ export default function PenangHome({featuredProjects=[],popularProjects=false}){
    <span className="hh-final-mark" aria-hidden="true">hauszy</span>
    {FINAL_LANDMARKS.map((src,i)=><img key={src} className="hh-final-float" src={src} alt="" aria-hidden="true" width="1254" height="1254" style={{'--i':i}}/>)}
    <div className="hh-final-copy">
-    <h2 id="hh-final-title"><span>Like the place?</span><em>Find your space.</em></h2>
-    <p>Shortlist projects on Penang Island or in Seberang Perai. Ask your Hauszy contact about current prices, available units and viewing times.</p>
-    <div className="hh-final-actions"><Link className="hh-pill hh-pill-solid" href="/projects">Browse property listings <Icon name="arrowUpRight"/></Link><Link className="hh-pill" href="/about">Meet your property contact <Icon name="arrowUpRight"/></Link></div>
+    <h2 id="hh-final-title"><span>{t('Like the place?')}</span><em>{t('Find your space.')}</em></h2>
+    <p>{t('Shortlist projects on Penang Island or in Seberang Perai. Ask your Hauszy contact about current prices, available units and viewing times.')}</p>
+    <div className="hh-final-actions"><Link className="hh-pill hh-pill-solid" href={href('/projects')}>{t('Browse property listings')} <Icon name="arrowUpRight"/></Link><Link className="hh-pill" href={href('/about')}>{t('Meet your property contact')} <Icon name="arrowUpRight"/></Link></div>
    </div>
   </section>
 
-  <details className="pg-credits hh-credits"><summary>Photography & film credits</summary><p>Additional Penang photography supplied by the site owner. Original photography: <a href="https://www.pexels.com/photo/aerial-view-of-penang-cityscape-at-sunrise-33985412/" target="_blank" rel="noopener noreferrer">Richard L</a> and <a href="https://www.pexels.com/photo/charming-vintage-shophouse-with-street-view-35569657/" target="_blank" rel="noopener noreferrer">Afham Hamsyari</a> / Pexels; <a href="https://unsplash.com/photos/GIZoYv-ltBs" target="_blank" rel="noopener noreferrer">Kelvin Zyteng</a>, <a href="https://unsplash.com/photos/DK5MZuruF_Y" target="_blank" rel="noopener noreferrer">Esmonde Yong</a> and <a href="https://unsplash.com/photos/0S_TppFLCuw" target="_blank" rel="noopener noreferrer">Vismen Subramaniam</a> / Unsplash. Film: Penang Global Tourism, produced by Image Farm.</p></details>
+  <details className="pg-credits hh-credits"><summary>{t('Photography & film credits')}</summary><p>{t('Additional Penang photography supplied by the site owner. Original photography: ')}<a href="https://www.pexels.com/photo/aerial-view-of-penang-cityscape-at-sunrise-33985412/" target="_blank" rel="noopener noreferrer">Richard L</a>{t(' and ')}<a href="https://www.pexels.com/photo/charming-vintage-shophouse-with-street-view-35569657/" target="_blank" rel="noopener noreferrer">Afham Hamsyari</a>{t(' / Pexels; ')}<a href="https://unsplash.com/photos/GIZoYv-ltBs" target="_blank" rel="noopener noreferrer">Kelvin Zyteng</a>, <a href="https://unsplash.com/photos/DK5MZuruF_Y" target="_blank" rel="noopener noreferrer">Esmonde Yong</a>{t(' and ')}<a href="https://unsplash.com/photos/0S_TppFLCuw" target="_blank" rel="noopener noreferrer">Vismen Subramaniam</a>{t(' / Unsplash. Film: Penang Global Tourism, produced by Image Farm.')}</p></details>
  </main>;
 }

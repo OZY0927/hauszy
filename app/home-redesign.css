@@ -7,7 +7,7 @@ main.hh-home{--hh-ease:cubic-bezier(.22,1,.36,1);max-width:none;width:100%;margi
 /* Over the hero photo the unscrolled header is see-through with light links. (A .01px blur rather than none or 0: the CSS
    optimiser drops "none" and rewrites blur(0) to an invalid blur(), either way restoring the 18px blur.) */
 body:has(.hh-home)>header.hz-header:not(.is-scrolled){background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:blur(.01px);backdrop-filter:blur(.01px)}
-body:has(.hh-home)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-link,.hz-tools>summary,.hz-menu-button,.hz-brand,.hz-compact-logo){color:var(--paper);text-shadow:0 1px 10px color-mix(in srgb,var(--ink) 40%,transparent)}
+body:has(.hh-home)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-link,.hz-tools>summary,.hz-menu-button,.hz-brand,.hz-compact-logo,.hz-lang){color:var(--paper);text-shadow:0 1px 10px color-mix(in srgb,var(--ink) 40%,transparent)}
 .hh-home h1,.hh-home h2,.hh-home h3{font-family:var(--font-site);margin:0}
 
 /* Shared pill button. */
@@ -252,3 +252,6 @@ body:has(.hh-home)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-li
  .hh-tool-deck{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
  .hh-tool{position:relative;left:auto;top:auto;transform:none;opacity:1;visibility:visible!important}.hh-tool::before{opacity:0}
 }
+/* Chinese hero wordmark (槟城): CJK glyphs fill the whole em box, so drop the negative Latin tracking, open the line
+   height so nothing clips, and size it a little smaller so two characters carry the same visual weight as PENANG. */
+.hh-wordmark:lang(zh){font-size:clamp(5rem,19vw,20rem);line-height:1;letter-spacing:.04em;padding-right:0;margin-right:-.04em;font-weight:900}

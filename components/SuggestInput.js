@@ -2,6 +2,7 @@
 import {useId,useMemo,useRef,useState} from 'react';
 import Icon from './Icon';
 import styles from './SuggestInput.module.css';
+import {useLocale} from '../lib/use-locale';
 
 // A free-text filter with a styled suggestion list, replacing the native <datalist> popup
 // (which browsers draw in their own unstyleable dark chrome). Typing still filters by substring,
@@ -15,7 +16,7 @@ function Highlight({text,term}){
 }
 
 export default function SuggestInput({value,onChange,options,placeholder,icon='mapPin',noun='area',className,inputClassName}){
- const id=useId(),listId=`${id}-list`;
+ const {t}=useLocale(),id=useId(),listId=`${id}-list`;
  const [open,setOpen]=useState(false),[active,setActive]=useState(-1);
  const input=useRef(null),list=useRef(null);
  const term=fold(value.trim());
@@ -48,11 +49,11 @@ export default function SuggestInput({value,onChange,options,placeholder,icon='m
    onChange={e=>{onChange(e.target.value);setOpen(true);setActive(-1)}}
    onFocus={()=>setOpen(true)} onClick={()=>setOpen(true)} onKeyDown={onKeyDown}/>
   <span className={styles.controls}>
-   {value&&<button type="button" className={styles.clear} aria-label="Clear" onMouseDown={e=>e.preventDefault()} onClick={()=>choose('')}><Icon name="x"/></button>}
-   <button type="button" tabIndex={-1} className={styles.toggle} aria-label={expanded?'Hide suggestions':'Show suggestions'} onMouseDown={e=>e.preventDefault()} onClick={()=>{setOpen(v=>!v);input.current?.focus()}}><Icon name="chevronDown"/></button>
+   {value&&<button type="button" className={styles.clear} aria-label={t('Clear')} onMouseDown={e=>e.preventDefault()} onClick={()=>choose('')}><Icon name="x"/></button>}
+   <button type="button" tabIndex={-1} className={styles.toggle} aria-label={t(expanded?'Hide suggestions':'Show suggestions')} onMouseDown={e=>e.preventDefault()} onClick={()=>{setOpen(v=>!v);input.current?.focus()}}><Icon name="chevronDown"/></button>
   </span>
   <div className={styles.panel} hidden={!expanded}>
-   <p className={styles.meta} aria-live="polite">{shown.length?`${shown.length} ${noun}${shown.length===1?'':'s'}${term&&!exact?' match':''}`:`No ${noun} matches “${value.trim()}”`}</p>
+   <p className={styles.meta} aria-live="polite">{shown.length?t(`{count} ${noun}${shown.length===1?'':'s'}${term&&!exact?' match':''}`,{count:shown.length}):t(`No ${noun} matches “{term}”`,{term:value.trim()})}</p>
    <ul ref={list} id={listId} role="listbox" className={styles.list}>
     {shown.map((o,i)=>{const selected=fold(o.value)===term;return <li key={o.value} id={`${id}-${i}`} data-index={i} role="option" aria-selected={selected}
      className={styles.option} data-active={i===active||undefined}

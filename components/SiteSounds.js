@@ -4,9 +4,11 @@ import {usePathname} from 'next/navigation';
 import {interactionSound,changeSound,navigationHoverTarget,playUISound} from '../lib/ui-sounds';
 import {observeVideoAudioFocus} from '../lib/video-audio-focus';
 import Icon from './Icon';
+import {useLocale} from '../lib/use-locale';
 
 const KEY='hauszy-ui-sounds';
 export default function SiteSounds({showControl=true}){
+ const {locale,t}=useLocale();
  const [enabled,setEnabled]=useState(true),[supported,setSupported]=useState(true);
  const enabledRef=useRef(true),audio=useRef(null),lastPlayed=useRef(-Infinity),videoActive=useRef(false),path=usePathname();
  function play(name){
@@ -59,5 +61,5 @@ export default function SiteSounds({showControl=true}){
   if(next)play('tick');else if(audio.current?.state==='running')audio.current.suspend().catch(()=>{});
  }
  if(!showControl||!supported||path.startsWith('/admin'))return null;
- return <button type="button" className="site-sound-toggle" aria-label="Interface sounds" aria-pressed={enabled} onClick={toggle} title={enabled?'Turn interface sounds off':'Turn interface sounds on'}><Icon name={enabled?'volume':'volumeOff'}/><span>Sound {enabled?'on':'off'}</span></button>;
+ return <button type="button" className="site-sound-toggle" aria-label={t('Interface sounds')} aria-pressed={enabled} onClick={toggle} title={enabled?t('Turn interface sounds off'):t('Turn interface sounds on')}><Icon name={enabled?'volume':'volumeOff'}/><span>{locale==='en'?<>Sound {enabled?'on':'off'}</>:enabled?t('Sound on'):t('Sound off')}</span></button>;
 }

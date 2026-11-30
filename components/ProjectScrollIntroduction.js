@@ -4,9 +4,11 @@ import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import PreviewImage from './PreviewImage';
 import {IMAGE_UNAVAILABLE} from '../lib/project';
+import {useLocale} from '../lib/use-locale';
 
 // ScrollTrigger scrubs the native sticky scene and its painted color wipe.
 export default function ProjectScrollIntroduction({photos=[],children}){
+ const {t}=useLocale();
  const root=useRef(null),images=photos.filter(Boolean).slice(0,6);
  useLayoutEffect(()=>{
   gsap.registerPlugin(ScrollTrigger);
@@ -34,7 +36,7 @@ export default function ProjectScrollIntroduction({photos=[],children}){
   },el);
   return()=>media.revert();
  },[]);
- return <section ref={root} id="overview" className={'project-journey-intro project-story-intro project-story-section'+(images.length?' has-journey-photos':'')} aria-label="Project introduction">
+ return <section ref={root} id="overview" className={'project-journey-intro project-story-intro project-story-section'+(images.length?' has-journey-photos':'')} aria-label={t('Project introduction')}>
   <div className="project-journey-stage">
   <div className="project-journey-paint" aria-hidden="true"/>
   <div className="project-journey-content">{children}</div>

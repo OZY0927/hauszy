@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import styles from "./faq-drawer.module.css";
+import { translator } from "../../lib/i18n";
 
 /**
  * FAQ Drawer — a card-index drawer of questions, adapted from the Tactile UI
@@ -26,6 +27,8 @@ export type FaqItem = {
   topic?: string | null;
   /** Anchor for linking to this question (#id); match it in any FAQPage schema. */
   id?: string;
+  /** Language of this card's text when it differs from the page (e.g. an English admin FAQ on a Chinese page). */
+  lang?: string;
 };
 
 export type FaqDrawerProps = {
@@ -50,6 +53,8 @@ export type FaqDrawerProps = {
   id?: string;
   className?: string;
   style?: CSSProperties;
+  /** Page language for the drawer's own text ("en" or "zh"); questions and answers are shown as given. */
+  locale?: string;
 };
 
 /** Tabs sit at three stations along the top edge, as a filing clerk staggers them. */
@@ -69,20 +74,27 @@ const safeHref = (href?: string) => {
 export function FaqDrawer({
   items,
   heading,
-  label = "Questions",
-  title = "Asked before you sign.",
-  lead = "The questions buyers ask most, filed where you can find them. Pull a card to read it.",
-  drawer = "FAQ",
+  label,
+  title,
+  lead,
+  drawer,
   open = 0,
   single = true,
   name = "faq-drawer",
   askNote,
-  askLabel = "Ask us",
+  askLabel,
   askHref,
   id,
   className,
   style,
+  locale = "en",
 }: FaqDrawerProps) {
+  const t = translator(locale);
+  label ??= t("Questions");
+  title ??= t("Asked before you sign.");
+  lead ??= t("The questions buyers ask most, filed where you can find them. Pull a card to read it.");
+  drawer ??= t("FAQ");
+  askLabel ??= t("Ask us");
   const cards = items.filter((item) => item.question?.trim() && item.answer?.trim());
   if (!cards.length) return null;
   const n = cards.length;
@@ -109,11 +121,12 @@ export function FaqDrawer({
           <div className={styles.drawer}>
             <div className={styles.tray}>
               {cards.map((card, i) => {
-                const topic = card.topic?.trim() || "General";
+                const topic = card.topic?.trim() || t("General");
                 return (
                   <details
                     key={card.id ?? i}
                     id={card.id}
+                    lang={card.lang}
                     className={styles.card}
                     name={single ? name : undefined}
                     open={open === i}
@@ -139,7 +152,11 @@ export function FaqDrawer({
                     <div className={styles.face}>
                       <p className={styles.a}>{card.answer}</p>
                       <p className={styles.filed} aria-hidden="true">
-                        Filed under {topic} · {cardNumber(i)}
+                        {locale === "en" ? (
+                          <>Filed under {topic} · {cardNumber(i)}</>
+                        ) : (
+                          t("Filed under {topic} · {number}", { topic, number: cardNumber(i) })
+                        )}
                       </p>
                     </div>
                   </details>

@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {videoSource} from '../lib/video';
 import Icon from './Icon';
+import {useLocale} from '../lib/use-locale';
 
 const GAP=16,MIN_WIDTH=220,MAX_WIDTH=960,RATIO=9/16,CORNERS=['nw','ne','sw','se'];
 const clampTo=(box,x,y)=>({x:Math.min(Math.max(GAP,x),window.innerWidth-box.width-GAP),y:Math.min(Math.max(GAP,y),window.innerHeight-box.height-GAP)});
@@ -13,7 +14,7 @@ const COMMANDS={youtube:on=>[{event:'listening'},{event:'command',func:on?'unMut
 // Browsers block sound until the visitor has interacted with the site, so in that case it plays muted and turns the sound on at their first tap or key press.
 // It can be dragged by its bar, resized from any corner, minimised or closed.
 export default function FloatingVideo({url,name}){
-  const source=videoSource(url),panel=useRef(null),video=useRef(null),frame=useRef(null),drag=useRef(null),resize=useRef(null),chosen=useRef(false);
+  const {t}=useLocale(),source=videoSource(url),panel=useRef(null),video=useRef(null),frame=useRef(null),drag=useRef(null),resize=useRef(null),chosen=useRef(false);
   const [hidden,setHidden]=useState(false),[minimised,setMinimised]=useState(false),[width,setWidth]=useState(null),[muted,setMuted]=useState(false),[pos,setPos]=useState(null),[dragging,setDragging]=useState(false),[pipReady,setPipReady]=useState(false);
   useEffect(()=>{setPipReady(source?.kind==='file'&&!!document.pictureInPictureEnabled)},[source?.kind]);
   // Keep the panel on screen when it changes size or the window is resized.
@@ -54,22 +55,22 @@ export default function FloatingVideo({url,name}){
   function resizeKeys(e){const d={ArrowLeft:-20,ArrowDown:-20,ArrowRight:20,ArrowUp:20}[e.key];if(!d)return;e.preventDefault();setWidth(Math.min(maxWidth(),Math.max(MIN_WIDTH,panel.current.getBoundingClientRect().width+d)))}
   async function pip(){try{document.pictureInPictureElement?await document.exitPictureInPicture():await video.current?.requestPictureInPicture()}catch{}}
   const style={...(pos?{left:pos.x,top:pos.y,right:'auto',bottom:'auto'}:{}),...(width&&!minimised?{width}:{})};
-  return <section ref={panel} className={`floating-video${minimised?' is-minimised':''}${dragging?' is-dragging':''}`} style={style} aria-label={`${name} video`}>
-    <div className="floating-video-bar" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={keys} tabIndex={0} aria-label="Move video. Drag, or use the arrow keys.">
-      <Icon name="grip"/><span>{minimised?'Project video':name}</span>
+  return <section ref={panel} className={`floating-video${minimised?' is-minimised':''}${dragging?' is-dragging':''}`} style={style} aria-label={t('{name} video',{name})}>
+    <div className="floating-video-bar" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={keys} tabIndex={0} aria-label={t('Move video. Drag, or use the arrow keys.')}>
+      <Icon name="grip"/><span>{minimised?t('Project video'):name}</span>
       <div className="floating-video-actions">
-        {!minimised&&<button type="button" onClick={toggleMute} aria-label={muted?'Unmute video':'Mute video'} title={muted?'Unmute':'Mute'}><Icon name={muted?'volumeOff':'volume'}/></button>}
-        {!minimised&&pipReady&&<button type="button" onClick={pip} aria-label="Open in picture-in-picture window" title="Picture in picture"><Icon name="pip"/></button>}
-        <button type="button" onClick={()=>setMinimised(v=>!v)} aria-label={minimised?'Show video':'Minimise video'} title={minimised?'Show':'Minimise'}><Icon name={minimised?'arrowUp':'minus'}/></button>
-        <button type="button" onClick={()=>setHidden(true)} aria-label="Close video" title="Close"><Icon name="x"/></button>
+        {!minimised&&<button type="button" onClick={toggleMute} aria-label={muted?t('Unmute video'):t('Mute video')} title={muted?t('Unmute'):t('Mute')}><Icon name={muted?'volumeOff':'volume'}/></button>}
+        {!minimised&&pipReady&&<button type="button" onClick={pip} aria-label={t('Open in picture-in-picture window')} title={t('Picture in picture')}><Icon name="pip"/></button>}
+        <button type="button" onClick={()=>setMinimised(v=>!v)} aria-label={minimised?t('Show video'):t('Minimise video')} title={minimised?t('Show'):t('Minimise')}><Icon name={minimised?'arrowUp':'minus'}/></button>
+        <button type="button" onClick={()=>setHidden(true)} aria-label={t('Close video')} title={t('Close')}><Icon name="x"/></button>
       </div>
     </div>
     <div className="floating-video-frame" hidden={minimised}>
       {source.kind==='file'
         ?<video ref={video} src={source.src} loop playsInline preload="auto" onError={()=>setHidden(true)} onClick={toggleMute}/>
-        :!minimised&&<iframe ref={frame} src={source.src} title={`${name} video`} onLoad={loaded} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>}
-      {muted&&<button type="button" className="floating-video-sound" onClick={toggleMute}><Icon name="volume"/> Tap for sound</button>}
+        :!minimised&&<iframe ref={frame} src={source.src} title={t('{name} video',{name})} onLoad={loaded} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>}
+      {muted&&<button type="button" className="floating-video-sound" onClick={toggleMute}><Icon name="volume"/>{' '+t('Tap for sound')}</button>}
     </div>
-    {!minimised&&CORNERS.map(c=><span key={c} className={`floating-video-resize is-${c}`} role="slider" tabIndex={c==='nw'?0:-1} aria-hidden={c==='nw'?undefined:true} aria-label="Resize video. Use the arrow keys." aria-valuemin={MIN_WIDTH} aria-valuemax={MAX_WIDTH} aria-valuenow={Math.round(width||0)||undefined} onPointerDown={e=>resizeDown(e,c)} onPointerMove={resizeMove} onPointerUp={up} onPointerCancel={up} onKeyDown={resizeKeys}/>)}
+    {!minimised&&CORNERS.map(c=><span key={c} className={`floating-video-resize is-${c}`} role="slider" tabIndex={c==='nw'?0:-1} aria-hidden={c==='nw'?undefined:true} aria-label={t('Resize video. Use the arrow keys.')} aria-valuemin={MIN_WIDTH} aria-valuemax={MAX_WIDTH} aria-valuenow={Math.round(width||0)||undefined} onPointerDown={e=>resizeDown(e,c)} onPointerMove={resizeMove} onPointerUp={up} onPointerCancel={up} onKeyDown={resizeKeys}/>)}
   </section>;
 }

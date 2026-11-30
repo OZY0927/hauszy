@@ -1027,3 +1027,13 @@ footer.site-footer.footer-editorial,body:has(.penang-home) .site-footer.footer-e
 
 /* Endless decorative loops rest while their element is scrolled out of view (Motion marks it data-offscreen). */
 [data-offscreen],[data-offscreen]::before,[data-offscreen]::after{animation-play-state:paused!important}
+/* Language switch (header bar and drawer) */
+.hz-header-end{justify-self:end;display:flex;align-items:center;gap:10px;min-width:0}
+.hz-lang{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border:1px solid color-mix(in srgb,currentColor 40%,transparent);border-radius:14px;color:inherit;font:600 13px/1 'Manrope',sans-serif;letter-spacing:.3px;white-space:nowrap;transition:background .2s}
+.hz-lang:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.hz-drawer-top>.hz-lang{margin-left:auto}
+body:has(.project-story-hero.has-photo) .hz-header:not(.is-scrolled) .hz-lang{color:var(--paper)}
+@media(max-width:480px){.hz-header-end>.hz-lang{display:none}}
+/* Chinese pages: CJK fallbacks after the Latin font, and no Latin-style tracking on Chinese text */
+html:lang(zh){--font-site:'Manrope','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif}
+html:lang(zh) :is(h1,h2,h3,.hz-menu-label,.hh-place-areas,.hh-hero-kicker,.hh-place-label){letter-spacing:0}

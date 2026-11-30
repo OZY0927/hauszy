@@ -6,6 +6,9 @@ import {preloadProjectImages} from '../lib/project-image-preload';
 import {listingName,startingPrice,unitMin,unitLeast,wholeRooms} from '../lib/project';
 import CardPhoto from './ProjectCardPhoto';
 import Icon from './Icon';
+import {localizedHref} from '../lib/i18n';
+import {placeLabel} from '../lib/place-names';
+import {useLocale} from '../lib/use-locale';
 // Progressive-blur layers for the tour card: [blur in px, % down the card where the layer starts fading in].
 const TOUR_BLUR=[[3,40],[6,54],[10,68],[16,82]];
 
@@ -23,6 +26,7 @@ function tourStats(p,size){
 // Full-image card for the dedicated property collection. The "tour" variant (project listing grid) puts the
 // details on a blurred, tinted lower half with a stats row and a white price button.
 export default function CollectionCard({project:p,saved=false,onSave,titleOnly=false,variant}){
+ const {locale,t}=useLocale(),href=localizedHref(projectHref(p),locale);
  const [lead,amount]=startingPrice(p)||[],name=listingName(p),size=unitMin(p.units,'size');
  const hasRooms=unitLeast(p.units,'bedrooms')!=null||unitLeast(p.units,'bathrooms')!=null;
  if(variant==='tour'){
@@ -34,26 +38,26 @@ export default function CollectionCard({project:p,saved=false,onSave,titleOnly=f
         so the blur builds steadily to the bottom (steadier than backdrop-filter under the press tilt). */}
     {TOUR_BLUR.map(([blur,start])=><div key={blur} className="tour-card-blur" aria-hidden="true" style={{'--b':blur+'px','--s':start+'%'}}><CardPhoto src={p.images[0]} alt=""/></div>)}
     <div className="tour-card-tint" aria-hidden="true"/>
-    <Link onNavigate={()=>preloadProjectImages(p)} className="property-tile-link tour-card-body" href={projectHref(p)} aria-label={`Explore ${name}`}>
+    <Link onNavigate={()=>preloadProjectImages(p)} className="property-tile-link tour-card-body" href={href} aria-label={t('Explore {name}',{name})}>
      <h3 className="tour-card-name">{name}</h3>
-     {(p.location||p.type)&&<div className="tour-card-meta">{p.location&&<p className="tour-card-addr">{p.location}</p>}{p.type&&<span className="tour-card-type">{p.type}</span>}</div>}
+     {(p.location||p.type)&&<div className="tour-card-meta">{p.location&&<p className="tour-card-addr">{locale==='en'?p.location:placeLabel(p.location,locale)}</p>}{p.type&&<span className="tour-card-type">{t(p.type)}</span>}</div>}
      {stats.length>0&&<><span className="tour-card-rule" aria-hidden="true"/>
-      <dl className="tour-card-stats">{stats.map(s=><div key={s.label} className={'tour-card-stat'+(s.text?' is-text':'')}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl></>}
-     <span className="tour-card-cta">{amount?<><span>{lead}</span> {amount}</>:'Price on enquiry'}</span>
+      <dl className="tour-card-stats">{stats.map(s=><div key={s.label} className={'tour-card-stat'+(s.text?' is-text':'')}><dt>{t(s.label)}</dt><dd>{s.text?t(s.value):s.value}</dd></div>)}</dl></>}
+     <span className="tour-card-cta">{amount?<><span>{t(lead)}</span> {amount}</>:t('Price on enquiry')}</span>
     </Link>
-    {onSave&&<button type="button" className={'property-tile-save'+(saved?' is-saved':'')} onClick={()=>onSave(p.id)} aria-label={`${saved?'Unsave':'Save'} ${name}`} aria-pressed={saved}><Icon name="heart" filled={saved}/></button>}
+    {onSave&&<button type="button" className={'property-tile-save'+(saved?' is-saved':'')} onClick={()=>onSave(p.id)} aria-label={t(saved?'Unsave {name}':'Save {name}',{name})} aria-pressed={saved}><Icon name="heart" filled={saved}/></button>}
    </div>
   </article>;
  }
  return <article data-category={propertyCategory(p)} className={'property-tile'+(titleOnly?' property-tile-title-only':'')}>
   <div className="property-tile-photo"><CardPhoto src={p.images[0]} alt={name}/></div>
-  <Link onNavigate={()=>preloadProjectImages(p)} className="property-tile-link" href={projectHref(p)} aria-label={`Explore ${name}`}>
-   {titleOnly?<h3 className="property-tile-centered-name">{name}</h3>:<><div className="property-tile-info"><span className="property-tile-type">{p.type}</span><h3>{name}</h3><p>{p.location}</p>
-    <div className="property-tile-facts">{size!=null&&<span>{size.toLocaleString('en-MY')} sqft</span>}{p.tag&&<span>{p.tag}</span>}</div>
-    {hasRooms&&<div className="property-tile-facts property-tile-rooms">{[['bedrooms','bed','bed','beds'],['bathrooms','bath','bath','baths']].map(([key,icon,singular,plural])=>{const value=unitLeast(p.units,key);return value!=null&&<span className="property-tile-room" key={key} aria-label={`${key==='bedrooms'?'Bedrooms':'Bathrooms'} starting from ${value}`}><Icon name={icon}/>{value}{/^\d/.test(value)?` ${value==='1'?singular:plural}`:''}</span>})}</div>}
+  <Link onNavigate={()=>preloadProjectImages(p)} className="property-tile-link" href={href} aria-label={t('Explore {name}',{name})}>
+   {titleOnly?<h3 className="property-tile-centered-name">{name}</h3>:<><div className="property-tile-info"><span className="property-tile-type">{t(p.type)}</span><h3>{name}</h3><p>{locale==='en'?p.location:placeLabel(p.location,locale)}</p>
+    <div className="property-tile-facts">{size!=null&&<span>{size.toLocaleString('en-MY')}{' '+t('sqft')}</span>}{p.tag&&<span>{t(p.tag)}</span>}</div>
+    {hasRooms&&<div className="property-tile-facts property-tile-rooms">{[['bedrooms','bed','bed','beds'],['bathrooms','bath','bath','baths']].map(([key,icon,singular,plural])=>{const value=unitLeast(p.units,key);return value!=null&&<span className="property-tile-room" key={key} aria-label={t(key==='bedrooms'?'Bedrooms starting from {value}':'Bathrooms starting from {value}',{value})}><Icon name={icon}/>{value}{/^\d/.test(value)?` ${t(value==='1'?singular:plural)}`:''}</span>})}</div>}
    </div>
-   <div className="property-tile-bottom"><div className="property-tile-price"><span>{amount?lead:'Let’s talk about your next move'}</span><strong>{amount||'Price on enquiry'}</strong></div><span className="property-tile-arrow"><Icon name="arrowUpRight"/></span></div></>}
+   <div className="property-tile-bottom"><div className="property-tile-price"><span>{amount?t(lead):t('Let’s talk about your next move')}</span><strong>{amount||t('Price on enquiry')}</strong></div><span className="property-tile-arrow"><Icon name="arrowUpRight"/></span></div></>}
   </Link>
-  {onSave&&<button type="button" className={'property-tile-save'+(saved?' is-saved':'')} onClick={()=>onSave(p.id)} aria-label={`${saved?'Unsave':'Save'} ${name}`} aria-pressed={saved}><Icon name="heart" filled={saved}/></button>}
+  {onSave&&<button type="button" className={'property-tile-save'+(saved?' is-saved':'')} onClick={()=>onSave(p.id)} aria-label={t(saved?'Unsave {name}':'Save {name}',{name})} aria-pressed={saved}><Icon name="heart" filled={saved}/></button>}
  </article>
 }

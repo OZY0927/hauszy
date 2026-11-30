@@ -3,9 +3,11 @@ import {useEffect,useRef,useState} from 'react';
 import {motion,useReducedMotion,useScroll,useSpring,useTransform,useMotionValueEvent} from 'motion/react';
 import Icon from './Icon';
 import styles from './ui/split-detail-roll.module.css';
+import {useLocale} from '../lib/use-locale';
 
 const wrap=(value,count)=>(value%count+count)%count;
 export default function ProjectDetailsCards({facts}){
+ const {t}=useLocale();
  const [position,setPosition]=useState(0);
  const [pinTop,setPinTop]=useState(80);
  const scrollRef=useRef(null);
@@ -42,22 +44,22 @@ export default function ProjectDetailsCards({facts}){
  const current=wrap(position,facts.length);
  const go=direction=>window.scrollBy({top:direction*360,behavior:reduced?'instant':'smooth'});
  const slots=Array.from({length:Math.min(5,facts.length)},(_,index)=>index-Math.floor(Math.min(5,facts.length)/2));
- return <><dl className={styles.mobileDetails} aria-label="Project specifications">{facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><div ref={scrollRef} className={styles.journey} style={{height:`calc(100svh + ${facts.length*360}px)`}}><div ref={panelRef} className={styles.root}>
-  <div className={styles.scrollViewport} role="region" aria-roledescription="carousel" aria-label="Project specifications" tabIndex={0} onKeyDown={event=>{if(event.key==='ArrowDown'||event.key==='ArrowRight'){event.preventDefault();go(1)}if(event.key==='ArrowUp'||event.key==='ArrowLeft'){event.preventDefault();go(-1)}}}>
+ return <><dl className={styles.mobileDetails} aria-label={t('Project specifications')}>{facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><div ref={scrollRef} className={styles.journey} style={{height:`calc(100svh + ${facts.length*360}px)`}}><div ref={panelRef} className={styles.root}>
+  <div className={styles.scrollViewport} role="region" aria-roledescription={t('carousel')} aria-label={t('Project specifications')} tabIndex={0} onKeyDown={event=>{if(event.key==='ArrowDown'||event.key==='ArrowRight'){event.preventDefault();go(1)}if(event.key==='ArrowUp'||event.key==='ArrowLeft'){event.preventDefault();go(-1)}}}>
    <div className={styles.stage}>
    <div className={styles.labelWheel}>
-    <small className={styles.labelCounter}>PROJECT DETAIL {String(current+1).padStart(2,'0')} / {String(facts.length).padStart(2,'0')}</small>
-    {slots.map(offset=>{const absolute=position+offset,index=wrap(absolute,facts.length);return <RollItem key={absolute} absolute={absolute} progress={progress} side="label" active={offset===0} reduced={reduced}><h3>{facts[index][0]}</h3>{offset!==0&&<small>{offset<0?'Previous detail':'Next detail'}</small>}</RollItem>})}
+    <small className={styles.labelCounter}>{t('PROJECT DETAIL')+' '}{String(current+1).padStart(2,'0')} / {String(facts.length).padStart(2,'0')}</small>
+    {slots.map(offset=>{const absolute=position+offset,index=wrap(absolute,facts.length);return <RollItem key={absolute} absolute={absolute} progress={progress} side="label" active={offset===0} reduced={reduced}><h3>{facts[index][0]}</h3>{offset!==0&&<small>{offset<0?t('Previous detail'):t('Next detail')}</small>}</RollItem>})}
    </div>
    <div className={styles.wheel}>
     {slots.map(offset=>{const absolute=position+offset,index=wrap(absolute,facts.length);return <RollItem key={absolute} absolute={absolute} progress={progress} side="value" active={offset===0} reduced={reduced}><strong>{facts[index][1]}</strong></RollItem>})}
    </div>
    </div>
   </div>
-  <p className={styles.scrollHint}><span aria-live="polite" aria-atomic="true">{current+1} / {facts.length}</span><span>Scroll to explore details <Icon name="arrowDown"/></span></p>
-  <div className={styles.all}><button type="button" className={styles.viewAll} onClick={()=>{dialogRef.current.showModal();setDialogOpen(true)}}>View all</button></div>
+  <p className={styles.scrollHint}><span aria-live="polite" aria-atomic="true">{current+1} / {facts.length}</span><span>{t('Scroll to explore details')+' '}<Icon name="arrowDown"/></span></p>
+  <div className={styles.all}><button type="button" className={styles.viewAll} onClick={()=>{dialogRef.current.showModal();setDialogOpen(true)}}>{t('View all')}</button></div>
   <dialog ref={dialogRef} className={styles.dialog+' project-dialog'} aria-labelledby="all-project-specifications-title" onClose={()=>setDialogOpen(false)} onClick={event=>{if(event.target===dialogRef.current)dialogRef.current.close()}}>
-   <header><div><span className="eyebrow">THE FINER DETAILS</span><h3 id="all-project-specifications-title">All project specifications</h3></div><button type="button" className="project-dialog-close" aria-label="Close specifications" onClick={()=>dialogRef.current.close()}><Icon name="x"/></button></header>
+   <header><div><span className="eyebrow">{t('THE FINER DETAILS')}</span><h3 id="all-project-specifications-title">{t('All project specifications')}</h3></div><button type="button" className="project-dialog-close" aria-label={t('Close specifications')} onClick={()=>dialogRef.current.close()}><Icon name="x"/></button></header>
    <div className={styles.dialogBody}><dl>{facts.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></div>
   </dialog>
  </div></div></>;

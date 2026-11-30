@@ -7,12 +7,17 @@ import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import ProjectLoading from './ProjectLoading';
 import {randomProjectLoadingIcon} from '../lib/project-loading-icons';
 import {createLoadingIconPreloader} from '../lib/loading-icon-preload';
+import {basePath} from '../lib/i18n';
+import {useLocale} from '../lib/use-locale';
 
 const cleanPath=path=>path.replace(/\/$/,'');
-const projectPath=path=>/^\/projects(?:\/[^/]+)?$/.test(path);
+// Paths keep their language prefix (/zh/projects/x) so locations still compare exactly; these tests ignore the prefix.
+const projectPath=path=>/^\/projects(?:\/[^/]+)?$/.test(basePath(path));
+const listingPath=path=>basePath(path)==='/projects';
+const detailPath=path=>/^\/projects\/[^/]+$/.test(basePath(path));
 export default function ProjectNavigationLoading(){
  const pathname=usePathname();
- const [kind,setKind]=useState(()=>projectPath(cleanPath(pathname))?(cleanPath(pathname)==='/projects'?'listing':'details'):null);
+ const [kind,setKind]=useState(()=>projectPath(cleanPath(pathname))?(listingPath(pathname)?'listing':'details'):null);
  const [revealing,setRevealing]=useState(false),[celebrating,setCelebrating]=useState(false),[icon,setIcon]=useState('tree');
  const controller=useRef(null),destination=useRef(null),committed=useRef(cleanPath(pathname)),freshProject=useRef(null);
  useEffect(()=>{
@@ -26,7 +31,7 @@ export default function ProjectNavigationLoading(){
   const check=()=>{
    if(!running||completing||committed.current!==destination.current)return;
    const failed=!!document.querySelector('main.property-missing');
-   const ready=failed||(destination.current==='/projects'?document.querySelector('main.projects-page'):document.querySelector('main.project-story[data-images-ready="true"]:not([data-motion-pending])'));
+   const ready=failed||(listingPath(destination.current)?document.querySelector('main.projects-page'):document.querySelector('main.project-story[data-images-ready="true"]:not([data-motion-pending])'));
    if(!ready)return;
    // Next may retain the old scroll offset when the tall hero is already visible.
    // Reset only explicit project-link visits, after the destination layout is ready.
@@ -49,7 +54,7 @@ export default function ProjectNavigationLoading(){
   const start=path=>{
    if(running&&destination.current===path)return;
    clear();running=true;completing=false;started=performance.now();destination.current=path;
-   setRevealing(false);setCelebrating(false);setIcon(nextIcon);setKind(path==='/projects'?'listing':'details');
+   setRevealing(false);setCelebrating(false);setIcon(nextIcon);setKind(listingPath(path)?'listing':'details');
    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-motion-pending','data-images-ready']});
    clearTimeout(warmTimer);warmTimer=setTimeout(warmNext,150);
    // Never cover a stalled/failed navigation indefinitely; the route's own fallback can continue.
@@ -62,10 +67,10 @@ export default function ProjectNavigationLoading(){
    // Catalogue batch links load more cards in place; the listing handles them without navigating.
    if(!link||link.hasAttribute('download')||link.hasAttribute('data-catalogue-batch-link')||(link.target&&link.target!=='_self'))return;
    const url=new URL(link.href,location.href),path=cleanPath(url.pathname);
-   if(url.origin!==location.origin||!/^\/projects(?:\/[^/]+)?$/.test(path)||path===cleanPath(location.pathname))return;
+   if(url.origin!==location.origin||!projectPath(path)||path===cleanPath(location.pathname))return;
    // Capture before Next Link consumes the click; navigation proceeds behind the overlay.
-   freshProject.current=/^\/projects\/[^/]+$/.test(path)&&!url.hash?path:null;
-   window.__hauszyPriceNoticePath=/^\/projects\/[^/]+$/.test(path)?path:null;
+   freshProject.current=detailPath(path)&&!url.hash?path:null;
+   window.__hauszyPriceNoticePath=detailPath(path)?path:null;
    flushSync(()=>start(path));
   };
   const history=()=>{
@@ -91,5 +96,6 @@ export default function ProjectNavigationLoading(){
    else controller.current?.check();
   }else controller.current?.cancel();
  },[pathname]);
- return kind?<ProjectLoading navigation listing={kind==='listing'} icon={icon} celebrating={celebrating} revealing={revealing}/>:null;
+ const {locale}=useLocale();
+ return kind?<ProjectLoading locale={locale} navigation listing={kind==='listing'} icon={icon} celebrating={celebrating} revealing={revealing}/>:null;
 }

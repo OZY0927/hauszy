@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import Icon from './Icon';
 import useProjectScrollEffects from './useProjectScrollEffects';
+import {useLocale} from '../lib/use-locale';
 import {prepareProjectImages} from '../lib/project-image-preload';
 import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
@@ -23,6 +24,7 @@ export function ProjectStory({children,previewImages=[]}){
 }
 
 export default function ProjectSectionNav({sections,enquiry}){
+ const {t}=useLocale();
  const [active,setActive]=useState(sections[0]?.[0]||''),[visible,setVisible]=useState(false);
  const links=useRef(null);
  const navigation=useRef(null);
@@ -61,8 +63,8 @@ export default function ProjectSectionNav({sections,enquiry}){
   if(item.offsetLeft<scroller.scrollLeft||item.offsetLeft+item.offsetWidth>scroller.scrollLeft+scroller.clientWidth)scroller.scrollTo({left:item.offsetLeft-scroller.clientWidth/2+item.offsetWidth/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  },[active]);
  if(!sections.length&&!enquiry)return null;
- return <nav ref={navigation} className={'project-section-nav'+(visible?' is-visible':'')} aria-label="Project sections" inert={!visible}>
+ return <nav ref={navigation} className={'project-section-nav'+(visible?' is-visible':'')} aria-label={t('Project sections')} inert={!visible}>
   <div className="project-section-links" ref={links}>{sections.map(([id,label])=><a key={id} href={'#'+id} aria-current={active===id?'location':undefined} onClick={event=>jump(event,id)}>{label}</a>)}</div>
-  {enquiry&&<a className="project-section-enquire" href="#enquiry" aria-current={active==='enquiry'?'location':undefined} onClick={event=>jump(event,'enquiry')}>Enquire <Icon name="arrowUpRight"/></a>}
+  {enquiry&&<a className="project-section-enquire" href="#enquiry" aria-current={active==='enquiry'?'location':undefined} onClick={event=>jump(event,'enquiry')}>{t('Enquire')+' '}<Icon name="arrowUpRight"/></a>}
  </nav>;
 }

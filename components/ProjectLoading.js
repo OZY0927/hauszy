@@ -1,10 +1,13 @@
 import PinangTreeLoading from './PinangTreeLoading';
 import LandmarkLoading from './LandmarkLoading';
 import {PROJECT_LOADING_IMAGES,PROJECT_LOADING_SIZES} from '../lib/project-loading-icons';
-import styles from '../app/projects/[id]/loading.module.css';
+import {translator} from '../lib/i18n';
+import styles from '../app/(en)/projects/[id]/loading.module.css';
 
-export default function ProjectLoading({revealing=false,listing=false,celebrating=false,icon='tree',navigation=false}){
- const selected=PROJECT_LOADING_IMAGES[icon]?icon:'tree',label=celebrating?'Ready to explore':listing?'Loading projects':'Loading project details';
+// locale: the page language ('en' or 'zh'); route loading.js files pass it, client callers can pass useLocale().locale.
+export default function ProjectLoading({revealing=false,listing=false,celebrating=false,icon='tree',navigation=false,locale='en'}){
+ const t=translator(locale);
+ const selected=PROJECT_LOADING_IMAGES[icon]?icon:'tree',label=celebrating?t('Ready to explore'):listing?t('Loading projects'):t('Loading project details');
  const [width=112,mobileWidth=96]=PROJECT_LOADING_SIZES[selected]||[];
  return <div className={`${styles.loading}${revealing?' '+styles.revealing:''}`} data-project-navigation-loading={navigation?'':undefined} data-project-route-fallback={!navigation?'':undefined} role="status" aria-live="polite" aria-label={label}>
   <div className={styles.content}>
