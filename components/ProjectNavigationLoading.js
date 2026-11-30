@@ -59,7 +59,8 @@ export default function ProjectNavigationLoading(){
   const click=event=>{
    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
    const link=event.target.closest?.('a[href]');
-   if(!link||link.hasAttribute('download')||(link.target&&link.target!=='_self'))return;
+   // Catalogue batch links load more cards in place; the listing handles them without navigating.
+   if(!link||link.hasAttribute('download')||link.hasAttribute('data-catalogue-batch-link')||(link.target&&link.target!=='_self'))return;
    const url=new URL(link.href,location.href),path=cleanPath(url.pathname);
    if(url.origin!==location.origin||!/^\/projects(?:\/[^/]+)?$/.test(path)||path===cleanPath(location.pathname))return;
    // Capture before Next Link consumes the click; navigation proceeds behind the overlay.

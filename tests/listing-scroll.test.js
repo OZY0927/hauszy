@@ -31,6 +31,11 @@ test('catalogue URLs partition the listings and support restoring filtered pages
  assert.deepEqual(listingReturnSnapshot(JSON.stringify(responsive),20),responsive);
  assert.deepEqual(listingReturnSnapshot(JSON.stringify({...responsive,resultOffset:null}),20),{...responsive,resultOffset:null});
  assert.equal(listingReturnSnapshot(JSON.stringify({...responsive,resultOffset:-1}),20),null);
+ // Infinite scroll over page URLs: the loaded window starts at a batch and spans several of them.
+ const scrolled={...prior,resultOffset:9,visibleCount:36};
+ assert.deepEqual(listingReturnSnapshot(JSON.stringify(scrolled),75),scrolled);
+ assert.equal(listingReturnSnapshot(JSON.stringify(scrolled),20).visibleCount,20);
+ assert.equal(listingReturnSnapshot(JSON.stringify({...scrolled,visibleCount:0}),75),null);
  for(const cols of [1,2,3,4]){
   const size=cols*3;
   const batches=Array.from({length:projectPageCount(projects.length,size)},(_,i)=>projectPageItems(projects,i+1,size));

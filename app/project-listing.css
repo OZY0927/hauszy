@@ -194,45 +194,11 @@ body:has(.projects-page)>header.hz-header:not(.is-scrolled){background:transpare
 .projects-page #project-listing-title .listing-title-lead{font-size:clamp(24px,3vw,40px);line-height:1.25;letter-spacing:-.035em;margin-bottom:8px}
 .projects-page #project-listing-title .listing-title-place{font-size:clamp(48px,8vw,108px);line-height:1.08;letter-spacing:-.055em}
 .catalogue-pagination{color:var(--muted);margin:36px auto 0;text-align:center;font-size:var(--text-control)}
-.catalogue-pagination p{margin:0;white-space:nowrap}
-.catalogue-pagination-bar{
- display:flex;align-items:center;justify-content:center;gap:18px;width:fit-content;max-width:100%;
- padding:8px 22px;border:1px solid var(--line);border-radius:999px;background:var(--paper);
- box-shadow:0 0 0 3px color-mix(in srgb,var(--secondary) 25%,transparent),0 10px 24px color-mix(in srgb,var(--ink) 9%,transparent)
-}
-.catalogue-pagination-bar p{padding-inline-start:18px;border-inline-start:1px solid var(--line)}
-.catalogue-pagination nav,.catalogue-page-numbers,.catalogue-page-number{display:flex;align-items:center;justify-content:center;gap:4px}
-.catalogue-pagination nav{gap:10px}
-.catalogue-page-control{
- display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:42px;min-height:42px;
- padding:0 6px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:500;text-decoration:none
-}
-.catalogue-page-direction{padding-inline:10px;border-radius:4px}
-.catalogue-page-direction>span{background:none;border-radius:0;padding:0;margin:0;font:inherit}
-.catalogue-page-control[aria-current="page"]{
- background:var(--primary);color:white;box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,var(--paper))
-}
-.catalogue-page-control:is(a,button):not(:disabled):hover{color:var(--primary)}
-.catalogue-page-control:is(a,button):not(.catalogue-page-direction):not(:disabled):hover{background:var(--surface-soft)}
-.catalogue-page-control:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.catalogue-page-control:disabled{opacity:.38;cursor:default}
-.catalogue-page-control .icon{width:16px;height:16px;flex:none}
-.catalogue-page-gap{padding-inline:4px}
-@media(max-width:760px){
- .catalogue-pagination-bar{flex-direction:column;gap:6px;padding:8px 14px 12px;border-radius:24px}
- .catalogue-pagination-bar p{border:0;padding:0;font-size:var(--text-caption)}
-}
-@media(max-width:540px){
- .catalogue-pagination nav{gap:4px}
- .catalogue-page-direction{padding-inline:6px}
- .catalogue-page-direction span{display:none}
-}
-@media(max-width:400px){
- .catalogue-pagination-bar{padding-inline:7px}
- .catalogue-pagination nav,.catalogue-page-numbers,.catalogue-page-number{gap:2px}
- .catalogue-page-control{min-width:34px;min-height:36px}
- .catalogue-page-gap{padding-inline:2px}
-}
+.catalogue-pagination p{margin:0}
+.catalogue-load-more{display:flex;flex-direction:column;align-items:center;gap:16px}
+.catalogue-load-more .outline,.catalogue-earlier .outline{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:var(--text-control)}
+.catalogue-load-more .icon,.catalogue-earlier .icon{width:16px;height:16px;flex:none}
+.catalogue-earlier{display:flex;justify-content:center;margin:0 auto 28px}
 .project-catalog .cards[tabindex="-1"]{scroll-margin-top:96px}
 
 /* Keep a 360 × 480 card wherever it fits. Only narrow containers shrink a single card. */
