@@ -1068,5 +1068,17 @@ html:lang(ko) :is(h1,h2,h3,.hz-menu-label,.hh-place-areas,.hh-hero-kicker,.hh-pl
 /* Japanese pages: Japanese fallbacks after the Latin font, no Latin-style tracking on Japanese text, and strict line
    breaking (no line starts with small kana or closing punctuation), as Japanese typesetting expects */
 html:lang(ja){--font-site:'Manrope','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo','Noto Sans JP',sans-serif}
-html:lang(ja) body{line-break:strict;overflow-wrap:break-word}
+html:lang(ja) body{line-break:strict;word-break:auto-phrase;overflow-wrap:break-word}
 html:lang(ja) :is(h1,h2,h3,.hz-menu-label,.hh-place-areas,.hh-hero-kicker,.hh-place-label){letter-spacing:0}
+
+/* Calculators: the results column and its stats shrink to their column instead of pushing past the screen, paired
+   fields sit side by side only when each has room (so placeholders like "Optional" are never cut), and on two-column
+   layouts the results stay in view while the inputs scroll. */
+.lc-out{min-width:0}
+.lc-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lc-pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+@media(min-width:861px){.lc-out{position:sticky;top:96px}}
+/* The collapsed header pill tucks above the screen while scrolling down (see Header.js). */
+body>header.hz-header{transition:width .45s cubic-bezier(.22,1,.36,1),height .45s cubic-bezier(.22,1,.36,1),left .45s cubic-bezier(.22,1,.36,1),top .45s cubic-bezier(.22,1,.36,1),border-radius .45s cubic-bezier(.22,1,.36,1),background .25s,border-color .25s,box-shadow .25s,translate .3s cubic-bezier(.22,1,.36,1)}
+body>header.hz-header.is-collapsed.is-tucked{translate:0 calc(-100% - 40px);pointer-events:none}
+@media(prefers-reduced-motion:reduce){body>header.hz-header{transition:none}}

@@ -21,14 +21,16 @@ export default function Header(){
  // Active state compares English paths, so /zh/ and /ko/ highlight Home just like /.
  const here=localizedHref(path,'en');
  const drawer=useRef(null),tools=useRef(null),languages=useRef(null),trigger=useRef(null),hoveringTools=useRef(false),header=useRef(null),compact=useRef(null);
- const [open,setOpen]=useState(false),[scrolled,setScrolled]=useState(false),[expanded,setExpanded]=useState(false);
+ const [open,setOpen]=useState(false),[scrolled,setScrolled]=useState(false),[expanded,setExpanded]=useState(false),[tucked,setTucked]=useState(false);
  const collapsed=scrolled&&!expanded&&!open;
  const active=link=>link==='/'?here==='/':here===link||here.startsWith(link+'/');
  const close=()=>drawer.current?.close();
  const show=()=>{tools.current.open=false;drawer.current.showModal();drawer.current.querySelector('button').focus();setOpen(true)};
  useEffect(()=>{
   let previousY=window.scrollY,frame=0;
-  const update=()=>{frame=0;const y=window.scrollY;setScrolled(y>80);if(y!==previousY&&!header.current?.querySelector(':focus-visible'))setExpanded(false);previousY=y};
+  // The collapsed logo pill floats over the page, so it tucks away while reading down (it would cover card text) and
+  // comes back on any scroll up.
+  const update=()=>{frame=0;const y=window.scrollY;setScrolled(y>80);if(y>previousY+2&&y>240)setTucked(true);else if(y<previousY-2||y<=240)setTucked(false);if(y!==previousY&&!header.current?.querySelector(':focus-visible'))setExpanded(false);previousY=y};
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
   const outside=e=>{if(tools.current&&!tools.current.contains(e.target))tools.current.open=false;if(languages.current&&!languages.current.contains(e.target))languages.current.open=false;if(!header.current?.contains(e.target))setExpanded(false)};
   const escape=e=>{if(e.key==='Escape'&&tools.current?.open){tools.current.open=false;tools.current.querySelector('summary').focus()}else if(e.key==='Escape'&&!drawer.current?.open){setExpanded(false);if(window.scrollY>80)requestAnimationFrame(()=>compact.current?.focus())}};
@@ -41,7 +43,7 @@ export default function Header(){
  const languageLinks=onClick=>Object.entries(LOCALES).map(([code,{htmlLang,label}])=><Link prefetch={false} key={code} href={switchLocalePath(path,code)} hrefLang={htmlLang} lang={htmlLang} aria-current={code===locale?'true':undefined} onClick={onClick}>{label}</Link>);
  const brand=<Link prefetch={false} className="logo hz-brand" href={href('/')} aria-label={t('Hauszy home')}>hauszy</Link>;
  return <>
-  <header ref={header} data-project-page={/^\/projects\/[^/]+/.test(here)?'':undefined} className={'hz-header'+(scrolled?' is-scrolled':'')+(collapsed?' is-collapsed':'')+(scrolled&&!collapsed?' is-expanded':'')} onPointerEnter={e=>{if(e.pointerType==='mouse')setExpanded(true)}} onPointerLeave={e=>{if(e.pointerType==='mouse'&&!header.current.querySelector(':focus-visible')){setExpanded(false);tools.current.open=false}}} onFocusCapture={e=>{if(e.target!==compact.current)setExpanded(true)}} onBlurCapture={e=>{if(!header.current.contains(e.relatedTarget))setExpanded(false)}}>
+  <header ref={header} data-project-page={/^\/projects\/[^/]+/.test(here)?'':undefined} className={'hz-header'+(scrolled?' is-scrolled':'')+(collapsed?' is-collapsed':'')+(collapsed&&tucked?' is-tucked':'')+(scrolled&&!collapsed?' is-expanded':'')} onPointerEnter={e=>{if(e.pointerType==='mouse')setExpanded(true)}} onPointerLeave={e=>{if(e.pointerType==='mouse'&&!header.current.querySelector(':focus-visible')){setExpanded(false);tools.current.open=false}}} onFocusCapture={e=>{if(e.target!==compact.current)setExpanded(true)}} onBlurCapture={e=>{if(!header.current.contains(e.relatedTarget))setExpanded(false)}}>
    <button ref={compact} type="button" className="hz-compact-logo" aria-label={t('Expand navigation')} aria-expanded={!collapsed} aria-controls="hauszy-expanded-navigation" tabIndex={collapsed?0:-1} inert={!collapsed} onClick={()=>{setExpanded(true);requestAnimationFrame(()=>trigger.current?.focus())}}>hauszy</button>
    <div id="hauszy-expanded-navigation" className="hz-expanded-bar" inert={collapsed}>
    <button ref={trigger} type="button" className="hz-menu-button" aria-label={t('Open navigation menu')} aria-expanded={open} aria-controls="hauszy-navigation-panel" onClick={show}><span/><span/></button>

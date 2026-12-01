@@ -12,7 +12,7 @@ test('local place names are added alongside the admin spelling, never replacing 
  assert.equal(placeLabel('George Town','ko'),'조지타운 George Town');
  // A place without an established name in that language keeps its admin spelling.
  assert.equal(placeLabel('Bukit Mertajam','ko'),'Bukit Mertajam');
- assert.equal(placeLabel('Penang Hill area','ja'),'ペナン・ヒル Penang Hill area');
+ assert.equal(placeLabel('George Town','ja'),'ジョージタウン George Town');assert.equal(placeLabel('Penang Hill area','ja'),'Penang Hill area');
  assert.equal(placeLabel('Juru','zh'),'Juru');
  assert.equal(placeLabel('Bukit Mertajam','en'),'Bukit Mertajam');
  assert.equal(placeLabel('','zh'),'');

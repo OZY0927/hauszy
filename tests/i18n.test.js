@@ -69,6 +69,8 @@ test('language helpers: script detection, lang attributes and spacing',()=>{
 
 // Keys a language deliberately leaves blank because its word order folds them into the phrase before
 // (e.g. 'Ask about' → '预约看房' / '방문 예약 문의' / '内覧のご相談').
+// Keys that are only place names: Korean and Japanese keep neighbourhoods in Latin letters, so these can match English.
+const PLACE_NAMES_ONLY=new Set(['Penang Hill','TANJUNG BUNGAH · BATU FERRINGHI','AIR ITAM · PENANG HILL','BUTTERWORTH · BUKIT MERTAJAM · BATU KAWAN']);
 const INTENTIONALLY_BLANK={zh:new Set(['a viewing.']),ko:new Set(['a viewing.']),ja:new Set(['a viewing.'])};
 
 for(const [locale,{default:messages,AREAS}] of Object.entries(dictionaries)){
@@ -91,8 +93,9 @@ for(const [locale,{default:messages,AREAS}] of Object.entries(dictionaries)){
    assert.equal(typeof value,'string',key);
    if(INTENTIONALLY_BLANK[locale]?.has(key)){assert.equal(value,'',key);continue}
    assert.ok(value.trim(),`blank: "${key}"`);
-   // Keys made only of placeholders and punctuation ('{label}: {value}') may stay as they are.
-   if(/[A-Za-z]/.test(key.replace(/\{\w+\}/g,'')))assert.notEqual(value,key,`untranslated: "${key}"`);
+   // Keys made only of placeholders and punctuation ('{label}: {value}'), or only of neighbourhood names that a language
+   // keeps in Latin letters (lib/place-names.js), may stay as they are.
+   if(/[A-Za-z]/.test(key.replace(/\{\w+\}/g,''))&&!PLACE_NAMES_ONLY.has(key))assert.notEqual(value,key,`untranslated: "${key}"`);
   }
  });
 
@@ -111,7 +114,7 @@ test('English translations stay English',()=>{
 
 test('hreflang alternates cover every language plus x-default',()=>{
  const abs=p=>'https://example.com'+p;
- assert.deepEqual(languageAlternates('/',abs),{'en-MY':'https://example.com/','zh-MY':'https://example.com/zh/','ja':'https://example.com/ja/','ko':'https://example.com/ko/','x-default':'https://example.com/'});
+ assert.deepEqual(languageAlternates('/',abs),{'en-MY':'https://example.com/','zh-Hans-MY':'https://example.com/zh/','ja':'https://example.com/ja/','ko':'https://example.com/ko/','x-default':'https://example.com/'});
 });
 
 // Route folders: each language's folder is the app/zh template with its own code (scripts/add-locale.mjs writes them),

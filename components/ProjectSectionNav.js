@@ -49,13 +49,14 @@ export default function ProjectSectionNav({sections,enquiry}){
  }
  useEffect(()=>{
   let frame=0;
-  const update=()=>{frame=0;const shell=document.querySelector('.project-story');if(!shell)return;const rect=shell.getBoundingClientRect(),hero=shell.querySelector('.project-hero-scroll');setVisible((hero?hero.getBoundingClientRect().bottom<innerHeight*.6:window.scrollY>120)&&rect.bottom>140);navigation.current?.style.setProperty('--project-progress',Math.max(0,Math.min(1,-rect.top/Math.max(1,shell.offsetHeight-innerHeight))).toFixed(4))};
+  const update=()=>{frame=0;const shell=document.querySelector('.project-story');if(!shell)return;pick();const rect=shell.getBoundingClientRect(),hero=shell.querySelector('.project-hero-scroll');setVisible((hero?hero.getBoundingClientRect().bottom<innerHeight*.6:window.scrollY>120)&&rect.bottom>140);navigation.current?.style.setProperty('--project-progress',Math.max(0,Math.min(1,-rect.top/Math.max(1,shell.offsetHeight-innerHeight))).toFixed(4))};
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
-  const observer=new IntersectionObserver(entries=>{const current=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];if(current)setActive(current.target.id)},{rootMargin:'-15% 0px -55% 0px',threshold:0});
-  for(const [id] of sections){const target=document.getElementById(id);if(target)observer.observe(target)}
-  if(enquiry){const target=document.getElementById('enquiry');if(target)observer.observe(target)}
+  // The current section is the last one whose top has passed 35% of the screen. (An IntersectionObserver only reports
+  // sections whose visibility changed, so the highlight ran one section behind.)
+  const ids=[...sections.map(([id])=>id),...(enquiry?['enquiry']:[])];
+  const pick=()=>{const line=innerHeight*.35;let current=ids[0];for(const id of ids){const target=document.getElementById(id);if(target&&target.getBoundingClientRect().top<=line)current=id}if(current)setActive(current)};
   update();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);
-  return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule)};
+  return()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule)};
  },[sections,enquiry]);
  useEffect(()=>{
   const scroller=links.current,item=scroller?.querySelector('[aria-current="location"]');

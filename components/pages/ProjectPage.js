@@ -26,7 +26,7 @@ import ProjectDetails from '../ProjectDetails';
 import {fieldVisibility} from '../../lib/project-sections';
 import {projectEditorial} from '../../lib/project-editorial';
 import {FaqDrawer} from '../ui/faq-drawer';
-import {isInLocale,localeInfo,localizedHref,textLang,translator} from '../../lib/i18n';
+import {isInLocale,localeInfo,localizedHref,textLang,tidy,translator} from '../../lib/i18n';
 import {placeLabel} from '../../lib/place-names';
 import {projectFaqs,projectOverview} from '../../lib/project-answers';
 
@@ -43,9 +43,9 @@ function projectDescription(p,t,locale='en'){
   priceText(p,wholeMoney,t),
  ].filter(hasProjectInfo);
  const located=hasProjectInfo(p.location);
- return facts.length
+ return tidy(facts.length
   ?t(located?'{name} in {location}. {facts}.':'{name}. {facts}.',{name:p.name,location:placeLabel(p.location,locale),facts:facts.join(' · ')})
-  :t(located?'{name} in {location}. Explore the project details.':'{name}. Explore the project details.',{name:p.name,location:placeLabel(p.location,locale)});
+  :t(located?'{name} in {location}. Explore the project details.':'{name}. Explore the project details.',{name:p.name,location:placeLabel(p.location,locale)}),locale);
 }
 
 export async function generateProjectMetadata({params},locale='en'){
@@ -59,6 +59,9 @@ export async function generateProjectMetadata({params},locale='en'){
  return pageMetadata(title,projectDescription(p,t,locale),projectHref(p),publicImages(p).slice(0,1),{locale});
 }
 function Facts({rows}){return <dl className="property-facts">{visibleFacts(rows).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+// The tenure highlight is set as a large figure, so it shows just the term: a trailing explanation in brackets
+// ("フリーホールド（永久所有権）" → "フリーホールド") stays in sentences and the details table, where there is room for it.
+const shortTerm=text=>String(text).replace(/s*[（(][^（()）]*[）)]$/,'');
 function SectionHeading({label,title,children}){return <div className="project-story-section-heading"><div><span className="eyebrow">{label}</span><h2>{title}</h2></div>{children&&<div className="project-story-section-note">{children}</div>}</div>}
 
 export default async function ProjectPage({params,locale='en'}){
@@ -104,7 +107,7 @@ export default async function ProjectPage({params,locale='en'}){
 
   {visibility.photos&&p.images.length>0&&<section className="project-story-section project-story-photography" id="project-photos"><ContainerScroll titleComponent={<SectionHeading label={t('TAKE A LOOK AROUND')} title={<>{t('A first look at')}<br/>{p.name}{stop}</>}><p>{t('Explore the project, one photo at a time.')}</p></SectionHeading>}><ProjectGallery photos={p.images} name={p.name}/></ContainerScroll></section>}
 
-  {visibility.overview&&[p.beds,p.baths,p.size,p.tag].some(hasProjectInfo)&&<section className="project-story-highlights" aria-label={t('Project highlights')}><div className="project-story-highlights-inner">{[[unitCountRange(p.units,'bedrooms'),'Bedrooms','bed'],[unitCountRange(p.units,'bathrooms'),'Bathrooms','bath'],[p.size,'Built-up · sqft','ruler'],[p.tag,'Tenure','key']].filter(([v])=>hasProjectInfo(v)).map(([value,label,icon])=><div key={label} data-reveal><Icon name={icon}/><HighlightNumber value={icon==='key'?t(value):value}/><span>{t(label)}</span></div>)}</div></section>}
+  {visibility.overview&&[p.beds,p.baths,p.size,p.tag].some(hasProjectInfo)&&<section className="project-story-highlights" aria-label={t('Project highlights')}><div className="project-story-highlights-inner">{[[unitCountRange(p.units,'bedrooms'),'Bedrooms','bed'],[unitCountRange(p.units,'bathrooms'),'Bathrooms','bath'],[p.size,'Built-up · sqft','ruler'],[p.tag,'Tenure','key']].filter(([v])=>hasProjectInfo(v)).map(([value,label,icon])=><div key={label} data-reveal><Icon name={icon}/><HighlightNumber value={icon==='key'?shortTerm(t(value)):value}/><span>{t(label)}</span></div>)}</div></section>}
 
   {visibility.details&&<ProjectDetails project={p} purchaseTool={visibility.maintenance?null:purchaseTool} locale={locale}/>}
 

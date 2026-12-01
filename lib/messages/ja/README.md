@@ -91,10 +91,11 @@ until it reads as if it were written in Japanese first.
 | Penang | ペナン |
 | Penang Island | ペナン島 |
 | Seberang Perai (the mainland) | ペナン本土側（Seberang Perai） |
-| George Town, Butterworth, Penang Hill, Batu Ferringhi, Gurney Drive | ジョージタウン、バターワース、ペナン・ヒル、バトゥ・フェリンギ、ガーニー・ドライブ |
+| George Town | ジョージタウン |
 | Malaysia, Kuala Lumpur | マレーシア、クアラルンプール |
 
-Other place names (Bukit Mertajam, Batu Kawan, Bayan Lepas, Jelutong …): keep the Malay spelling in Latin letters.
+Every other place (Butterworth, Penang Hill, Batu Ferringhi, Bukit Mertajam, Batu Kawan, Bayan Lepas …): keep the Malay
+spelling in Latin letters, so a sentence never mixes the two styles.
 They have no established Japanese form, and the Latin spelling is what Japanese readers will see on maps and signs.
 
 ## What not to translate

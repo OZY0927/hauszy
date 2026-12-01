@@ -7,8 +7,17 @@ export async function GET(request,{params}){
  const {path}=await params,source=mediaSource(path,supabaseOrigin(),process.env.SUPABASE_STORAGE_BUCKET?.trim()||DEFAULT_IMAGE_BUCKET);
  const missing=()=>new Response('Not found',{status:404,headers:{'Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'}});
  if(!source)return missing();
- let upstream;try{upstream=await fetch(source,{signal:AbortSignal.timeout(15000)})}catch{return new Response('Image temporarily unavailable',{status:502,headers:{'Cache-Control':'no-store'}})}
+ let upstream,cache='public, max-age=31536000, immutable';try{upstream=await fetch(source,{signal:AbortSignal.timeout(15000)})}catch{return new Response('Image temporarily unavailable',{status:502,headers:{'Cache-Control':'no-store'}})}
+ // Older photos have no "<name>-preview.webp" (see lib/media). Answer with the full photo instead of a 404, so pages
+ // don't log a broken image and fetch twice. Cached for a day only, so a preview generated later takes over.
+ if(upstream.status===404&&/-preview\.webp$/.test(source)){
+  for(const ext of ['webp','jpg','jpeg','png']){
+   let full;try{full=await fetch(source.replace(/-preview\.webp$/,'.'+ext),{signal:AbortSignal.timeout(15000)})}catch{continue}
+   if(full.ok){upstream.body?.cancel();upstream=full;cache='public, max-age=86400';break}
+   full.body?.cancel();
+  }
+ }
  const type=upstream.headers.get('content-type')?.split(';')[0].trim();
  if(!upstream.ok||!TYPES.includes(type)){upstream.body?.cancel();return upstream.status===404||upstream.status===400?missing():new Response('Image temporarily unavailable',{status:502,headers:{'Cache-Control':'no-store'}})}
- return new Response(upstream.body,{headers:{'Content-Type':type,...(upstream.headers.get('content-length')?{'Content-Length':upstream.headers.get('content-length')}:{}),'Cache-Control':'public, max-age=31536000, immutable','Content-Disposition':'inline','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin'}});
+ return new Response(upstream.body,{headers:{'Content-Type':type,...(upstream.headers.get('content-length')?{'Content-Length':upstream.headers.get('content-length')}:{}),'Cache-Control':cache,'Content-Disposition':'inline','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin'}});
 }

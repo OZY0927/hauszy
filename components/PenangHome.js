@@ -43,7 +43,7 @@ const MOMENTS=[
  {src:'/penang/george-town-lanterns.webp',title:'A festival in every season',line:'Chinese New Year, Thaipusam, Hari Raya and Deepavali — the island celebrates them all.'},
  {src:'/penang/tropical-beach.webp',title:'Supper by the sea',line:'Char kway teow, laksa and cendol — Penang’s hawkers cook long after dark.'},
  {src:'/penang/hill-canopy.webp',title:'Above the treetops',line:'Ride the funicular up Penang Hill, then walk the rainforest canopy at The Habitat.'},
- {src:'/penang/semiconductor-cleanroom.webp',title:'Silicon Island, since 1972',line:'Chips designed, tested and packaged in Bayan Lepas power devices all over the world.'},
+ {src:'/penang/semiconductor-cleanroom.webp',title:'Silicon Valley of the East',line:'Chips designed, tested and packaged in Bayan Lepas power devices all over the world.'},
  {src:'/penang/coast.jpg',title:'Some places are better felt.',line:'Discover. Indulge. Explore.',film:true},
 ];
 const TOOLS=[

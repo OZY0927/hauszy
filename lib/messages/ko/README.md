@@ -32,7 +32,7 @@ written in Korean first.
 | terrace house | 테라스 하우스 |
 | semi-detached | 세미디태치드 주택 |
 | bungalow / detached | 단독주택(방갈로) |
-| landed home | 토지 포함 주택 |
+| landed home | 단독·연립 주택 |
 | shop lot / shop office | 숍하우스 |
 | commercial / industrial | 상업용 / 산업용 |
 | freehold | 프리홀드(영구 소유) |
@@ -89,10 +89,11 @@ written in Korean first.
 | Penang | 페낭 |
 | Penang Island | 페낭섬 |
 | Seberang Perai (the mainland) | 세베랑 페라이(페낭 본토) |
-| George Town, Butterworth, Penang Hill, Batu Ferringhi, Gurney Drive | 조지타운, 버터워스, 페낭 힐, 바투 페링기, 거니 드라이브 |
+| George Town | 조지타운 |
 | Malaysia, Kuala Lumpur | 말레이시아, 쿠알라룸푸르 |
 
-Other place names (Bukit Mertajam, Batu Kawan, Bayan Lepas, Jelutong …): keep the Malay spelling in Latin letters.
+Every other place (Butterworth, Penang Hill, Batu Ferringhi, Bukit Mertajam, Batu Kawan, Bayan Lepas …): keep the Malay
+spelling in Latin letters, so a sentence never mixes the two styles.
 They have no established Korean form, and the Latin spelling is what Korean readers will see on maps and signs.
 
 ## What not to translate
