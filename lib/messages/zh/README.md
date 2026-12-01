@@ -16,8 +16,8 @@ sounds like it was written in Chinese first.
   units as half-width ASCII: RM450,000、4%、30 年.
 - Put a space between Chinese and Latin words or numbers only where it aids reading of names (e.g. Hauszy 顾问); never
   around RM amounts inside a sentence (首付RM45,000 or 首付 RM45,000 are both fine — pick the second form for clarity).
-- Never leave English and Chinese mixed in one phrase unless the English is a name, an abbreviation people actually
-  use (DSR, SPA, MOT, REN, VP, ROI, GPS), or a brand.
+- If a word is translated, don't add the English beside it (no 偿债比率（DSR）): use the Chinese term only. Keep only names
+  with no Chinese form, brands and the RM currency unit in Latin letters.
 
 ## Glossary (use these exact terms)
 | English | 中文 |
@@ -41,7 +41,7 @@ sounds like it was written in Chinese first.
 | title (residential / commercial) | 地契类别（住宅 / 商业） |
 | under construction | 建筑中 |
 | completed | 已竣工 |
-| VP / vacant possession | 交屋 (keep "VP" in brackets once if useful) |
+| VP / vacant possession | 交屋 |
 | estimated VP Q4 2027 | 预计 2027 年第四季交屋 |
 | layout / unit type | 户型 |
 | floor plan | 户型图 |
@@ -67,21 +67,21 @@ sounds like it was written in Chinese first.
 | loan tenure | 贷款年限 |
 | interest rate | 利率 |
 | monthly instalment | 每月供款 |
-| DSR | 偿债比率（DSR） |
+| DSR | 偿债比率 |
 | net income | 净收入 |
 | stamp duty | 印花税 |
 | legal fees | 律师费 |
-| SPA (sale and purchase agreement) | 买卖合约（SPA） |
-| MOT (memorandum of transfer) | 产业转让书（MOT） |
+| SPA (sale and purchase agreement) | 买卖合约 |
+| MOT (memorandum of transfer) | 产业转让书 |
 | loan agreement | 贷款合约 |
 | booking fee | 订金 |
 | rental yield / net yield | 租金回报率 / 净回报率 |
 | cash flow | 现金流 |
-| ROI | 投资回报率（ROI） |
+| ROI | 投资回报率 |
 | viewing / book a viewing | 看房 / 预约看房 |
 | enquiry / enquire | 询问 / 咨询 |
 | shortlist | 筛选 / 心仪名单 |
-| real estate negotiator (REN) | 房地产经纪（REN） |
+| real estate negotiator (REN) | 房地产经纪 |
 | agency | 中介公司 |
 | buyer guide | 购房指南 |
 | first-time buyer | 首购族 |

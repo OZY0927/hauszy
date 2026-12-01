@@ -17,9 +17,8 @@ until it reads as if it were written in Japanese first.
   and units half-width: RM450,000、4%、30年.
 - No spaces between Japanese and Latin words or numbers (ペナンのBukit Mertajamにある). Keep only the spaces that are part
   of a Latin name itself.
-- English stays only for names, brands (Hauszy, WhatsApp, Google) and abbreviations people really use (DSR, SPA, MOT,
-  REN, VP, ROI, GPS). Put the Japanese term first with the abbreviation in brackets the first time it is useful:
-  返済比率（DSR）.
+- If a word is translated, don't add the English beside it (no 返済比率（DSR）): use the Japanese term only. Keep only
+  names with no Japanese form, brands and the RM currency unit in Latin letters.
 
 ## Glossary (use these exact terms)
 | English | 日本語 |
@@ -43,7 +42,7 @@ until it reads as if it were written in Japanese first.
 | title (residential / commercial) | 土地用途（住宅用 / 商業用） |
 | under construction | 建設中 |
 | completed | 完成済み |
-| VP / vacant possession | 引き渡し（VP） |
+| VP / vacant possession | 引き渡し |
 | estimated VP Q4 2027 | 2027年第4四半期引き渡し予定 |
 | layout / unit type | 間取りタイプ |
 | floor plan | 間取り図 |
@@ -69,28 +68,28 @@ until it reads as if it were written in Japanese first.
 | loan tenure | 返済期間 |
 | interest rate | 金利 |
 | monthly instalment | 毎月の返済額 |
-| DSR | 返済比率（DSR） |
+| DSR | 返済比率 |
 | net income | 手取り収入 |
 | stamp duty | 印紙税 |
 | legal fees | 弁護士費用 |
-| SPA (sale and purchase agreement) | 売買契約書（SPA） |
-| MOT (memorandum of transfer) | 所有権移転証書（MOT） |
+| SPA (sale and purchase agreement) | 売買契約書 |
+| MOT (memorandum of transfer) | 所有権移転証書 |
 | loan agreement | ローン契約書 |
 | booking fee | 予約金 |
 | rental yield / gross yield / net yield | 賃貸利回り / 表面利回り / 実質利回り |
 | cash flow | キャッシュフロー |
-| ROI | 投資利益率（ROI） |
+| ROI | 投資利益率 |
 | viewing / book a viewing | 内覧 / 内覧予約 |
 | enquiry / enquire | お問い合わせ / 問い合わせる |
 | shortlist | お気に入りリスト |
-| real estate negotiator (REN) | 不動産エージェント（REN） |
+| real estate negotiator (REN) | 不動産エージェント |
 | agency | 不動産会社 |
 | buyer guide | 購入ガイド |
 | first-time buyer | 初めて住宅を購入する方 |
 | local buyer / foreign buyer | 現地の購入者 / 外国人購入者 |
 | Penang | ペナン |
 | Penang Island | ペナン島 |
-| Seberang Perai (the mainland) | ペナン本土側（Seberang Perai） |
+| Seberang Perai (the mainland) | ペナン本土側 |
 | George Town | ジョージタウン |
 | Malaysia, Kuala Lumpur | マレーシア、クアラルンプール |
 

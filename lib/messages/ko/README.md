@@ -15,9 +15,8 @@ written in Korean first.
 - Headlines may be punchier than the English. Keep the idea, not the wording.
 - Spacing (띄어쓰기) follows standard Korean rules. Korean uses half-width punctuation: . , ? ! ( ) and “ ” for
   quotes. Keep numbers, RM, %, and units half-width: RM450,000, 4%, 30년.
-- English stays only for names, brands (Hauszy, WhatsApp, Google) and abbreviations people really use (DSR, SPA,
-  MOT, REN, VP, ROI, GPS). Put the Korean term first with the abbreviation in brackets the first time it is useful:
-  총부채상환비율(DSR).
+- If a word is translated, don't add the English beside it (no 총부채상환비율(DSR)): use the Korean term only. Keep
+  only names with no Korean form, brands and the RM currency unit in Latin letters.
 
 ## Glossary (use these exact terms)
 | English | 한국어 |
@@ -41,7 +40,7 @@ written in Korean first.
 | title (residential / commercial) | 토지 용도(주거용 / 상업용) |
 | under construction | 공사 중 |
 | completed | 준공 완료 |
-| VP / vacant possession | 입주(VP) |
+| VP / vacant possession | 입주 |
 | estimated VP Q4 2027 | 2027년 4분기 입주 예정 |
 | layout / unit type | 평면 타입 |
 | floor plan | 평면도 |
@@ -67,21 +66,21 @@ written in Korean first.
 | loan tenure | 대출 기간 |
 | interest rate | 금리 |
 | monthly instalment | 월 상환액 |
-| DSR | 총부채상환비율(DSR) |
+| DSR | 총부채상환비율 |
 | net income | 순소득 |
 | stamp duty | 인지세 |
 | legal fees | 법률 비용 |
-| SPA (sale and purchase agreement) | 매매계약서(SPA) |
-| MOT (memorandum of transfer) | 소유권 이전 증서(MOT) |
+| SPA (sale and purchase agreement) | 매매계약서 |
+| MOT (memorandum of transfer) | 소유권 이전 증서 |
 | loan agreement | 대출 계약서 |
 | booking fee | 예약금 |
 | rental yield / net yield | 임대 수익률 / 순수익률 |
 | cash flow | 현금 흐름 |
-| ROI | 투자수익률(ROI) |
+| ROI | 투자수익률 |
 | viewing / book a viewing | 방문 / 방문 예약 |
 | enquiry / enquire | 문의 / 문의하기 |
 | shortlist | 관심 목록 |
-| real estate negotiator (REN) | 부동산 중개인(REN) |
+| real estate negotiator (REN) | 부동산 중개인 |
 | agency | 중개 회사 |
 | buyer guide | 구매 가이드 |
 | first-time buyer | 생애 첫 주택 구매자 |
