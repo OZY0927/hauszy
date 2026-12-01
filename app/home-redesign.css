@@ -255,3 +255,11 @@ body:has(.hh-home)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-li
 /* Chinese hero wordmark (槟城): CJK glyphs fill the whole em box, so drop the negative Latin tracking, open the line
    height so nothing clips, and size it a little smaller so two characters carry the same visual weight as PENANG. */
 .hh-wordmark:is(:lang(zh),:lang(ko),:lang(ja)){font-size:clamp(5rem,19vw,20rem);line-height:1;letter-spacing:.04em;padding-right:0;margin-right:-.04em;font-weight:900}
+/* Thai hero wordmark (ปีนัง): vowels and tone marks sit above and below the letters, so the line height opens up and
+   the negative Latin tracking goes, which would push the marks into the next letter. */
+.hh-wordmark:lang(th){font-size:clamp(4.5rem,20vw,21rem);line-height:1.2;letter-spacing:0;padding-right:0}
+/* Malay hero wordmark (PULAU PINANG): twice as many letters as PENANG, so it is set smaller to stay on one row. */
+.hh-wordmark:lang(ms){font-size:clamp(2.6rem,11.5vw,12rem)}
+/* Tamil hero wordmark (பினாங்கு): wide glyphs with vowel signs above and below, so it is set smaller, with an open line
+   height and no negative Latin tracking. */
+.hh-wordmark:lang(ta){font-size:clamp(3.6rem,15vw,16rem);line-height:1.25;letter-spacing:0;padding-right:0}

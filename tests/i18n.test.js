@@ -46,6 +46,9 @@ test('language switch keeps the same page',()=>{
  assert.equal(switchLocalePath('/projects/alton-skyvillas/','ko'),'/ko/projects/alton-skyvillas/');
  assert.equal(switchLocalePath('/zh/tools/roi-calculator/','ko'),'/ko/tools/roi-calculator/');
  assert.equal(switchLocalePath('/ko/tools/roi-calculator/','en'),'/tools/roi-calculator/');
+ // Simplified and Traditional Chinese prefixes don't swallow each other.
+ assert.equal(localeFromPath('/zh-hant/about/'),'zh-hant');assert.equal(localeFromPath('/zh/about/'),'zh');
+ assert.equal(switchLocalePath('/zh-hant/projects/','zh'),'/zh/projects/');assert.equal(switchLocalePath('/zh/projects/','zh-hant'),'/zh-hant/projects/');
 });
 
 test('placeholders fill in every language and dates follow the reader',()=>{
@@ -56,6 +59,11 @@ test('placeholders fill in every language and dates follow the reader',()=>{
  assert.equal(formatDate('2026-11-20','zh'),'2026年11月20日');
  assert.equal(formatDate('2026-11-20','ko'),'2026년 11월 20일');
  assert.equal(formatDate('2026-11-20','ja'),'2026年11月20日');
+ assert.equal(formatDate('2026-11-20','zh-hant'),'2026年11月20日');
+ // Thai dates use the Gregorian year (not the Buddhist era 2569) so they match years in project data.
+ assert.match(formatDate('2026-11-20','th'),/^20 พ\.ย\. 2026$/);
+ assert.equal(formatDate('2026-11-20','ms'),'20 Nov 2026');
+ assert.equal(formatDate('2026-11-20','ta'),'20 நவ., 2026');
 });
 
 test('language helpers: script detection, lang attributes and spacing',()=>{
@@ -65,13 +73,23 @@ test('language helpers: script detection, lang attributes and spacing',()=>{
  assert.equal(textLang('ペナンのコンドミニアム'),'ja');assert.equal(textLang('Penang condo'),'en-MY');assert.equal(textLang('槟城公寓'),LOCALES.zh.htmlLang);assert.equal(textLang('페낭 콘도'),LOCALES.ko.htmlLang);
  assert.equal(tidy('位于Bukit Mertajam的2028年','zh'),'位于 Bukit Mertajam 的 2028 年');
  assert.equal(tidy('Bukit Mertajam에  위치','ko'),'Bukit Mertajam에 위치');
+ assert.equal(isInLocale('คอนโดในปีนัง','th'),true);assert.equal(isInLocale('Penang condo','th'),false);assert.equal(textLang('คอนโดในปีนัง'),'th');
+ // Malay shares the Latin alphabet with English, so it is recognised by its common words: English admin text on a
+ // Malay page is still marked as English, and Malay admin text isn't.
+ assert.equal(isInLocale('Kondominium pegangan bebas yang terletak di Bayan Lepas','ms'),true);
+ for(const english of ['Penang condo','A freehold condominium in Bukit Mertajam by Iconic Maison, near Jalan Sungai Ara and Taman Seri.'])assert.equal(isInLocale(english,'ms'),false,english);
+ assert.equal(textLang('Kondominium yang terletak di Bayan Lepas'),'ms-MY');assert.equal(textLang('A condo in Bayan Lepas'),'en-MY');
 });
 
 // Keys a language deliberately leaves blank because its word order folds them into the phrase before
 // (e.g. 'Ask about' → '预约看房' / '방문 예약 문의' / '内覧のご相談').
 // Keys that are only place names: Korean and Japanese keep neighbourhoods in Latin letters, so these can match English.
 const PLACE_NAMES_ONLY=new Set(['Penang Hill','TANJUNG BUNGAH · BATU FERRINGHI','AIR ITAM · PENANG HILL','BUTTERWORTH · BUKIT MERTAJAM · BATU KAWAN']);
-const INTENTIONALLY_BLANK={zh:new Set(['a viewing.']),ko:new Set(['a viewing.']),ja:new Set(['a viewing.'])};
+// Thai has no full stop, so the decorative stop after the compare heading is blank too.
+const INTENTIONALLY_BLANK={zh:new Set(['a viewing.']),'zh-hant':new Set(['a viewing.']),ko:new Set(['a viewing.']),ja:new Set(['a viewing.']),th:new Set(['a viewing.','.'])};
+// Keys a Latin-script language writes exactly as English: Malay uses the same place names, brand names, loanwords
+// (status, studio) and abbreviations (km, NO.).
+const SAME_IN_LANGUAGE={ms:new Set(['George Town','Seberang Perai',' / Pexels; ','Xiaohongshu (RED)','Status','Studio','Malaysia · GMT+8','{value} km','NO. 404'])};
 
 for(const [locale,{default:messages,AREAS}] of Object.entries(dictionaries)){
  test(`${locale}: the same English key is never translated two different ways in two areas`,()=>{
@@ -95,7 +113,7 @@ for(const [locale,{default:messages,AREAS}] of Object.entries(dictionaries)){
    assert.ok(value.trim(),`blank: "${key}"`);
    // Keys made only of placeholders and punctuation ('{label}: {value}'), or only of neighbourhood names that a language
    // keeps in Latin letters (lib/place-names.js), may stay as they are.
-   if(/[A-Za-z]/.test(key.replace(/\{\w+\}/g,''))&&!PLACE_NAMES_ONLY.has(key))assert.notEqual(value,key,`untranslated: "${key}"`);
+   if(/[A-Za-z]/.test(key.replace(/\{\w+\}/g,''))&&!PLACE_NAMES_ONLY.has(key)&&!SAME_IN_LANGUAGE[locale]?.has(key))assert.notEqual(value,key,`untranslated: "${key}"`);
   }
  });
 
@@ -114,7 +132,7 @@ test('English translations stay English',()=>{
 
 test('hreflang alternates cover every language plus x-default',()=>{
  const abs=p=>'https://example.com'+p;
- assert.deepEqual(languageAlternates('/',abs),{'en-MY':'https://example.com/','zh-Hans-MY':'https://example.com/zh/','ja':'https://example.com/ja/','ko':'https://example.com/ko/','x-default':'https://example.com/'});
+ assert.deepEqual(languageAlternates('/',abs),{'en-MY':'https://example.com/','zh-Hans-MY':'https://example.com/zh/','zh-Hant':'https://example.com/zh-hant/','ja':'https://example.com/ja/','ko':'https://example.com/ko/','th':'https://example.com/th/','ms-MY':'https://example.com/ms/','ta-MY':'https://example.com/ta/','x-default':'https://example.com/'});
 });
 
 // Route folders: each language's folder is the app/zh template with its own code (scripts/add-locale.mjs writes them),

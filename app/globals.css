@@ -1037,7 +1037,9 @@ footer.site-footer.footer-editorial,body:has(.penang-home) .site-footer.footer-e
 /* Language menu: the current language opens a list of every language (each a real, crawlable link). */
 .hz-lang-menu{position:relative}.hz-lang-menu>summary{gap:6px;cursor:pointer;list-style:none}.hz-lang-menu>summary::-webkit-details-marker{display:none}.hz-lang>.icon{width:15px;height:15px;stroke-width:1.75}
 .hz-lang-popover{position:absolute;top:calc(100% + 8px);right:0;display:grid;min-width:160px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px color-mix(in srgb,var(--ink) 10.2%,transparent);animation:hz-popover-in .2s ease-out;z-index:5}
-.hz-lang-popover>a{padding:11px 12px;border-radius:10px;color:var(--ink);text-shadow:none;font:500 var(--text-body)/1.2 'Manrope',sans-serif;transition:background .2s}.hz-lang-popover>a:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.hz-lang-popover>a[aria-current]{color:var(--primary);font-weight:600}
+/* Invisible strip over the 8px gap, so the hover-opened menu stays open while the pointer moves down into it */
+.hz-lang-popover::before{content:"";position:absolute;left:0;right:0;top:-9px;height:9px}
+.hz-lang-popover>a{padding:11px 12px;border-radius:10px;white-space:nowrap;color:var(--ink);text-shadow:none;font:500 var(--text-body)/1.2 'Manrope',sans-serif;transition:background .2s}.hz-lang-popover>a:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.hz-lang-popover>a[aria-current]{color:var(--primary);font-weight:600}
 .hz-drawer-languages{display:flex;flex-wrap:wrap;gap:8px;margin:-12px 0 24px}.hz-drawer-languages>a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font:500 var(--text-caption)/1 'Manrope',sans-serif}.hz-drawer-languages>a[aria-current]{border-color:var(--primary);color:var(--primary)}
 @media(prefers-reduced-motion:reduce){.hz-lang-popover{animation:none}}
 body:has(.project-story-hero.has-photo) .hz-header:not(.is-scrolled) .hz-lang{color:var(--paper)}
@@ -1045,6 +1047,8 @@ body:has(.project-story-hero.has-photo) .hz-header:not(.is-scrolled) .hz-lang{co
 /* Chinese pages: CJK fallbacks after the Latin font, and no Latin-style tracking on Chinese text */
 html:lang(zh){--font-site:'Manrope','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif}
 html:lang(zh) :is(h1,h2,h3,.hz-menu-label,.hh-place-areas,.hh-hero-kicker,.hh-place-label){letter-spacing:0}
+/* Traditional Chinese pages (lang zh-Hant, also matched by :lang(zh) above): traditional-character fonts first */
+html:lang(zh-Hant){--font-site:'Manrope','PingFang TC','Microsoft JhengHei','Noto Sans TC','PingFang HK',sans-serif}
 /* Languages written without word spaces (html[data-unspaced], set from LOCALES in lib/i18n.js): headings drop the
    hard <br/> breaks that split the English onto two rows. Short headings then sit on one row, and longer ones wrap
    by width into even rows. Languages with word spaces keep the designed breaks, which a hidden <br/> would glue. */
@@ -1070,6 +1074,25 @@ html:lang(ko) :is(h1,h2,h3,.hz-menu-label,.hh-place-areas,.hh-hero-kicker,.hh-pl
 html:lang(ja){--font-site:'Manrope','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo','Noto Sans JP',sans-serif}
 html:lang(ja) body{line-break:strict;word-break:auto-phrase;overflow-wrap:break-word}
 html:lang(ja) :is(h1,h2,h3,.hz-menu-label,.hh-place-areas,.hh-hero-kicker,.hh-place-label){letter-spacing:0}
+/* Thai pages: Thai fallbacks after the Latin font (Manrope has no Thai glyphs), no Latin-style tracking, and taller
+   lines, since Thai stacks vowels and tone marks above and below the letters. Thai is written without spaces between
+   words, so the browser's Thai dictionary finds the line breaks (word-break stays normal: keep-all would stop Thai
+   from wrapping at all); overflow-wrap still breaks a long URL or name rather than overflow */
+html:lang(th){--font-site:'Manrope','Leelawadee UI','Thonburi','Sukhumvit Set','Noto Sans Thai',Tahoma,sans-serif}
+html:lang(th) body{word-break:normal;overflow-wrap:break-word}
+html:lang(th) :is(h1,h2,h3,.hz-menu-label,.hh-place-areas,.hh-hero-kicker,.hh-place-label){letter-spacing:0}
+html:lang(th) :is(h1,h2,h3):not(.hh-hero-title){line-height:1.4}
+html:lang(th) :is(p,li,dd,label,small){line-height:1.7}
+/* Tamil pages: Tamil fallbacks after the Latin font (Manrope has no Tamil glyphs), no Latin-style tracking, and taller
+   lines for the vowel signs above and below the letters. Tamil words are long, so a word that cannot fit a narrow
+   column breaks rather than overflow */
+html:lang(ta){--font-site:"Manrope","Nirmala UI","Tamil Sangam MN","Noto Sans Tamil","Latha",sans-serif}
+html:lang(ta) body{overflow-wrap:break-word}
+html:lang(ta) :is(h1,h2,h3,.hz-menu-label,.hh-place-areas,.hh-hero-kicker,.hh-place-label){letter-spacing:0}
+html:lang(ta) :is(h1,h2,h3):not(.hh-hero-title){line-height:1.4;hyphens:manual}
+html:lang(ta) :is(p,li,dd,label,small){line-height:1.75}
+/* The fee table keeps amounts on one line, but its Tamil "Quote needed" (விலைப்புள்ளி தேவை) may wrap at the space */
+html:lang(ta) .purchase-fee-table td:last-child{white-space:normal}
 
 /* Calculators: the results column and its stats shrink to their column instead of pushing past the screen, paired
    fields sit side by side only when each has room (so placeholders like "Optional" are never cut), and on two-column
@@ -1078,7 +1101,11 @@ html:lang(ja) :is(h1,h2,h3,.hz-menu-label,.hh-place-areas,.hh-hero-kicker,.hh-pl
 .lc-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 .lc-pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
 @media(min-width:861px){.lc-out{position:sticky;top:96px}}
-/* The collapsed header pill tucks above the screen while scrolling down (see Header.js). */
-body>header.hz-header{transition:width .45s cubic-bezier(.22,1,.36,1),height .45s cubic-bezier(.22,1,.36,1),left .45s cubic-bezier(.22,1,.36,1),top .45s cubic-bezier(.22,1,.36,1),border-radius .45s cubic-bezier(.22,1,.36,1),background .25s,border-color .25s,box-shadow .25s,translate .3s cubic-bezier(.22,1,.36,1)}
-body>header.hz-header.is-collapsed.is-tucked{translate:0 calc(-100% - 40px);pointer-events:none}
-@media(prefers-reduced-motion:reduce){body>header.hz-header{transition:none}}
+/* Loan-eligibility step tabs: let each tab shrink to its share of the row, so a language with long single-word labels
+   (Tamil) wraps inside the tab instead of pushing the progress bar past the screen. */
+.dsr-step-tabs>li{min-width:0}
+.dsr-step-tabs button{max-width:100%;overflow-wrap:anywhere}
+html:lang(ta) .dsr-step-tabs button{font-size:12px}
+/* Upfront cash calculator: the workspace columns may shrink below the fee table's 620px minimum, so on narrow screens
+   the table scrolls sideways inside .purchase-fee-scroll instead of stretching the whole section past the screen. */
+.purchase-workspace>*{min-width:0}
