@@ -23,7 +23,8 @@ function markdownComponentsFor(locale){
 const MARKDOWN_COMPONENTS={};
 const markdownComponents=locale=>MARKDOWN_COMPONENTS[locale]??=markdownComponentsFor(locale);
 
-export default function GuideArticle({guide,projects=[],preview=false,locale='en'}){
+// `byline` ({name, href}) replaces the stored author with a named, linked person on the public page.
+export default function GuideArticle({guide,projects=[],preview=false,locale='en',byline=null}){
  const t=translator(locale),en=locale==='en',date=value=>guideDateLabel(value,locale);
  const tools=GUIDE_TOOLS.filter(([path])=>guide.tools?.includes(path));
  const sources=(guide.sources||[]).filter(source=>source.label&&guideHref(source.url));
@@ -33,7 +34,7 @@ export default function GuideArticle({guide,projects=[],preview=false,locale='en
    <h1>{guide.title||t('Untitled guide')}</h1>
    <p className="guide-answer">{guide.summary}</p>
    {(guide.author||guide.publishedAt)&&<p className="guide-byline">
-    {guide.author&&<span>{en?<>By {guide.author}</>:t('By {author}',{author:guide.author})}</span>}
+    {byline?<span>{en?<>By <Link href={byline.href} rel="author">{byline.name}</Link></>:<Link href={byline.href} rel="author">{t('By {author}',{author:byline.name})}</Link>}</span>:guide.author&&<span>{en?<>By {guide.author}</>:t('By {author}',{author:guide.author})}</span>}
     {guide.publishedAt&&<time dateTime={guide.publishedAt}>{date(guide.publishedAt)}</time>}
     {guide.updatedAt&&guide.publishedAt&&date(guide.updatedAt)!==date(guide.publishedAt)&&<span>{en?'Updated ':t('Updated')}<time dateTime={guide.updatedAt}>{date(guide.updatedAt)}</time></span>}
    </p>}

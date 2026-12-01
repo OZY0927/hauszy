@@ -1,9 +1,10 @@
 import Link from 'next/link';
+import JsonLd from '../JsonLd';
 import Icon from '../Icon';
 import {getPublishedGuides} from '../../lib/firestore-server';
 import {guideCoverAllowed,guideDateLabel,guidePath} from '../../lib/guides';
-import {localizedHref,translate,translator} from '../../lib/i18n';
-import {pageMetadata} from '../../lib/seo';
+import {LOCALES,localizedHref,translate,translator} from '../../lib/i18n';
+import {absoluteUrl,pageMetadata} from '../../lib/seo';
 
 // Shared by app/(en)/guides/page.js (English) and each language's copy (app/zh/..., app/ko/...).
 const DESCRIPTION={
@@ -18,7 +19,13 @@ export function guidesMetadata(locale='en'){
 export default async function GuidesPage({locale='en'}){
  const t=translator(locale);
  const guides=await getPublishedGuides();
+ const url=absoluteUrl(localizedHref('/guides/',locale));
+ // Guides are English articles; each item points at the English (canonical) URL.
+ const data=url&&guides.length?{'@context':'https://schema.org','@type':'CollectionPage','@id':url,url,name:t('Penang Property Guides'),description:translate(locale,DESCRIPTION.en),
+  inLanguage:LOCALES[locale].htmlLang,isPartOf:{'@id':absoluteUrl('/')+'#website'},
+  mainEntity:{'@type':'ItemList',itemListElement:guides.map((guide,i)=>({'@type':'ListItem',position:i+1,name:guide.title,url:absoluteUrl(guidePath(guide.slug))}))}}:null;
  return <main className="guides-shell">
+  <JsonLd data={data}/>
   <header className="guides-heading">
    <span className="eyebrow">{t('PENANG ISLAND & SEBERANG PERAI')}</span>
    <h1>{t('Penang property')}<br/><em>{t('guides.')}</em></h1>

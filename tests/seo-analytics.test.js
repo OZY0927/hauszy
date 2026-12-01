@@ -92,3 +92,36 @@ test('home markup describes Penang and points to the projects and guides',()=>{
   assert.deepEqual(page.significantLink,['https://hauszy.example/projects/','https://hauszy.example/guides/']);
  }finally{if(previous===undefined)delete process.env.NEXT_PUBLIC_SITE_URL;else process.env.NEXT_PUBLIC_SITE_URL=previous}
 });
+test('the site declares one brand entity that the website, profile and tools point to',()=>{
+ const previous=process.env.NEXT_PUBLIC_SITE_URL;
+ process.env.NEXT_PUBLIC_SITE_URL='https://hauszy.example';
+ try{
+  const graph=homeStructuredData('Hauszy','Penang projects.','en',{name:'Agent',social:{facebook:'https://facebook.com/agent',instagram:'javascript:alert(1)'}})['@graph'];
+  const org=graph.find(node=>node['@type']==='RealEstateAgent'),site=graph.find(node=>node['@type']==='WebSite');
+  assert.equal(org['@id'],'https://hauszy.example/#organization');
+  assert.equal(site.publisher['@id'],org['@id']);
+  assert.deepEqual(org.sameAs,['https://facebook.com/agent']);
+  assert.equal(org.employee['@id'],'https://hauszy.example/about/#profile');
+  assert.equal(homeStructuredData('Hauszy','Penang projects.')['@graph'].find(node=>node['@type']==='RealEstateAgent').employee,undefined);
+  const about=aboutStructuredData({name:'Agent',social:{linkedin:'https://linkedin.com/in/agent'}},'ja');
+  assert.equal(about.mainEntity['@id'],'https://hauszy.example/about/#profile');
+  assert.deepEqual(about.mainEntity.sameAs,['https://linkedin.com/in/agent']);
+  assert.equal(about.mainEntity.affiliation['@id'],org['@id']);
+  const tool=toolStructuredData(pageMetadata('Loan estimator','Estimate repayments.','/tools/loan-calculator/'));
+  assert.equal(tool.mainEntity['@type'],'WebApplication');
+ }finally{if(previous===undefined)delete process.env.NEXT_PUBLIC_SITE_URL;else process.env.NEXT_PUBLIC_SITE_URL=previous}
+});
+test('project markup is a listing with a price range, photos and a typed place',()=>{
+ const previous=process.env.NEXT_PUBLIC_SITE_URL;
+ process.env.NEXT_PUBLIC_SITE_URL='https://hauszy.example';
+ try{
+  const [page]=projectStructuredData({id:'id',name:'Suites',type:'Serviced Apartment',location:'Gelugor',price:820100,priceMax:956400,images:['/media/p/a.webp']})['@graph'];
+  assert.equal(page['@type'],'RealEstateListing');
+  assert.deepEqual(page.offers,{'@type':'AggregateOffer',priceCurrency:'MYR',lowPrice:820100,highPrice:956400,url:'https://hauszy.example/projects/id/'});
+  assert.equal(page.mainEntity['@type'],'ApartmentComplex');
+  assert.equal(page.mainEntity.address.addressLocality,'Gelugor');
+  assert.deepEqual(page.mainEntity.image,['https://hauszy.example/media/p/a.webp']);
+  const hidden=projectStructuredData({id:'id',name:'Terrace',type:'Terrace',images:['/media/p/a.webp'],sectionVisibility:{photos:false}})['@graph'][0];
+  assert.equal(hidden.offers,undefined);assert.equal(hidden.mainEntity.image,undefined);assert.equal(hidden.mainEntity['@type'],'Residence');
+ }finally{if(previous===undefined)delete process.env.NEXT_PUBLIC_SITE_URL;else process.env.NEXT_PUBLIC_SITE_URL=previous}
+});

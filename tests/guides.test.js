@@ -85,3 +85,12 @@ test('JSON import clears omitted fields, suggests a URL and rejects bad input',(
  assert.throws(()=>parseGuideJson('{"title":"T","category":"News"}'),/category/);
  assert.throws(()=>parseGuideJson(JSON.stringify({title:'T',coverUrl:'javascript:alert(1)'})),/cover/);
 });
+test('question headings become FAQ entries with plain-text answers',async()=>{
+ const {guideFaqs}=await import('../lib/guides.js');
+ const body='Intro text.\n\n## What is Penang?\n\nA **state** in [Malaysia](https://example.com).\n\n- Two halves\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n## Where to start\n\nNot a question.\n\n# Can foreigners buy?\n\nYes, above a minimum price.';
+ assert.deepEqual(guideFaqs(body),[
+  {question:'What is Penang?',answer:'A state in Malaysia. Two halves'},
+  {question:'Can foreigners buy?',answer:'Yes, above a minimum price.'},
+ ]);
+ assert.deepEqual(guideFaqs(''),[]);
+});

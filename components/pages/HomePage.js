@@ -1,6 +1,6 @@
 import JsonLd from '../JsonLd';
 import PenangHome from '../PenangHome';
-import {getPublishedProjects} from '../../lib/firestore-server';
+import {getProfile,getPublishedProjects} from '../../lib/firestore-server';
 import {getFeaturedProjectPool} from '../../lib/featured-projects-server';
 import {cardProject} from '../../lib/project';
 import {PENANG_PLACE,homeStructuredData,pageMetadata} from '../../lib/seo';
@@ -24,12 +24,13 @@ export function homeMetadata(locale='en'){
 export default async function HomePage({locale='en'}){
  const {title,description}=localize(COPY.en,locale);
  let featured={projects:[],popular:false};
+ const profile=getProfile().catch(()=>null);
  try{
   const projects=(await getPublishedProjects()).map(cardProject);
   featured=await getFeaturedProjectPool(projects);
  }catch{}
  return <>
-  <JsonLd data={homeStructuredData(title,description,locale)}/>
+  <JsonLd data={homeStructuredData(title,description,locale,await profile||{})}/>
   <PenangHome featuredProjects={featured.projects} popularProjects={featured.popular}/>
  </>;
 }

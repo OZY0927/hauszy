@@ -30,6 +30,7 @@ export default async function AboutPage({locale='en'}){
   portrait:safeUrl(data.portrait)?data.portrait:null,
   ren:Number.isFinite(data.ren)?String(data.ren):publicText(data.ren),
   agency:publicText(data.agency),
+  social:data.social&&typeof data.social==='object'?data.social:null,
   whatsapp:whatsappNumber(data),
  };
  const photos=Array.isArray(data.gallery)?data.gallery.filter(p=>safeUrl(p?.url)):[];
