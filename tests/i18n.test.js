@@ -55,11 +55,17 @@ test('Chinese keeps every placeholder of its English key',()=>{
  }
 });
 
+// Keys deliberately left blank because Chinese folds them into the phrase before (e.g. 'Ask about' → '预约看房').
+const intentionallyBlank=new Set(['a viewing.']);
 test('translations fall back to English and never return blanks',()=>{
  assert.equal(translate('en','Home'),'Home');
  assert.equal(translate('zh','Home'),'首页');
  assert.equal(translate('zh','Not in the dictionary'),'Not in the dictionary');
- for(const [key,value] of Object.entries(zh)){assert.ok(typeof value==='string'&&value.trim(),key);assert.notEqual(value,key)}
+ assert.equal(translate('zh','a viewing.'),'');
+ for(const [key,value] of Object.entries(zh)){
+  if(intentionallyBlank.has(key)){assert.equal(value,'',key);continue}
+  assert.ok(typeof value==='string'&&value.trim(),key);assert.notEqual(value,key);
+ }
 });
 
 test('hreflang alternates cover every language plus x-default',()=>{

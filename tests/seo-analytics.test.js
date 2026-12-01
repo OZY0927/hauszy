@@ -72,16 +72,14 @@ test('generated summaries honour hidden listing fields and unit sections',()=>{
  assert.equal(projectEditorial(visible,projectSections(visible)).summary,'Example Homes is an apartment in Bandar Cassia, Batu Kawan.');
 });
 
-test('sourced project notes accept explicit edits and reject invalid URLs and dates',()=>{
+test('project summaries accept explicit edits and drop retired source links',()=>{
  const id='1f0f04ab-2fe3-4c22-8916-bb7cf813c039';
  assert.match(projectEditorialFields({id}).publicSummary,/dual-key/);
- assert.equal(projectEditorialFields({id,progressSourceUrl:''}).progressSourceUrl,'');
+ assert.equal(projectEditorialFields({id,publicSummary:''}).publicSummary,'');
  const form={name:'Example Homes',location:'Batu Kawan',status:'Archived'};
- assert.throws(()=>buildProject({...form,officialSourceUrl:'javascript:alert(1)'},[],[],id),/https/);
- assert.throws(()=>buildProject({...form,sourcesCheckedOn:'2026-02-29'},[],[],id),/valid source check date/);
- const value=buildProject({...form,publicSummary:'  Public summary.  ',officialSourceUrl:'https://example.com/brochure',sourcesCheckedOn:'2026-11-20'},[],[],id);
+ const value=buildProject({...form,publicSummary:'  Public summary.  ',officialSourceUrl:'https://example.com/brochure',progressSourceUrl:'https://example.com/update',sourcesCheckedOn:'2026-11-20'},[],[],id);
  assert.equal(value.publicSummary,'Public summary.');
- assert.equal(value.sourcesCheckedOn,'2026-11-20');
+ for(const key of ['officialSourceUrl','progressSourceUrl','sourcesCheckedOn'])assert.equal(Object.hasOwn(value,key),false,key);
 });
 test('home markup describes Penang and points to the projects and guides',()=>{
  const previous=process.env.NEXT_PUBLIC_SITE_URL;

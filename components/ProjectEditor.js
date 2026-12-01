@@ -86,7 +86,7 @@ const faqCard=part=><section key="faqs" className="st-card" data-part={part}><di
     </div></div>)}
     {faqs.length<FAQ_LIMIT&&<button type="button" className="st-btn st-add" onClick={()=>setFaqs([...faqs,{question:'',answer:'',topic:''}])}><Icon name="plus"/>{faqs.length?'Add another question':'Add a question'}</button>}
    </div></section>;
-const parts=[['Basics',[groupCard('basics')]],['Location',[groupCard('location'),amenitiesCard]],['Development & construction',[groupCard('development')]],['Pricing & fees',[groupCard('pricing')]],['Unit layouts',[unitsCard]],['Photos & video',[photosCard,showroomCard,groupCard('video')]],['Summary & sources',[groupCard('summary')]],['FAQs',[faqCard]],['Page visibility',[visibilityCard]]];
+const parts=[['Basics',[groupCard('basics')]],['Location',[groupCard('location'),amenitiesCard]],['Development & construction',[groupCard('development')]],['Pricing & fees',[groupCard('pricing')]],['Unit layouts',[unitsCard]],['Photos & video',[photosCard,showroomCard,groupCard('video')]],['Summary',[groupCard('summary')]],['FAQs',[faqCard]],['Page visibility',[visibilityCard]]];
 return <dialog className="st-sheet" ref={dialog} aria-labelledby="editor-title" onCancel={e=>{if(e.target!==e.currentTarget)return;if(busy)e.preventDefault();else onClose()}}><form method="post" onSubmit={save}>
  <div className="st-sheet-head"><div><div className="st-eyebrow">Project editor</div><h2 id="editor-title">{record?'Edit project':'New project'}<span className={'st-pill'+(form.status==='Published'?' good':'')}>{form.status}</span></h2></div><button type="button" className="st-btn ghost icon-only" disabled={busy} onClick={onClose} aria-label="Close editor"><Icon name="x"/></button></div>
  <div className="st-sheet-body">

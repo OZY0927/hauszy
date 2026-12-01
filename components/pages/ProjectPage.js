@@ -26,7 +26,7 @@ import ProjectDetails from '../ProjectDetails';
 import {fieldVisibility} from '../../lib/project-sections';
 import {projectEditorial} from '../../lib/project-editorial';
 import {FaqDrawer} from '../ui/faq-drawer';
-import {formatDate,localizedHref,translator} from '../../lib/i18n';
+import {localizedHref,translator} from '../../lib/i18n';
 import {placeLabel} from '../../lib/place-names';
 import {projectFaqsZh,projectOverviewZh} from '../../lib/project-answers-zh';
 
@@ -93,12 +93,10 @@ export default async function ProjectPage({params,locale='en'}){
     <h2>{hasProjectInfo(p.title)&&p.title.trim().toLowerCase()!==p.name.trim().toLowerCase()?p.title:<>{t('Project')}<br/>{t('overview.')}</>}</h2>
     {overviewZh&&<p className="project-summary">{overviewZh}</p>}
     {editorial&&<p className="project-summary" lang={summaryLang}>{editorial.summary}</p>}
-    {(Boolean(editorial?.sources.length)||guide)&&<div className="project-summary-sources">
-     <ul aria-label={guide?t('Project sources and buyer guide'):t('Project sources')}>
-      {editorial?.sources.map(([label,url])=><li key={label}><a href={url}>{label}</a></li>)}
-      {guide&&<li><Link href={localizedHref(guidePath(guide.slug),locale)}>{t('Read the buyer guide')}</Link></li>}
+    {guide&&<div className="project-summary-sources">
+     <ul aria-label={t('Buyer guide')}>
+      <li><Link href={localizedHref(guidePath(guide.slug),locale)}>{t('Read the buyer guide')}</Link></li>
      </ul>
-     {editorial?.checkedOn&&<span>{t('Sources checked')+' '}<time dateTime={editorial.checkedOn}>{formatDate(editorial.checkedOn+'T00:00:00Z',locale,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</time></span>}
     </div>}
     {visibility.enquiry&&<a className="project-story-pill" href="#enquiry">{t('Enquire about this project')+' '}<Icon name="arrowUpRight"/></a>}
    </div>}
@@ -130,7 +128,7 @@ export default async function ProjectPage({params,locale='en'}){
     askLabel={t('Ask a question')} askHref={visibility.enquiry?'#enquiry':undefined}/>
   </section>}
 
-  {visibility.enquiry&&<section className="project-story-contact"><div className="project-story-section project-story-contact-grid"><div className="project-story-contact-copy" data-reveal><span className="eyebrow">{t('PROJECT ENQUIRIES')}</span><h2>{t('Ask about')}<br/>{t('a viewing.')}</h2><p>{zh?t('Contact Hauszy to confirm the latest price and available units for {name}, or request a viewing time.',{name:p.name}):<>Contact Hauszy to confirm the latest price and available units for {p.name}, or request a viewing time.</>}</p><span className="project-story-contact-location"><Icon name="mapPin"/>{hasProjectInfo(p.location)?p.location:t('Penang')}</span></div><EnquiryCard project={p} agent={{name:String(profile?.name||'').trim(),ren:profile?.ren||'',agency:profile?.agency||'',portrait:safeUrl(profile?.portrait)?profile.portrait:'',whatsapp:whatsappNumber(profile)}}/></div></section>}
+  {visibility.enquiry&&<section className="project-story-contact"><div className="project-story-section project-story-contact-grid"><div className="project-story-contact-copy" data-reveal><span className="eyebrow">{t('PROJECT ENQUIRIES')}</span><h2>{t('Ask about')}{t('a viewing.')&&<><br/>{t('a viewing.')}</>}</h2><p>{zh?t('Contact Hauszy to confirm the latest price and available units for {name}, or request a viewing time.',{name:p.name}):<>Contact Hauszy to confirm the latest price and available units for {p.name}, or request a viewing time.</>}</p><span className="project-story-contact-location"><Icon name="mapPin"/>{hasProjectInfo(p.location)?p.location:t('Penang')}</span></div><EnquiryCard project={p} agent={{name:String(profile?.name||'').trim(),ren:profile?.ren||'',agency:profile?.agency||'',portrait:safeUrl(profile?.portrait)?profile.portrait:'',whatsapp:whatsappNumber(profile)}}/></div></section>}
   {visibility.video&&videoSource(p.videoUrl)&&<FloatingVideo url={p.videoUrl} name={p.name}/>}
   {visibility.related&&related.length>0&&<section className="project-story-section project-story-related" id="keep-exploring"><SectionHeading label={t('KEEP EXPLORING')} title={<>{t('Another place.')}<br/>{t('Another possibility.')}</>}><Link className="project-story-pill" href={localizedHref('/projects',locale)}>{t('All Penang projects')+' '}<Icon name="arrowUpRight"/></Link></SectionHeading><RelatedProjectGrid projects={related}/></section>}
  </ProjectStory>;
