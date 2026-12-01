@@ -6,7 +6,7 @@ export const metadata={
  robots:{index:false,follow:false},
 };
 
-// The visible text is chosen from the URL in a client component, so /zh/ addresses get a Chinese 404 page.
+// The visible text is chosen from the URL in a client component, so /zh/ or /ko/ addresses get a translated 404 page.
 export default function NotFound() {
   return <NotFoundContent />;
 }

@@ -2,17 +2,16 @@ import Link from 'next/link';
 import Icon from '../Icon';
 import {getPublishedGuides} from '../../lib/firestore-server';
 import {guideCoverAllowed,guideDateLabel,guidePath} from '../../lib/guides';
-import {localizedHref,translator} from '../../lib/i18n';
+import {localizedHref,translate,translator} from '../../lib/i18n';
 import {pageMetadata} from '../../lib/seo';
 
-// Shared by app/guides/page.js (English) and app/zh/guides/page.js (Simplified Chinese).
+// Shared by app/(en)/guides/page.js (English) and each language's copy (app/zh/..., app/ko/...).
 const DESCRIPTION={
  en:'Read Hauszy’s Penang property buyer guides, condo layout comparisons and sourced project updates. Plan your budget and know what to ask before viewing.',
- zh:'Hauszy 槟城购房指南：买房须知、公寓户型比较和附来源的项目动态。先规划预算，看房前知道该问什么。',
 };
 
 export function guidesMetadata(locale='en'){
- return pageMetadata(translator(locale)('Penang Property Guides'),DESCRIPTION[locale],'/guides/',['/penang/skyline.jpg'],{locale});
+ return pageMetadata(translator(locale)('Penang Property Guides'),translate(locale,DESCRIPTION.en),'/guides/',['/penang/skyline.jpg'],{locale});
 }
 
 // Guide titles, summaries and articles come from the database and stay as written; categories are fixed options.

@@ -26,16 +26,15 @@ import ProjectDetails from '../ProjectDetails';
 import {fieldVisibility} from '../../lib/project-sections';
 import {projectEditorial} from '../../lib/project-editorial';
 import {FaqDrawer} from '../ui/faq-drawer';
-import {localizedHref,translator} from '../../lib/i18n';
+import {isInLocale,localeInfo,localizedHref,textLang,translator} from '../../lib/i18n';
 import {placeLabel} from '../../lib/place-names';
-import {projectFaqsZh,projectOverviewZh} from '../../lib/project-answers-zh';
+import {projectFaqs,projectOverview} from '../../lib/project-answers';
 
-const CJK=/[一-鿿]/;
 
-// Shared by app/projects/[id]/page.js (English) and app/zh/projects/[id]/page.js (Simplified Chinese).
+// Shared by app/(en)/projects/[id]/page.js (English) and each language's copy (app/zh/..., app/ko/...).
 // Project data from admin (names, headlines, summaries, layouts, facilities, FAQs) is shown as entered in both.
 // Placeholder values ("To be confirmed") are dropped before translating, so a translation never slips past the filter.
-// On Chinese pages the location gains its Chinese name ("大山脚 Bukit Mertajam") so either spelling matches a search.
+// On translated pages the location gains its local name ("大山脚 Bukit Mertajam") so either spelling matches a search.
 function projectDescription(p,t,locale='en'){
  const facts=[
   hasProjectInfo(p.type)&&t(p.type),
@@ -63,7 +62,7 @@ function Facts({rows}){return <dl className="property-facts">{visibleFacts(rows)
 function SectionHeading({label,title,children}){return <div className="project-story-section-heading"><div><span className="eyebrow">{label}</span><h2>{title}</h2></div>{children&&<div className="project-story-section-note">{children}</div>}</div>}
 
 export default async function ProjectPage({params,locale='en'}){
- const t=translator(locale),zh=locale!=='en',stop=zh?'。':'.';
+ const t=translator(locale),translated=locale!=='en',{stop}=localeInfo(locale);
  const {id:segment}=await params;
  const [project,all,profile,guides]=await Promise.all([getPublishedProjectForRoute(segment),getPublishedProjects().catch(()=>null),getProfile().catch(()=>null),getPublishedGuides().catch(()=>[])]);
  if(!project)notFound();
@@ -73,25 +72,25 @@ export default async function ProjectPage({params,locale='en'}){
  const visibility=projectSections(p),related=(all||[]).filter(v=>v.id!==id).map(cardProject).sort((a,b)=>Number(b.mode!=null&&b.mode===p.mode)-Number(a.mode!=null&&a.mode===p.mode)).slice(0,12);
  const editorial=visibility.overview&&fieldVisibility(project.fieldVisibility).editorial?projectEditorial(p,visibility,locale):null;
  const guide=guides.find(item=>guideProjectIds(item).includes(id));
- // Chinese pages: a code-written Chinese overview and answers from the project's own data. Admin FAQs stay visible
- // (marked as English); the FAQPage markup carries the Chinese answers so it matches the page language.
- const zhFaqs=zh?projectFaqsZh(p,visibility):[],faqs=[...zhFaqs,...visibility.faqs.map(faq=>zh&&!CJK.test(faq.question+faq.answer)?{...faq,lang:'en-MY'}:faq)];
- const overviewZh=zh&&visibility.overview&&!CJK.test(editorial?.summary||'')?projectOverviewZh(p,visibility):null;
- const summaryLang=zh&&editorial&&!CJK.test(editorial.summary)?'en-MY':undefined;
+ // Translated pages: a code-written overview and answers in the page language from the project's own data. Admin FAQs
+ // stay visible, marked with their own language; the FAQPage markup carries the generated answers to match the page.
+ const generatedFaqs=translated?projectFaqs(p,visibility,locale):[],faqs=[...generatedFaqs,...visibility.faqs.map(faq=>translated&&!isInLocale(faq.question+faq.answer,locale)?{...faq,lang:textLang(faq.question+faq.answer)}:faq)];
+ const overview=translated&&visibility.overview&&!isInLocale(editorial?.summary||'',locale)?projectOverview(p,visibility,locale):null;
+ const summaryLang=translated&&editorial&&!isInLocale(editorial.summary,locale)?textLang(editorial.summary):undefined;
  const purchaseTool=p.mode==='New launch'&&['Residential','Commercial under HDA'].includes(p.titleType)
   ? [localizedHref('/tools/upfront-cash-calculator/',locale),t('Estimate upfront purchase costs')]
   : p.titleType==='Residential'?[localizedHref('/tools/loan-calculator/',locale),t('Estimate monthly loan repayments')]:null;
  const sections=[...(visibility.overview||visibility.photos?[['overview','The project']]:[]),...(visibility.photos&&p.images.length?[['project-photos','Gallery']]:[]),...(visibility.details?[['details','Details']]:[]),...(visibility.units.length?[['units','Layouts']]:[]),...(visibility.facilities.length?[['amenities','Facilities']]:[]),...(visibility.location?[['location','Neighbourhood']]:[]),...(visibility.maintenance?[['maintenance','Charges']]:[]),...(visibility.showroom.length?[['showroom','Showroom']]:[]),...(faqs.length?[['faq','FAQs']]:[])].map(([section,label])=>[section,t(label)]);
  return <ProjectStory key={id} previewImages={[...(visibility.photos?p.images:[]),...visibility.units.flatMap(unit=>unit.floorPlanUrls),...visibility.showroom]}>
-  <JsonLd data={projectStructuredData(p,projectDescription(p,t,locale),zh?zhFaqs:visibility.faqs,locale)}/>
+  <JsonLd data={projectStructuredData(p,projectDescription(p,t,locale),translated?generatedFaqs:visibility.faqs,locale)}/>
   <ProjectGallery photos={visibility.photos?p.images:[]} name={p.name} hero={{id:p.id,location:hasProjectInfo(p.location)?p.location:null,type:p.type,mode:p.mode,price:startingPrice(p,wholeMoney,t),target:sections[0]?.[0]||(visibility.enquiry?'enquiry':null)}}/>
   <ProjectSectionNav sections={sections} enquiry={visibility.enquiry}/>
 
   {(visibility.overview||visibility.photos)&&<ProjectScrollIntroduction photos={visibility.photos?p.images:[]}>
-   {visibility.overview&&<div className={`project-story-intro-main${editorial||overviewZh?' has-project-summary':''}`}>
+   {visibility.overview&&<div className={`project-story-intro-main${editorial||overview?' has-project-summary':''}`}>
     <div className="eyebrow">{t('THE PROJECT')}</div>
     <h2>{hasProjectInfo(p.title)&&p.title.trim().toLowerCase()!==p.name.trim().toLowerCase()?p.title:<>{t('Project')}<br/>{t('overview.')}</>}</h2>
-    {overviewZh&&<p className="project-summary">{overviewZh}</p>}
+    {overview&&<p className="project-summary">{overview}</p>}
     {editorial&&<p className="project-summary" lang={summaryLang}>{editorial.summary}</p>}
     {guide&&<div className="project-summary-sources">
      <ul aria-label={t('Buyer guide')}>
@@ -108,7 +107,7 @@ export default async function ProjectPage({params,locale='en'}){
 
   {visibility.details&&<ProjectDetails project={p} purchaseTool={visibility.maintenance?null:purchaseTool} locale={locale}/>}
 
-  {visibility.units.length>0&&<ProjectLayouts units={visibility.units.map(unit=>({...unit,enquiryHref:whatsappNumber(profile)?whatsappLink(whatsappNumber(profile),projectMessage({kind:'enquiry',agent:profile?.name,project:p.name,layout:unit.name||t('Unit layout'),...(zh?{locale}:{})})):'#enquiry'}))} enquiry={visibility.enquiry}/>}
+  {visibility.units.length>0&&<ProjectLayouts units={visibility.units.map(unit=>({...unit,enquiryHref:whatsappNumber(profile)?whatsappLink(whatsappNumber(profile),projectMessage({kind:'enquiry',agent:profile?.name,project:p.name,layout:unit.name||t('Unit layout'),...(translated?{locale}:{})})):'#enquiry'}))} enquiry={visibility.enquiry}/>}
 
   {visibility.facilities.length>0&&<section className="project-story-section project-story-facilities" id="amenities"><ProjectFacilities facilities={visibility.facilities}/></section>}
 
@@ -123,12 +122,12 @@ export default async function ProjectPage({params,locale='en'}){
 
   {faqs.length>0&&<section className="project-story-section project-story-faq" id="faq" aria-labelledby="project-faq-title">
    <FaqDrawer items={faqs.map((faq,i)=>({...faq,id:faqAnchors(faqs)[i]}))} name={`faq-${id}`} drawer={t('{name} · FAQ',{name:p.name})} locale={locale}
-    heading={<><span className="eyebrow">{t('FREQUENTLY ASKED')}</span><h2 id="project-faq-title">{zh?<>{p.name}<br/>{t('FAQs')}{stop}</>:<>Questions about<br/>{p.name}.</>}</h2><p>{t('Answers to what buyers ask most about this project. Pull a card to read it.')}</p></>}
+    heading={<><span className="eyebrow">{t('FREQUENTLY ASKED')}</span><h2 id="project-faq-title">{translated?<>{p.name}<br/>{t('FAQs')}{stop}</>:<>Questions about<br/>{p.name}.</>}</h2><p>{t('Answers to what buyers ask most about this project. Pull a card to read it.')}</p></>}
     askNote={visibility.enquiry?t('Not in the drawer? Ask Hauszy and we will confirm the details for you.'):null}
     askLabel={t('Ask a question')} askHref={visibility.enquiry?'#enquiry':undefined}/>
   </section>}
 
-  {visibility.enquiry&&<section className="project-story-contact"><div className="project-story-section project-story-contact-grid"><div className="project-story-contact-copy" data-reveal><span className="eyebrow">{t('PROJECT ENQUIRIES')}</span><h2>{t('Ask about')}{t('a viewing.')&&<><br/>{t('a viewing.')}</>}</h2><p>{zh?t('Contact Hauszy to confirm the latest price and available units for {name}, or request a viewing time.',{name:p.name}):<>Contact Hauszy to confirm the latest price and available units for {p.name}, or request a viewing time.</>}</p><span className="project-story-contact-location"><Icon name="mapPin"/>{hasProjectInfo(p.location)?p.location:t('Penang')}</span></div><EnquiryCard project={p} agent={{name:String(profile?.name||'').trim(),ren:profile?.ren||'',agency:profile?.agency||'',portrait:safeUrl(profile?.portrait)?profile.portrait:'',whatsapp:whatsappNumber(profile)}}/></div></section>}
+  {visibility.enquiry&&<section className="project-story-contact"><div className="project-story-section project-story-contact-grid"><div className="project-story-contact-copy" data-reveal><span className="eyebrow">{t('PROJECT ENQUIRIES')}</span><h2>{t('Ask about')}{t('a viewing.')&&<><br/>{t('a viewing.')}</>}</h2><p>{translated?t('Contact Hauszy to confirm the latest price and available units for {name}, or request a viewing time.',{name:p.name}):<>Contact Hauszy to confirm the latest price and available units for {p.name}, or request a viewing time.</>}</p><span className="project-story-contact-location"><Icon name="mapPin"/>{hasProjectInfo(p.location)?p.location:t('Penang')}</span></div><EnquiryCard project={p} agent={{name:String(profile?.name||'').trim(),ren:profile?.ren||'',agency:profile?.agency||'',portrait:safeUrl(profile?.portrait)?profile.portrait:'',whatsapp:whatsappNumber(profile)}}/></div></section>}
   {visibility.video&&videoSource(p.videoUrl)&&<FloatingVideo url={p.videoUrl} name={p.name}/>}
   {visibility.related&&related.length>0&&<section className="project-story-section project-story-related" id="keep-exploring"><SectionHeading label={t('KEEP EXPLORING')} title={<>{t('Another place.')}<br/>{t('Another possibility.')}</>}><Link className="project-story-pill" href={localizedHref('/projects',locale)}>{t('All Penang projects')+' '}<Icon name="arrowUpRight"/></Link></SectionHeading><RelatedProjectGrid projects={related}/></section>}
  </ProjectStory>;

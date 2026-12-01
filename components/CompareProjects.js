@@ -8,6 +8,7 @@ import {localizedHref} from '../lib/i18n';
 import {useLocale} from '../lib/use-locale';
 import Icon from './Icon';
 const text=v=>hasProjectInfo(v)?String(v):null,fmt=n=>n.toLocaleString('en-MY');
+// Optional per-language quarter numerals ("第一季"); a language not listed shows 1–4.
 const QUARTERS={zh:['一','二','三','四']};
 // 'Q4 2027' in the reader's language ('2027 年第四季' in Chinese).
 const quarter=(value,locale,t)=>{const m=/^Q([1-4]) ([0-9]{4})$/.exec(value||'');return m?t('Q{quarter} {year}',{quarter:QUARTERS[locale]?.[m[1]-1]??m[1],year:m[2]}):value};

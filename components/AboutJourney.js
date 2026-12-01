@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Gallery from './Gallery';
 import Icon from './Icon';
 import {whatsappLink} from '../lib/whatsapp';
-import {localizedHref} from '../lib/i18n';
+import {localeInfo,localizedHref} from '../lib/i18n';
 import {useLocale} from '../lib/use-locale';
 // English keys; each title is two lines. Translated at render time.
 const steps=[
@@ -13,7 +13,7 @@ const steps=[
  {title:['Pick a project.','Arrange a viewing.'],copy:'Send the project name and your preferred viewing time. Ask whether you’ll see a show unit or the actual property.',image:'/penang/hills.jpg',alt:'Penang homes against a backdrop of green hills',label:'03 / REQUEST A VIEWING'},
 ];
 export default function AboutJourney({profile:p,photos,failed}){
- const {locale,t}=useLocale(),sp=locale==='en'?' ':'';
+ const {locale,t}=useLocale(),sp=localeInfo(locale).space;
  const root=useRef(null);
  useEffect(()=>{
   const el=root.current;if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -29,7 +29,7 @@ export default function AboutJourney({profile:p,photos,failed}){
   el.querySelectorAll('[data-aj-reveal]').forEach(node=>observer.observe(node));update();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);
   return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);el.classList.remove('aj-motion')};
  },[]);
- // Chinese text has no spaces, so a Chinese fallback bio is revealed clause by clause instead of word by word.
+ // Text written without spaces (Chinese) has no words to split, so such a bio is revealed clause by clause instead.
  const statement=locale!=='en'&&!/\s/.test(p.bio)?p.bio.split(/(?<=[，。；！？、])/).map(word=>[word,'']):p.bio.split(/\s+/).map(word=>[word,' ']);
  return <main className="about-journey" ref={root}>
   <section className="aj-hero" aria-labelledby="aj-title">

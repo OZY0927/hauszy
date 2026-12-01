@@ -8,10 +8,10 @@ import {guideCoverAllowed,guidePath,guideProjectIds,relatedGuideProjects,validGu
 import {LOCALES,localizedHref,translator} from '../../lib/i18n';
 import {absoluteUrl,pageMetadata} from '../../lib/seo';
 
-// Shared by app/guides/[slug]/page.js (English) and app/zh/guides/[slug]/page.js (Simplified Chinese).
+// Shared by app/(en)/guides/[slug]/page.js (English) and each language's copy (app/zh/..., app/ko/...).
 // The article itself (title, summary, body, SEO fields) is stored content and is shown as written in both languages.
-// Articles are written in English, so the /zh/ copy is not a separate language version for search engines: both copies
-// name the English article as canonical, carry no hreflang pair, and the /zh/ copy is left out of the sitemap.
+// Articles are written in English, so a translated copy (/zh/, /ko/) is not a separate language version for search
+// engines: every copy names the English article as canonical, carries no hreflang pair, and stays out of the sitemap.
 export async function generateGuideMetadata({params},locale='en'){
  const {slug}=await params;
  const guide=validGuideSlug(slug)?await getPublishedGuide(slug):null;

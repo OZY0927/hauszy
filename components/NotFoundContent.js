@@ -6,7 +6,7 @@ import {localizedHref} from '../lib/i18n';
 import {useLocale} from '../lib/use-locale';
 import styles from '../app/(en)/not-found.module.css';
 
-// The root 404 also serves /zh/ addresses, so its text follows the language in the URL.
+// The root 404 also serves translated addresses (/zh/, /ko/), so its text follows the language in the URL.
 export default function NotFoundContent() {
   const {locale,t}=useLocale();
   return (

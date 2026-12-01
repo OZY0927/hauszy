@@ -448,8 +448,8 @@ body>header.hz-header.is-scrolled{background:color-mix(in srgb,var(--paper) 96%,
 .hz-menu-button{display:grid;align-content:center;justify-content:center;gap:5px;width:48px;height:48px;border:1px solid color-mix(in srgb,var(--ink) 16.1%,transparent);border-radius:16px;background:transparent;color:var(--ink);padding:0;transition:background .2s,border-color .2s;justify-self:start}
 .hz-menu-button>span{display:block;width:14px;height:1.5px;background:currentColor;border-radius:2px}.hz-menu-button>span:last-child{width:9px}
 .hz-menu-button:hover,.hz-menu-button:focus-visible{background:var(--line);border-color:var(--sand-deep);filter:none}.hz-menu-button:hover>span:last-child{width:14px}
-body>header.hz-header>nav.hz-primary{display:grid;grid-template-columns:90px 100px 150px 100px 90px;gap:8px;align-items:center;justify-items:center;margin:0;justify-content:center}
-.hz-primary>.hz-nav-link,.hz-tools>.hz-nav-link{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 4px;color:var(--ink);font:600 12px/1.3 'Manrope',sans-serif;text-align:center;text-transform:uppercase;letter-spacing:.5px;border-radius:8px;transition:color .2s}
+body>header.hz-header>nav.hz-primary{display:grid;grid-template-columns:max-content max-content 150px max-content max-content;gap:22px;align-items:center;justify-items:center;margin:0;justify-content:center}
+.hz-primary>.hz-nav-link,.hz-tools>.hz-nav-link{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 4px;color:var(--ink);font:600 14px/1.3 'Manrope',sans-serif;text-align:center;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;border-radius:8px;transition:color .2s}
 .hz-primary>.hz-nav-link:hover,.hz-tools>.hz-nav-link:hover{color:var(--primary);background:transparent}
 .hz-primary>.hz-nav-link:after,.hz-tools>summary:after{position:absolute;content:'';bottom:1px;left:50%;width:4px;height:4px;background:var(--primary);border-radius:50%;opacity:0;transform:translateX(-50%) scale(0);transition:transform .2s,opacity .2s}
 .hz-primary>.hz-nav-link[aria-current=page]:after,.hz-tools>summary[aria-current=true]:after,.hz-primary>.hz-nav-link:hover:after,.hz-tools[open]>summary:after{opacity:1;transform:translateX(-50%) scale(1)}
@@ -470,8 +470,11 @@ body>header.hz-header>nav.hz-primary{display:grid;grid-template-columns:90px 100
 @keyframes hz-drawer-in{from{opacity:0;transform:translateX(-35px)}to{opacity:1;transform:translateX(0)}}
 @keyframes hz-backdrop-in{from{opacity:0}to{opacity:1}}
 @keyframes hz-popover-in{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}
-@media(max-width:1050px){body>header.hz-header{padding:0 24px;gap:16px}body>header.hz-header>nav.hz-primary{grid-template-columns:70px 80px 125px 80px 70px;gap:5px}.hz-primary>.hz-brand{font-size:30px}.hz-header-cta{padding:16px;gap:12px;font-size:var(--text-label)}}
-@media(max-width:900px){body>header.hz-header>nav.hz-primary{display:flex}.hz-primary>.hz-nav-link,.hz-primary>.hz-tools{display:none}.hz-primary>.hz-brand{display:block!important;font-size:33px}}
+@media(max-width:1050px){body>header.hz-header{padding:0 24px;gap:16px}body>header.hz-header>nav.hz-primary{grid-template-columns:max-content max-content 125px max-content max-content;gap:12px}.hz-primary>.hz-brand{font-size:30px}.hz-header-cta{padding:16px;gap:12px;font-size:var(--text-label)}}
+/* Nav labels are one line in every language, so the links move into the menu below the width where they fit beside
+   the header buttons; between that width and 1360px the button uses its short label to make room. */
+@media(min-width:1181px) and (max-width:1360px){.hz-header-cta .hz-cta-label{display:none}.hz-header-cta .hz-cta-short{display:inline}}
+@media(max-width:1180px){body>header.hz-header>nav.hz-primary{display:flex}.hz-primary>.hz-nav-link,.hz-primary>.hz-tools{display:none}.hz-primary>.hz-brand{display:block!important;font-size:33px}}
 @media(max-width:800px){body>header.hz-header{height:80px;padding:0 20px}.hz-menu-button{height:43px;width:43px;border-radius:14px}.hz-header-cta{padding:15px 17px}.hz-tools-popover>a{display:flex}}
 @media(max-width:480px){body>header.hz-header{padding:0 16px;gap:8px}.hz-primary>.hz-brand{font-size:29px}.hz-primary>.hz-brand span{font-size:29px}.hz-header-cta{font-size:var(--text-label);padding:14px 11px;gap:7px;border-radius:13px}.hz-header-cta>.icon{width:12px;height:12px}.hz-menu-button{width:40px;height:40px;border-radius:13px}.hz-drawer{padding:26px;width:360px}.hz-drawer-top{gap:30px;margin-bottom:24px}.hz-drawer-pages>a{font-size:1.625rem}.hz-drawer-tools{margin-top:22px;padding-top:22px}}
 @media(prefers-reduced-motion:reduce){body>header.hz-header,.hz-header-cta,.hz-menu-button,.hz-tools>summary>.icon,.hz-primary>.hz-nav-link:after,.hz-tools>summary:after,.hz-tools-popover>a,.hz-drawer-pages>a,.hz-drawer-pages>a>span{transition:none}.hz-drawer[open],.hz-drawer::backdrop,.hz-tools-popover{animation:none}}
@@ -482,15 +485,15 @@ body>header.hz-header>nav.hz-primary{display:grid;grid-template-columns:90px 100
 /* Full header at the top; a logo tab opens a floating bar after scrolling. */
 body>header.hz-header{display:block;inset:0 auto auto 50%;transform:translateX(-50%);width:100%;height:100px;padding:0;gap:0;overflow:visible;border:1px solid transparent;border-radius:0;transition:width .45s cubic-bezier(.22,1,.36,1),height .45s cubic-bezier(.22,1,.36,1),left .45s cubic-bezier(.22,1,.36,1),top .45s cubic-bezier(.22,1,.36,1),border-radius .45s cubic-bezier(.22,1,.36,1),background .25s,border-color .25s,box-shadow .25s}
 .hz-expanded-bar{height:100%;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px;padding:0 30px;opacity:1;visibility:visible;transition:opacity .2s ease .1s,visibility 0s}
-.hz-expanded-bar>nav.hz-primary{display:grid;grid-template-columns:90px 100px 150px 100px 90px;gap:8px;align-items:center;justify-items:center;margin:0;justify-content:center;flex:none}
+.hz-expanded-bar>nav.hz-primary{display:grid;grid-template-columns:max-content max-content 150px max-content max-content;gap:22px;align-items:center;justify-items:center;margin:0;justify-content:center;flex:none}
 body>header.hz-header.is-scrolled{top:18px;left:50%;width:calc(100% - 40px);height:78px;border:1px solid var(--line);background:color-mix(in srgb,var(--paper) 96.1%,transparent);border-radius:25px;box-shadow:0 8px 35px color-mix(in srgb,var(--ink) 9%,transparent)}
 body>header.hz-header.is-collapsed{width:132px;height:66px;border-radius:20px}
 .is-scrolled>.hz-expanded-bar{padding:0 12px;gap:16px}
 .is-collapsed>.hz-expanded-bar{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s,visibility 0s .12s}
 .hz-compact-logo{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:3px;border:0;padding:0;border-radius:inherit;background:transparent;color:var(--primary);font:800 27px/1 Manrope;letter-spacing:-1.5px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,visibility 0s .15s}
 .hz-compact-logo>span{font-size:31px;line-height:1}.is-collapsed>.hz-compact-logo{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s .12s,visibility 0s}.hz-compact-logo:hover{filter:none}
-@media(max-width:1050px){.hz-expanded-bar{padding:0 24px;gap:16px}.hz-expanded-bar>nav.hz-primary{grid-template-columns:70px 80px 125px 80px 70px;gap:5px}}
-@media(max-width:900px){.hz-expanded-bar>nav.hz-primary{display:flex}.hz-expanded-bar{gap:12px}}
+@media(max-width:1050px){.hz-expanded-bar{padding:0 24px;gap:16px}.hz-expanded-bar>nav.hz-primary{grid-template-columns:max-content max-content 125px max-content max-content;gap:12px}}
+@media(max-width:1180px){.hz-expanded-bar>nav.hz-primary{display:flex}.hz-expanded-bar{gap:12px}}
 @media(max-width:800px){body>header.hz-header{height:80px;padding:0}.hz-expanded-bar{padding:0 20px}body>header.hz-header.is-scrolled{top:12px;left:50%;width:calc(100% - 24px);height:66px;border-radius:20px}body>header.hz-header.is-collapsed{width:118px;height:60px;border-radius:18px}.hz-compact-logo{font-size:25px}.hz-compact-logo>span{font-size:28px}}
 @media(max-width:480px){.hz-expanded-bar{padding:0 16px;gap:8px}.is-scrolled>.hz-expanded-bar{padding:0 10px;gap:8px}}
 @media(prefers-reduced-motion:reduce){body>header.hz-header,.hz-expanded-bar,.is-collapsed>.hz-expanded-bar,.hz-compact-logo,.is-collapsed>.hz-compact-logo{transition:none}}
@@ -1031,9 +1034,29 @@ footer.site-footer.footer-editorial,body:has(.penang-home) .site-footer.footer-e
 .hz-header-end{justify-self:end;display:flex;align-items:center;gap:10px;min-width:0}
 .hz-lang{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border:1px solid color-mix(in srgb,currentColor 40%,transparent);border-radius:14px;color:inherit;font:600 13px/1 'Manrope',sans-serif;letter-spacing:.3px;white-space:nowrap;transition:background .2s}
 .hz-lang:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
-.hz-drawer-top>.hz-lang{margin-left:auto}
+/* Language menu: the current language opens a list of every language (each a real, crawlable link). */
+.hz-lang-menu{position:relative}.hz-lang-menu>summary{gap:6px;cursor:pointer;list-style:none}.hz-lang-menu>summary::-webkit-details-marker{display:none}.hz-lang>.icon{width:15px;height:15px;stroke-width:1.75}
+.hz-lang-popover{position:absolute;top:calc(100% + 8px);right:0;display:grid;min-width:160px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px color-mix(in srgb,var(--ink) 10.2%,transparent);animation:hz-popover-in .2s ease-out;z-index:5}
+.hz-lang-popover>a{padding:11px 12px;border-radius:10px;color:var(--ink);text-shadow:none;font:500 var(--text-body)/1.2 'Manrope',sans-serif;transition:background .2s}.hz-lang-popover>a:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.hz-lang-popover>a[aria-current]{color:var(--primary);font-weight:600}
+.hz-drawer-languages{display:flex;flex-wrap:wrap;gap:8px;margin:-12px 0 24px}.hz-drawer-languages>a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font:500 var(--text-caption)/1 'Manrope',sans-serif}.hz-drawer-languages>a[aria-current]{border-color:var(--primary);color:var(--primary)}
+@media(prefers-reduced-motion:reduce){.hz-lang-popover{animation:none}}
 body:has(.project-story-hero.has-photo) .hz-header:not(.is-scrolled) .hz-lang{color:var(--paper)}
-@media(max-width:480px){.hz-header-end>.hz-lang{display:none}}
+@media(max-width:480px){.hz-header-end>.hz-lang-menu{display:none}}
 /* Chinese pages: CJK fallbacks after the Latin font, and no Latin-style tracking on Chinese text */
 html:lang(zh){--font-site:'Manrope','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif}
 html:lang(zh) :is(h1,h2,h3,.hz-menu-label,.hh-place-areas,.hh-hero-kicker,.hh-place-label){letter-spacing:0}
+/* Languages written without word spaces (html[data-unspaced], set from LOCALES in lib/i18n.js): headings drop the
+   hard <br/> breaks that split the English onto two rows. Short headings then sit on one row, and longer ones wrap
+   by width into even rows. Languages with word spaces keep the designed breaks, which a hidden <br/> would glue. */
+html[data-unspaced] :is(h1,h2,h3) br{display:none}
+html[data-unspaced] :is(h1,h2,h3){text-wrap:balance}
+/* Korean pages: Korean fallbacks after the Latin font, no Latin-style tracking on Hangul, and line breaks only between
+   words (keep-all), as Korean text expects; overflow-wrap still breaks a long URL or name rather than overflow */
+html:lang(ko){--font-site:'Manrope','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
+html:lang(ko) body{word-break:keep-all;overflow-wrap:break-word}
+html:lang(ko) :is(h1,h2,h3,.hz-menu-label,.hh-place-areas,.hh-hero-kicker,.hh-place-label){letter-spacing:0}
+/* Japanese pages: Japanese fallbacks after the Latin font, no Latin-style tracking on Japanese text, and strict line
+   breaking (no line starts with small kana or closing punctuation), as Japanese typesetting expects */
+html:lang(ja){--font-site:'Manrope','Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Meiryo','Noto Sans JP',sans-serif}
+html:lang(ja) body{line-break:strict;overflow-wrap:break-word}
+html:lang(ja) :is(h1,h2,h3,.hz-menu-label,.hh-place-areas,.hh-hero-kicker,.hh-place-label){letter-spacing:0}

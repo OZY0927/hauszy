@@ -27,7 +27,7 @@ export type FaqItem = {
   topic?: string | null;
   /** Anchor for linking to this question (#id); match it in any FAQPage schema. */
   id?: string;
-  /** Language of this card's text when it differs from the page (e.g. an English admin FAQ on a Chinese page). */
+  /** Language of this card's text when it differs from the page (e.g. an English admin FAQ on a Korean page). */
   lang?: string;
 };
 
@@ -53,7 +53,7 @@ export type FaqDrawerProps = {
   id?: string;
   className?: string;
   style?: CSSProperties;
-  /** Page language for the drawer's own text ("en" or "zh"); questions and answers are shown as given. */
+  /** Page language for the drawer's own text (a key of LOCALES); questions and answers are shown as given. */
   locale?: string;
 };
 

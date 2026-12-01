@@ -6,7 +6,7 @@ import {whatsappNumber} from '../../lib/whatsapp';
 import AboutJourney from '../AboutJourney';
 import JsonLd from '../JsonLd';
 
-// Shared by app/about/page.js (English) and app/zh/about/page.js (Simplified Chinese).
+// Shared by app/(en)/about/page.js (English) and each language's copy (app/zh/..., app/ko/...).
 // The name, heading and bio typed in admin are shown as written; only the fallbacks used when they are empty are translated.
 const publicText=value=>typeof value==='string'?value.trim():'';
 export async function generateAboutMetadata(locale='en'){

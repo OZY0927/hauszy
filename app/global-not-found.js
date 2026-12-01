@@ -1,8 +1,8 @@
 import SiteDocument,{siteMetadata} from '../components/SiteDocument';
 import NotFoundContent from '../components/NotFoundContent';
 
-// Unmatched addresses outside /zh/ (the site has two root layouts, so there is no single layout to compose a 404
-// from). Unknown /zh/ addresses are caught by app/zh/[...missing] and get the Chinese 404 inside the Chinese layout.
+// Unmatched English addresses (the site has one root layout per language, so there is no single layout to compose a
+// 404 from). Unknown addresses under a language prefix are caught by app/<locale>/[...missing] and get its own 404.
 export const metadata={
  ...siteMetadata('en'),
  title:{absolute:'Page not found · Hauszy'},

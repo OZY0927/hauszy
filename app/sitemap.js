@@ -14,7 +14,7 @@ export default async function sitemap(){
  return [
   ...publicPaths.flatMap(path=>entries(path)),
   ...projects.flatMap(p=>entries(projectHref(p),typeof p.updatedAt==='string'&&Number.isFinite(Date.parse(p.updatedAt))?{lastModified:p.updatedAt}: {})),
-  // Guide articles are written in English: only the English URL is listed (the /zh/ copy names it as canonical).
+  // Guide articles are written in English: only the English URL is listed (translated copies name it as canonical).
   ...guides.map(guide=>({url:absoluteUrl(guidePath(guide.slug)),lastModified:guide.updatedAt})),
  ];
 }

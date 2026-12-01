@@ -4,15 +4,15 @@ import {getPublishedProjects} from '../../lib/firestore-server';
 import {getFeaturedProjectPool} from '../../lib/featured-projects-server';
 import {cardProject} from '../../lib/project';
 import {PENANG_PLACE,homeStructuredData,pageMetadata} from '../../lib/seo';
+import {localize} from '../../lib/i18n';
 
-// Shared by app/page.js (English) and app/zh/page.js (Simplified Chinese).
+// Shared by app/(en)/page.js (English) and each language's copy (app/zh/..., app/ko/...).
 const COPY={
  en:{title:'Penang Property Projects & New Launches | Hauszy',description:'Compare property projects on Penang Island and in Seberang Perai by area, listed price, floor plan and tenure. Estimate purchase costs or ask about a viewing.'},
- zh:{title:'槟城房产项目与新盘 | Hauszy',description:'按地区、标价、户型和地契比较槟岛及威省的房产项目。估算购房费用，或预约看房。'},
 };
 
 export function homeMetadata(locale='en'){
- const {title,description}=COPY[locale];
+ const {title,description}=localize(COPY.en,locale);
  return {
   ...pageMetadata(title,description,'/',['/penang/skyline.jpg'],{locale}),
   title:{absolute:title},
@@ -22,7 +22,7 @@ export function homeMetadata(locale='en'){
 }
 
 export default async function HomePage({locale='en'}){
- const {title,description}=COPY[locale];
+ const {title,description}=localize(COPY.en,locale);
  let featured={projects:[],popular:false};
  try{
   const projects=(await getPublishedProjects()).map(cardProject);

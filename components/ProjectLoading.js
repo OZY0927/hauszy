@@ -4,7 +4,7 @@ import {PROJECT_LOADING_IMAGES,PROJECT_LOADING_SIZES} from '../lib/project-loadi
 import {translator} from '../lib/i18n';
 import styles from '../app/(en)/projects/[id]/loading.module.css';
 
-// locale: the page language ('en' or 'zh'); route loading.js files pass it, client callers can pass useLocale().locale.
+// locale: the page language (a key of LOCALES); route loading.js files pass it, client callers can pass useLocale().locale.
 export default function ProjectLoading({revealing=false,listing=false,celebrating=false,icon='tree',navigation=false,locale='en'}){
  const t=translator(locale);
  const selected=PROJECT_LOADING_IMAGES[icon]?icon:'tree',label=celebrating?t('Ready to explore'):listing?t('Loading projects'):t('Loading project details');
