@@ -1050,6 +1050,16 @@ html:lang(zh) :is(h1,h2,h3,.hz-menu-label,.hh-place-areas,.hh-hero-kicker,.hh-pl
    by width into even rows. Languages with word spaces keep the designed breaks, which a hidden <br/> would glue. */
 html[data-unspaced] :is(h1,h2,h3) br{display:none}
 html[data-unspaced] :is(h1,h2,h3){text-wrap:balance}
+/* Each styled half of a split heading stays whole, so a heading that doesn't fit wraps between its halves
+   (収入を知れば、 / 選択肢が広がります。) rather than inside a word. */
+html[data-unspaced] :is(h1,h2,h3):not(.hh-hero-title)>:is(em,span){display:inline-block}
+/* Scripts that take no Latin tracking (html[data-untracked], from LOCALES): the wide letter-spacing on small caps labels
+   pulls CJK and Hangul apart, and display line-heights under ~1.2 make wrapped lines collide. Brand marks and the hero
+   word keep their own tuned values. */
+html[data-untracked] body *:not(.hz-brand,.hz-brand *,.logo,.hz-compact-logo,.footer-wordmark,.footer-wordmark *,.hh-final-mark,.hh-wordmark,.layout-card-watermark){letter-spacing:normal!important}
+html[data-untracked] :is(h1,h2,h3):not(.hh-hero-title){line-height:1.25}
+html[data-untracked] :is(h1,h2,h3):not(.hh-hero-title)>:is(span,em):not(.hh-wordmark,.hh-hero-kicker){line-height:inherit}
+html[data-untracked] .tour-card-addr{line-height:1.5}
 /* Korean pages: Korean fallbacks after the Latin font, no Latin-style tracking on Hangul, and line breaks only between
    words (keep-all), as Korean text expects; overflow-wrap still breaks a long URL or name rather than overflow */
 html:lang(ko){--font-site:'Manrope','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}

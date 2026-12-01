@@ -25,7 +25,8 @@ articles, the About text) is shown as entered, and the page marks it with its ow
 2. In `lib/i18n.js`, import the dictionary, add it to `MESSAGES`, and add a `LOCALES` entry:
    `prefix`, `htmlLang` (BCP 47, e.g. `ms-MY`), `hreflang`, `ogLocale`, `dateLocale`, `label` (in the language itself),
    `short`, `space` (`' '`, or `''` for a script written without spaces), `stop`, `comma`, `script` (a RegExp matching its
-   letters), and `latinGap` (true if a space is needed where it meets Latin text, as in Chinese).
+   letters), `latinGap` (true if a space is needed where it meets Latin text, as in Chinese), and `tracking` (false for scripts such as
+   CJK and Hangul that shouldn't get the site's Latin letter-spacing; it also opens up heading line-height).
 3. Write `lib/messages/<code>/README.md` (copy the structure of `ko/README.md`: voice, glossary, place-name rule),
    then translate every value. `answers.js` holds templates: optional fragments (a value starting with a comma or
    bracket) may become whole extra sentences if the language's grammar needs that.

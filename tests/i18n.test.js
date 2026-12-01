@@ -11,7 +11,7 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 
 test('every language is fully described in the registry',()=>{
  for(const [code,info] of Object.entries(LOCALES)){
-  for(const key of ['prefix','htmlLang','hreflang','ogLocale','dateLocale','label','short','space','stop','comma','script','latinGap'])assert.ok(key in info,`${code}.${key}`);
+  for(const key of ['prefix','htmlLang','hreflang','ogLocale','dateLocale','label','short','space','stop','comma','script','latinGap','tracking'])assert.ok(key in info,`${code}.${key}`);
   assert.equal(info.prefix,code==='en'?'':'/'+code,code);
   assert.ok(info.script instanceof RegExp,code);
  }

@@ -74,6 +74,7 @@ export default async function ProjectPage({params,locale='en'}){
  const guide=guides.find(item=>guideProjectIds(item).includes(id));
  // Translated pages: a code-written overview and answers in the page language from the project's own data. Admin FAQs
  // stay visible, marked with their own language; the FAQPage markup carries the generated answers to match the page.
+ // The summary shows once: the generated overview stands in for an admin summary written in another language.
  const generatedFaqs=translated?projectFaqs(p,visibility,locale):[],faqs=[...generatedFaqs,...visibility.faqs.map(faq=>translated&&!isInLocale(faq.question+faq.answer,locale)?{...faq,lang:textLang(faq.question+faq.answer)}:faq)];
  const overview=translated&&visibility.overview&&!isInLocale(editorial?.summary||'',locale)?projectOverview(p,visibility,locale):null;
  const summaryLang=translated&&editorial&&!isInLocale(editorial.summary,locale)?textLang(editorial.summary):undefined;
@@ -91,7 +92,7 @@ export default async function ProjectPage({params,locale='en'}){
     <div className="eyebrow">{t('THE PROJECT')}</div>
     <h2>{hasProjectInfo(p.title)&&p.title.trim().toLowerCase()!==p.name.trim().toLowerCase()?p.title:<>{t('Project')}<br/>{t('overview.')}</>}</h2>
     {overview&&<p className="project-summary">{overview}</p>}
-    {editorial&&<p className="project-summary" lang={summaryLang}>{editorial.summary}</p>}
+    {editorial&&!overview&&<p className="project-summary" lang={summaryLang}>{editorial.summary}</p>}
     {guide&&<div className="project-summary-sources">
      <ul aria-label={t('Buyer guide')}>
       <li><Link href={localizedHref(guidePath(guide.slug),locale)}>{t('Read the buyer guide')}</Link></li>

@@ -41,5 +41,6 @@ export function siteMetadata(locale='en'){
 export default function SiteDocument({locale='en',children}){
  // data-unspaced: the language is written without word spaces (Chinese, Japanese). Its headings ignore the English
  // two-row <br/> splits and wrap by width instead (see app/globals.css), so short headings sit on one row.
- return <html lang={LOCALES[locale].htmlLang} data-unspaced={LOCALES[locale].space===''?'':undefined} data-scroll-behavior="smooth"><head><link rel="preload" as="image" href="/images/loading/tree.webp" fetchPriority="high"/></head><body><PublicScrollScript/><ProjectNavigationLoading/><SiteIntro/><Header/>{children}<Motion/><Footer/><GoogleAnalytics/><ProjectActivity/><ImageGuard/><BackgroundMusic/></body></html>;
+ // data-untracked: the script (CJK, Hangul) takes no Latin letter-spacing and needs roomier heading line-height.
+ return <html lang={LOCALES[locale].htmlLang} data-unspaced={LOCALES[locale].space===''?'':undefined} data-untracked={LOCALES[locale].tracking?undefined:''} data-scroll-behavior="smooth"><head><link rel="preload" as="image" href="/images/loading/tree.webp" fetchPriority="high"/></head><body><PublicScrollScript/><ProjectNavigationLoading/><SiteIntro/><Header/>{children}<Motion/><Footer/><GoogleAnalytics/><ProjectActivity/><ImageGuard/><BackgroundMusic/></body></html>;
 }
