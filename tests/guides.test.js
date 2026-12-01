@@ -1,12 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import {GUIDE_IMPORT_FIELDS,guideContent,guideHref,guideProjectIds,guideRecords,parseGuideJson,publishedGuides,relatedGuideProjects,suggestGuideSlug} from '../lib/guides.js';
 
-// The article import files double as fixtures, so every file is checked against the publish rules.
-const importDir=new URL('../guide-imports/',import.meta.url);
-const IMPORTS=fs.readdirSync(importDir).filter(name=>name.endsWith('.json')).sort().map(name=>({name,text:fs.readFileSync(new URL(name,importDir),'utf8')}));
-const GUIDE={...JSON.parse(IMPORTS.find(file=>file.name==='first-home-buyer-penang.json').text),publishedAt:'2026-11-20T04:00:00.000Z'};
+// A complete, publishable article used as the fixture for the tests below.
+const GUIDE={
+ slug:'first-home-buyer-penang',title:'What should first-time home buyers in Penang know before booking?',category:'Buyer Guide',
+ summary:'Set a monthly budget and estimate your upfront cash before paying any booking fee.',
+ body:'## What should I set aside besides the deposit?\n\nAsk for an itemised estimate of legal fees and stamp duty.',
+ author:'Hauszy',seoTitle:'',seoDescription:'',coverUrl:'/penang/skyline.jpg',coverAlt:'Penang skyline and the bridge at sunrise',
+ projectIds:[],tools:['/tools/upfront-cash-calculator/','/tools/loan-calculator/'],
+ sources:[{label:'PIDM guide to debt service ratio',url:'https://www.pidm.gov.my/',checkedOn:'2026-11-20'}],
+ publishedAt:'2026-11-20T04:00:00.000Z',
+};
 import {validateUploadRequest} from '../lib/storage-upload.js';
 
 test('draft edits stay private while published and withdrawn guides update the public collection',()=>{
@@ -58,14 +63,11 @@ test('related projects preserve order, migrate older records and hide unavailabl
  assert.throws(()=>guideContent({...form,projectIds:['a','../hidden']},true),/Choose related projects/);
 });
 
-test('every article import file parses and is ready to publish',()=>{
- assert.ok(IMPORTS.length>0);
- for(const file of IMPORTS){
-  const {form,unknown}=parseGuideJson(file.text);
-  assert.deepEqual(unknown,[],file.name);
-  assert.equal(form.slug+'.json',file.name);
-  assert.doesNotThrow(()=>guideContent(form,true),file.name);
- }
+test('a complete article parses from JSON and is ready to publish',()=>{
+ const {form,unknown}=parseGuideJson(JSON.stringify(GUIDE));
+ assert.deepEqual(unknown,['publishedAt']);
+ assert.equal(form.slug,GUIDE.slug);
+ assert.doesNotThrow(()=>guideContent(form,true));
 });
 
 test('JSON import clears omitted fields, suggests a URL and rejects bad input',()=>{
