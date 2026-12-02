@@ -58,7 +58,7 @@ export default function SiteSounds({showControl=true}){
  function toggle(){
   const next=!enabledRef.current;enabledRef.current=next;setEnabled(next);
   try{localStorage.setItem(KEY,next?'on':'off')}catch{}
-  if(next)play('tick');else if(audio.current?.state==='running')audio.current.suspend().catch(()=>{});
+  if(next)play('chime');else if(audio.current?.state==='running')audio.current.suspend().catch(()=>{});
  }
  if(!showControl||!supported||path.startsWith('/admin'))return null;
  return <button type="button" className="site-sound-toggle" aria-label={t('Interface sounds')} aria-pressed={enabled} onClick={toggle} title={enabled?t('Turn interface sounds off'):t('Turn interface sounds on')}><Icon name={enabled?'volume':'volumeOff'}/><span>{locale==='en'?<>Sound {enabled?'on':'off'}</>:enabled?t('Sound on'):t('Sound off')}</span></button>;
