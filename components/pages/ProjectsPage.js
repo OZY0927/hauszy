@@ -1,6 +1,7 @@
 import {pageMetadata} from '../../lib/seo';
 import ProjectCatalogue from '../ProjectCatalogue';
-import {getPublishedProjects} from '../../lib/firestore-server';
+import {getPublishedProjects,getProfile} from '../../lib/firestore-server';
+import {withCategoryColors} from '../../lib/category-colors';
 import {cardProject} from '../../lib/project';
 import {localize} from '../../lib/i18n';
 
@@ -17,5 +18,7 @@ export function projectsMetadata(locale='en'){
 export default async function ProjectsPage({locale='en'}){
  let projects=[],error=false;
  try{projects=(await getPublishedProjects()).map(cardProject)}catch{error=true}
+ const profile=await getProfile().catch(()=>null);
+ projects=withCategoryColors(projects,profile?.categoryColors);
  return <ProjectCatalogue projects={projects} error={error} locale={locale}/>;
 }

@@ -334,4 +334,8 @@ body:has(.projects-page)>header.hz-header:not(.is-scrolled){background:transpare
 .tour-card:hover .tour-card-cta{transform:translateY(-1px);box-shadow:0 8px 20px color-mix(in srgb,var(--ink) 30%,transparent)}
 .tour-card .tour-card-body:focus-visible{outline:2px solid white;outline-offset:-6px;border-radius:34px}
 .tour-card .property-tile-save{top:5cqw;right:5cqw;border-radius:50%}
+/* Project category badge, top left; its colour is set per category in admin (Categories & options). */
+.tour-card-category{position:absolute;top:5cqw;left:5cqw;z-index:2;max-width:calc(100% - 10cqw - 52px);padding:.45em .9em;border-radius:99px;background:var(--category);color:var(--category-ink);
+ font-size:max(12px,3.2cqw);font-weight:700;line-height:1.2;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+ box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 28%,transparent)}
 @media(prefers-reduced-motion:reduce){.tour-card-cta{transition:none}}

@@ -1,6 +1,7 @@
 import {notFound} from 'next/navigation';
 import ProjectCatalogue from '../ProjectCatalogue';
-import {getPublishedProjects} from '../../lib/firestore-server';
+import {getPublishedProjects,getProfile} from '../../lib/firestore-server';
+import {withCategoryColors} from '../../lib/category-colors';
 import {cardProject,projectPageCount,projectPagePath} from '../../lib/project';
 import {pageMetadata} from '../../lib/seo';
 import {translator} from '../../lib/i18n';
@@ -23,5 +24,6 @@ export async function generateProjectsBrowseMetadata({params},locale='en'){
 
 export default async function ProjectsBrowsePage({params,locale='en'}){
  const {page,projects}=await getCataloguePage(params);
- return <ProjectCatalogue projects={projects.map(cardProject)} page={page} locale={locale}/>;
+ const profile=await getProfile().catch(()=>null);
+ return <ProjectCatalogue projects={withCategoryColors(projects.map(cardProject),profile?.categoryColors)} page={page} locale={locale}/>;
 }

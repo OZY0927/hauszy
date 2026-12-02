@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import {projectHref} from '../lib/project-links';
 import {propertyCategory} from '../lib/property-category';
+import {categoryTextColor} from '../lib/category-colors';
 import {preloadProjectImages} from '../lib/project-image-preload';
 import {listingName,startingPrice,unitMin,unitLeast,wholeRooms} from '../lib/project';
 import CardPhoto from './ProjectCardPhoto';
@@ -38,6 +39,7 @@ export default function CollectionCard({project:p,saved=false,onSave,titleOnly=f
         so the blur builds steadily to the bottom (steadier than backdrop-filter under the press tilt). */}
     {TOUR_BLUR.map(([blur,start])=><div key={blur} className="tour-card-blur" aria-hidden="true" style={{'--b':blur+'px','--s':start+'%'}}><CardPhoto src={p.images[0]} alt=""/></div>)}
     <div className="tour-card-tint" aria-hidden="true"/>
+    {p.modeColor&&<span className="tour-card-category" style={{'--category':p.modeColor,'--category-ink':categoryTextColor(p.modeColor)}}>{t(p.mode)}</span>}
     <Link onNavigate={()=>preloadProjectImages(p)} className="property-tile-link tour-card-body" href={href} aria-label={t('Explore {name}',{name})}>
      <h3 className="tour-card-name">{name}</h3>
      {(p.location||p.type)&&<div className="tour-card-meta">{p.location&&<p className="tour-card-addr">{locale==='en'?p.location:placeLabel(p.location,locale)}</p>}{p.type&&<span className="tour-card-type">{t(p.type)}</span>}</div>}

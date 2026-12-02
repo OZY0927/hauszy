@@ -309,6 +309,8 @@ body:has(.studio)>header.hz-header,body:has(.studio) .site-footer{display:none}
 .st-option-index{width:1.8em;color:var(--st-faint);font-size:var(--text-small);font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 .studio .st-option-list input{flex:1;width:auto;min-width:120px;border-color:transparent;background:transparent}
 .studio .st-option-list input:hover:not(:disabled){border-color:var(--st-line-strong);background:var(--st-surface)}
+.studio .st-option-list input.st-option-color{flex:none;width:2.1em;height:2.1em;min-width:0;padding:2px;border:1px solid var(--st-line);border-radius:6px;background:var(--st-surface);cursor:pointer}
+.studio .st-option-list input.st-option-color:disabled{cursor:default;opacity:.5}
 .st-option-list button{display:grid;place-items:center;width:2.1em;height:2.1em;border:0;border-radius:6px;background:none;color:var(--st-muted)}
 .st-option-list button:not(:disabled):hover{background:var(--st-surface);color:var(--st-ink);box-shadow:0 0 0 1px var(--st-line)}
 .st-option-list .st-option-remove:not(:disabled):hover{color:var(--st-bad);background:var(--st-bad-soft)}
