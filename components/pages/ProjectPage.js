@@ -5,9 +5,8 @@ import {pageMetadata,projectStructuredData,faqAnchors} from '../../lib/seo';
 import JsonLd from '../JsonLd';
 import Link from 'next/link';
 import {notFound,permanentRedirect} from 'next/navigation';
-import {getProfile,getPublishedGuides,getPublishedProjectForRoute,getPublishedProjects} from '../../lib/firestore-server';
+import {getProfile,getPublishedProjectForRoute,getPublishedProjects} from '../../lib/firestore-server';
 import {projectHref,projectUrlSegment} from '../../lib/project-links';
-import {guidePath,guideProjectIds} from '../../lib/guides';
 import {whatsappNumber,whatsappLink,projectMessage} from '../../lib/whatsapp';
 import {hasProjectInfo,visibleFacts,projectSections,applyFieldVisibility} from '../../lib/project-visibility';
 import {sinkingFundText,maintenanceText,unitCountRange,safeUrl,startingPrice,priceText,wholeMoney,cardProject,listingName,publicImages} from '../../lib/project';
@@ -67,14 +66,13 @@ function SectionHeading({label,title,children}){return <div className="project-s
 export default async function ProjectPage({params,locale='en'}){
  const t=translator(locale),translated=locale!=='en',{stop}=localeInfo(locale);
  const {id:segment}=await params;
- const [project,all,profile,guides]=await Promise.all([getPublishedProjectForRoute(segment),getPublishedProjects().catch(()=>null),getProfile().catch(()=>null),getPublishedGuides().catch(()=>[])]);
+ const [project,all,profile]=await Promise.all([getPublishedProjectForRoute(segment),getPublishedProjects().catch(()=>null),getProfile().catch(()=>null)]);
  if(!project)notFound();
  if(projectUrlSegment(project)!==segment)permanentRedirect(localizedHref(projectHref(project),locale));
  const id=project.id;
  const p=applyFieldVisibility({...project,name:listingName(project)});
  const visibility=projectSections(p),related=(all||[]).filter(v=>v.id!==id).map(cardProject).sort((a,b)=>Number(b.mode!=null&&b.mode===p.mode)-Number(a.mode!=null&&a.mode===p.mode)).slice(0,12);
  const editorial=visibility.overview&&fieldVisibility(project.fieldVisibility).editorial?projectEditorial(p,visibility,locale):null;
- const guide=guides.find(item=>guideProjectIds(item).includes(id));
  // Translated pages: a code-written overview and answers in the page language from the project's own data. Admin FAQs
  // stay visible, marked with their own language; the FAQPage markup carries the generated answers to match the page.
  // The summary shows once: the generated overview stands in for an admin summary written in another language.
@@ -96,11 +94,6 @@ export default async function ProjectPage({params,locale='en'}){
     <h2>{hasProjectInfo(p.title)&&p.title.trim().toLowerCase()!==p.name.trim().toLowerCase()?p.title:<>{t('Project')}<br/>{t('overview.')}</>}</h2>
     {overview&&<p className="project-summary">{overview}</p>}
     {editorial&&!overview&&<p className="project-summary" lang={summaryLang}>{editorial.summary}</p>}
-    {guide&&<div className="project-summary-sources">
-     <ul aria-label={t('Buyer guide')}>
-      <li><Link href={localizedHref(guidePath(guide.slug),locale)}>{t('Read the buyer guide')}</Link></li>
-     </ul>
-    </div>}
     {visibility.enquiry&&<a className="project-story-pill" href="#enquiry">{t('Enquire about this project')+' '}<Icon name="arrowUpRight"/></a>}
    </div>}
   </ProjectScrollIntroduction>}

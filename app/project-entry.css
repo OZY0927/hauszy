@@ -260,10 +260,6 @@
 .project-journey-content:not(:has(.project-overview-panel)){grid-template-columns:1fr}
 .project-story .project-journey-content .project-story-intro-main>h2{font-size:clamp(32px,4.2vw,60px);line-height:1.12;letter-spacing:-.045em;margin:22px 0;text-wrap:balance}
 .project-story-intro-main .project-summary{max-width:58ch;margin-block:0 14px;line-height:1.6}
-.project-summary-sources{display:grid;gap:5px;margin-block:0 14px;font-size:var(--text-caption)}
-.project-summary-sources ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 16px}
-.project-summary-sources a{text-decoration:underline;text-underline-offset:.22em}
-.journey-motion .project-summary-sources ul{justify-content:center}
 .project-journey-photos{position:absolute;inset:0;pointer-events:none}
 .project-journey-photos figure{position:absolute;width:clamp(190px,25vw,350px);margin:0;--photo-angle:-7deg;--photo-direction:1;--float-delay:0s;--float-duration:7s;transform:rotate(var(--photo-angle))}
 .project-journey-photos figure:nth-child(1){left:6%;top:45px}
