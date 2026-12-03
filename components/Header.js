@@ -23,12 +23,18 @@ export default function Header(){
  const drawer=useRef(null),tools=useRef(null),languages=useRef(null),trigger=useRef(null),hoveringTools=useRef(false),hoveringLanguages=useRef(false),header=useRef(null),compact=useRef(null);
  const [open,setOpen]=useState(false),[scrolled,setScrolled]=useState(false),[expanded,setExpanded]=useState(false);
  const collapsed=scrolled&&!expanded&&!open;
+ // Where the page stood when the bar last opened: the scroll handler measures from here.
+ const expandedY=useRef(0);
+ useEffect(()=>{if(expanded)expandedY.current=window.scrollY},[expanded]);
  const active=link=>link==='/'?here==='/':here===link||here.startsWith(link+'/');
  const close=()=>drawer.current?.close();
  const show=()=>{tools.current.open=false;drawer.current.showModal();drawer.current.querySelector('button').focus();setOpen(true)};
  useEffect(()=>{
-  let previousY=window.scrollY,frame=0;
-  const update=()=>{frame=0;const y=window.scrollY;setScrolled(y>80);if(y!==previousY&&!header.current?.querySelector(':focus-visible'))setExpanded(false);previousY=y};
+  let frame=0;
+  // Collapse only after a deliberate scroll. On phones the address bar showing or hiding, a fling settling, or the
+  // viewport-sized pinned sections mid-page resizing all nudge scrollY by a few pixels right after a tap, which used
+  // to shut the bar before the menu button could be reached.
+  const update=()=>{frame=0;const y=window.scrollY;setScrolled(y>80);if(Math.abs(y-expandedY.current)>48&&!header.current?.querySelector(':focus-visible'))setExpanded(false)};
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
   const outside=e=>{if(tools.current&&!tools.current.contains(e.target))tools.current.open=false;if(languages.current&&!languages.current.contains(e.target))languages.current.open=false;if(!header.current?.contains(e.target))setExpanded(false)};
   const escape=e=>{if(e.key==='Escape'&&tools.current?.open){tools.current.open=false;tools.current.querySelector('summary').focus()}else if(e.key==='Escape'&&!drawer.current?.open){setExpanded(false);if(window.scrollY>80)requestAnimationFrame(()=>compact.current?.focus())}};
