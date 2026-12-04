@@ -82,7 +82,7 @@ export default async function ProjectPage({params,locale='en'}){
  const purchaseTool=p.mode==='New launch'&&['Residential','Commercial under HDA'].includes(p.titleType)
   ? [localizedHref('/tools/upfront-cash-calculator/',locale),t('Estimate upfront purchase costs')]
   : p.titleType==='Residential'?[localizedHref('/tools/loan-calculator/',locale),t('Estimate monthly loan repayments')]:null;
- const sections=[...(visibility.overview||visibility.photos?[['overview','The project']]:[]),...(visibility.photos&&p.images.length?[['project-photos','Gallery']]:[]),...(visibility.details?[['details','Details']]:[]),...(visibility.units.length?[['units','Layouts']]:[]),...(visibility.facilities.length?[['amenities','Facilities']]:[]),...(visibility.location?[['location','Neighbourhood']]:[]),...(visibility.maintenance?[['maintenance','Charges']]:[]),...(visibility.showroom.length?[['showroom','Showroom']]:[]),...(faqs.length?[['faq','FAQs']]:[])].map(([section,label])=>[section,t(label)]);
+ const sections=[...(visibility.overview||visibility.photos?[['overview','The project']]:[]),...(visibility.photos&&p.images.length?[['project-photos','Gallery']]:[]),...(visibility.details?[['details','Details']]:[]),...(visibility.location?[['location','Neighbourhood']]:[]),...(visibility.units.length?[['units','Layouts']]:[]),...(visibility.facilities.length?[['amenities','Facilities']]:[]),...(visibility.maintenance?[['maintenance','Charges']]:[]),...(visibility.showroom.length?[['showroom','Showroom']]:[]),...(faqs.length?[['faq','FAQs']]:[])].map(([section,label])=>[section,t(label)]);
  return <ProjectStory key={id} previewImages={[...(visibility.photos?p.images:[]),...visibility.units.flatMap(unit=>unit.floorPlanUrls),...visibility.showroom]}>
   <JsonLd data={projectStructuredData(p,projectDescription(p,t,locale),translated?generatedFaqs:visibility.faqs,locale)}/>
   <ProjectGallery photos={visibility.photos?p.images:[]} name={p.name} hero={{id:p.id,location:hasProjectInfo(p.location)?p.location:null,type:p.type,mode:p.mode,price:startingPrice(p,wholeMoney,t),target:sections[0]?.[0]||(visibility.enquiry?'enquiry':null)}}/>
@@ -104,11 +104,11 @@ export default async function ProjectPage({params,locale='en'}){
 
   {visibility.details&&<ProjectDetails project={p} purchaseTool={visibility.maintenance?null:purchaseTool} locale={locale}/>}
 
+  {visibility.location&&<ProjectNeighbourhood project={{id:p.id,name:p.name,location:p.location,latitude:p.latitude??null,longitude:p.longitude??null}} hasCoordinates={visibility.hasCoordinates} amenities={visibility.nearby}/>}
+
   {visibility.units.length>0&&<ProjectLayouts units={visibility.units.map(unit=>({...unit,enquiryHref:whatsappNumber(profile)?whatsappLink(whatsappNumber(profile),projectMessage({kind:'enquiry',agent:profile?.name,project:p.name,layout:unit.name||t('Unit layout'),...(translated?{locale}:{})})):'#enquiry'}))} enquiry={visibility.enquiry}/>}
 
   {visibility.facilities.length>0&&<section className="project-story-section project-story-facilities" id="amenities"><ProjectFacilities facilities={visibility.facilities}/></section>}
-
-  {visibility.location&&<ProjectNeighbourhood project={{id:p.id,name:p.name,location:p.location,latitude:p.latitude??null,longitude:p.longitude??null}} hasCoordinates={visibility.hasCoordinates} amenities={visibility.nearby}/>}
 
   {visibility.maintenance&&<section className="project-story-section project-story-charges" id="maintenance">
    <SectionHeading label={t('ONGOING PROPERTY COSTS')} title={<><span className="charges-heading-line">{t('Maintenance')}</span><span className="charges-heading-line">{t('and sinking fund.')}</span></>}/>
