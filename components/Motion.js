@@ -1,4 +1,5 @@
 'use client';
+import {stillScroll} from '../lib/scroll-motion';
 import {useEffect} from 'react';
 import {usePathname} from 'next/navigation';
 // Fades sections and cards in as they scroll into view. Page headings animate in CSS on load instead (see globals.css),
@@ -6,7 +7,7 @@ import {usePathname} from 'next/navigation';
 // Content stays visible without JS or with reduced motion.
 const TARGETS='.search-wrap,.section-heading,.listing-toolbar,.cards>.card,.property-gallery,.property-content>section,.amenity-grid>div,.unit-preview,.nearby-category,.enquiry-card,.about>div,.agent-card,.success-gallery>figure,.lc-panel,.lc-hero,.footer-main>*,[data-reveal]';
 export default function Motion(){const path=usePathname();useEffect(()=>{
-  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!('IntersectionObserver' in window)||stillScroll())return;
   document.documentElement.classList.add('motion-ready');
   const io=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){const el=e.target;io.unobserve(el);el.classList.add('in-view');setTimeout(()=>{el.classList.remove('reveal','in-view');el.style.removeProperty('--reveal-delay')},900+(parseInt(el.style.getPropertyValue('--reveal-delay'))||0))}},{rootMargin:'0px 0px -6% 0px',threshold:.06});
   const revealed=new WeakSet();

@@ -1,4 +1,5 @@
 'use client';
+import {useStillScroll} from '../lib/scroll-motion';
 import {useEffect,useRef,useState} from 'react';
 import {motion,useReducedMotion,useScroll,useSpring,useTransform,useMotionValueEvent} from 'motion/react';
 import Icon from './Icon';
@@ -25,7 +26,7 @@ export default function ProjectDetailsCards({facts}){
  const dialogRef=useRef(null);
  const [dialogOpen,setDialogOpen]=useState(false);
  useEffect(()=>{if(!dialogOpen)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=previous}},[dialogOpen]);
- const reduced=useReducedMotion();
+ const prefersReduced=useReducedMotion(),stillScroll=useStillScroll(),reduced=prefersReduced||stillScroll;
  const {scrollYProgress}=useScroll({target:scrollRef,offset:[`start ${pinTop}px`,'end end']});
  const target=useTransform(scrollYProgress,value=>Math.min(Math.max(0,facts.length-1),Math.max(0,value*facts.length)));
  // Small resting zones at each matching pair make both columns lock together.

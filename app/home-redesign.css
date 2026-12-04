@@ -233,21 +233,22 @@ body:has(.hh-home)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-li
  .hh-tool{will-change:transform}
  .hh-final-copy{filter:initial}
 }
-@media(prefers-reduced-motion:reduce){
- .hh-float,.hh-blobs i,.hh-place-copy,.hh-place-hero{animation:none}
+@media(prefers-reduced-motion:reduce){.hh-float,.hh-blobs i,.hh-tools-glow{animation:none}.hh-penang-glow path{animation:none;stroke-dasharray:none}}
+/* Static home page: no pinned or scrubbed sections for reduced motion and at phone widths (lib/scroll-motion.js). */
+@media(prefers-reduced-motion:reduce),(max-width:850px){
+ .hh-place-copy,.hh-place-hero{animation:none}
  .hh-final-copy{filter:none;opacity:1}
  .hh-final-float{transform:rotate(var(--fr))}
  .hh-hero{height:auto}.hh-hero-stage{position:relative}
  .hh-places{height:auto;margin-top:0}.hh-places-stage{position:relative;height:auto;min-height:100svh}.hh-place-progress{display:none}
  .hh-place-hero,.hh-place-copy{transform:none}
  .hh-arc{height:auto;margin-top:0}.hh-arc-stage{position:relative;height:auto;gap:40px}
- .hh-penang-glow path{animation:none;stroke-dasharray:none}.hh-penang-glow{opacity:.14;filter:none}
+ .hh-penang-glow{opacity:.14;filter:none}
  /* Without the turning ring the projects become a swipeable row. */
  .hh-arc-ring{display:flex;gap:16px;height:auto;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 16px;perspective:none}
  .hh-arc-card{position:relative;left:auto;flex:none;height:var(--hh-card-h);margin:0;scroll-snap-align:center;transform:none!important;opacity:1!important}
  .hh-moments{height:auto;margin-top:0;padding:clamp(80px,12vh,140px) 0 40px}.hh-moments-stage{position:relative;height:auto;overflow:visible;display:grid;gap:24px}
  .hh-moment{position:relative;top:auto;transform:none;filter:none;visibility:visible!important}
- .hh-tools-glow{animation:none}
  .hh-tools{height:auto;margin-top:0}.hh-tools-stage{position:relative;height:auto;gap:40px}
  .hh-tool-deck{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
  .hh-tool{position:relative;left:auto;top:auto;transform:none;opacity:1;visibility:visible!important}.hh-tool::before{opacity:0}

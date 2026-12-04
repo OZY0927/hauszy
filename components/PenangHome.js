@@ -1,4 +1,5 @@
 'use client';
+import {STILL_SCROLL} from '../lib/scroll-motion';
 
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
@@ -86,7 +87,7 @@ export default function PenangHome({featuredProjects=[],popularProjects=false}){
  // One scroll/pointer loop drives every section through CSS custom properties.
  const placeRef=useRef(0),lockUntil=useRef(0);
  useEffect(()=>{
-  const page=root.current,media=matchMedia('(prefers-reduced-motion: reduce)');
+  const page=root.current,media=matchMedia(STILL_SCROLL);
   const hero=page.querySelector('.hh-hero'),places=page.querySelector('.hh-places'),placesStage=page.querySelector('.hh-places-stage');
   const arc=page.querySelector('.hh-arc'),arcStage=page.querySelector('.hh-arc-stage'),arcCards=[...page.querySelectorAll('.hh-arc-card')],arcRing=page.querySelector('.hh-arc-ring');
   const moments=[...page.querySelectorAll('.hh-moment')],tools=page.querySelector('.hh-tools'),toolsStage=page.querySelector('.hh-tools-stage'),toolCards=[...page.querySelectorAll('.hh-tool')],final=page.querySelector('.hh-final');
@@ -241,7 +242,7 @@ export default function PenangHome({featuredProjects=[],popularProjects=false}){
  function choosePlace(index,focus){
   setPlace(index);placeRef.current=index;
   if(focus)placeTabs.current?.querySelectorAll('[role=tab]')[index]?.focus({preventScroll:true});
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(matchMedia(STILL_SCROLL).matches)return;
   const top=root.current.querySelector('.hh-places').getBoundingClientRect().top+scrollY;
   lockUntil.current=performance.now()+1000;
   scrollTo({top:top+(index+.4)*innerHeight*.5,behavior:'smooth'});

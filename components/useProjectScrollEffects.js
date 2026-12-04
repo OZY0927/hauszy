@@ -1,4 +1,5 @@
 'use client';
+import {MOVING_SCROLL} from '../lib/scroll-motion';
 import {useLayoutEffect} from 'react';
 import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
@@ -11,7 +12,7 @@ export default function useProjectScrollEffects(root,ready){
   gsap.registerPlugin(ScrollTrigger);
   const page=root.current,media=gsap.matchMedia();
   let disposed=false,refreshFrame=0,refreshTimer=0;
-  media.add({motion:'(prefers-reduced-motion: no-preference)',desktop:'(min-width: 851px)'},context=>{
+  media.add({motion:MOVING_SCROLL,desktop:'(min-width: 851px)'},context=>{
    if(!context.conditions.motion)return;
    const desktop=context.conditions.desktop;
    const cleanChapters=sectionTransitions(page,{titles:'.project-story-section-heading h2,.layout-studio-heading h2,.project-story-contact-copy h2',sections:'#project-photos,#details,#maintenance,#showroom,.project-story-contact',desktop});

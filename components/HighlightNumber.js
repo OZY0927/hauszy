@@ -1,4 +1,5 @@
 'use client';
+import {stillScroll} from '../lib/scroll-motion';
 import {useEffect,useRef,useState} from 'react';
 
 // Keep the final value readable to assistive technology; only the visual digits roll.
@@ -6,7 +7,7 @@ export default function HighlightNumber({value}){
  const element=useRef(null),[entered,setEntered]=useState(false);
  const text=String(value);
  useEffect(()=>{
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
+  if(stillScroll()||!('IntersectionObserver' in window))return;
   const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){setEntered(true);observer.disconnect()}},{threshold:.4});
   if(element.current)observer.observe(element.current);
   return()=>observer.disconnect();

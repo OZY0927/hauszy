@@ -1,4 +1,5 @@
 'use client';
+import {stillScroll} from '../lib/scroll-motion';
 import {useEffect,useRef} from 'react';
 import Link from 'next/link';
 import Gallery from './Gallery';
@@ -16,7 +17,7 @@ export default function AboutJourney({profile:p,photos,failed}){
  const {locale,t}=useLocale(),sp=localeInfo(locale).space;
  const root=useRef(null);
  useEffect(()=>{
-  const el=root.current;if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const el=root.current;if(!el||stillScroll())return;
   el.classList.add('aj-motion');let frame=0,last=-1,read=-1;
   // Elements are found once; rects are read before anything is written, and --aj-travel lives on the scene that uses it.
   const hero=el.querySelector('.aj-hero'),scene=hero.querySelector('.aj-hero-scene'),statement=el.querySelector('.aj-statement'),words=[...statement.querySelectorAll('span')];

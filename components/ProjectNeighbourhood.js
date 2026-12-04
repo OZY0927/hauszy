@@ -1,4 +1,5 @@
 'use client';
+import {stillScroll} from '../lib/scroll-motion';
 import {useEffect,useRef,useState} from 'react';
 import ProjectMap from './ProjectMap';
 import Icon from './Icon';
@@ -20,7 +21,7 @@ export default function ProjectNeighbourhood({project,hasCoordinates,amenities=[
  const mapsUrl=hasCoordinates?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(`${project.latitude},${project.longitude}`):null;
  useEffect(()=>{
   const el=section.current;
-  if(!el||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!el||!('IntersectionObserver' in window)||stillScroll())return;
   const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){el.classList.add('location-in-view');observer.disconnect()}},{threshold:.08});
   el.classList.add('location-reveal-ready');observer.observe(el);
   return()=>{observer.disconnect();el.classList.remove('location-reveal-ready','location-in-view')};
