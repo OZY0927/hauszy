@@ -10,6 +10,7 @@ import {IMAGE_UNAVAILABLE} from '../lib/project';
 import {useLocale} from '../lib/use-locale';
 import {localizedHref} from '../lib/i18n';
 import {placeLabel} from '../lib/place-names';
+import {cameFromListing} from '../lib/listing-scroll';
 
 // A full-bleed project opening or an editorial carousel, sharing the same full-size lightbox.
 export default function ProjectGallery({photos=[],name,hero=null}){
@@ -23,7 +24,7 @@ export default function ProjectGallery({photos=[],name,hero=null}){
   {hero?<ProjectHeroScroll enabled><section className="project-story-hero has-photo" data-project-id={hero.id} aria-labelledby="project-story-title">
    {count>0&&!failed?<button type="button" className="project-story-cover gallery-tile" onClick={show} aria-label={t('Open project photo {number}',{number:current+1})}><PreviewImage key={items[current]} src={items[current]} alt={t('{name} - project photo {number}',{name,number:current+1})} loading="eager" fetchPriority="high" onError={()=>setFailed(true)}/></button>:<div className="project-story-cover"><img src={IMAGE_UNAVAILABLE} width={1200} height={900} alt={t('Image unavailable for {name}',{name})} loading="eager" fetchPriority="high"/></div>}
    <div className="project-story-hero-shade"/>
-   <Link className="project-story-back" href={localizedHref('/projects',locale)}><Icon name="arrowLeft"/>{' '+t('All projects')}</Link>
+   <Link className="project-story-back" href={localizedHref('/projects',locale)} onClick={event=>{if(event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!cameFromListing(window.location.pathname))return;event.preventDefault();window.history.back()}}><Icon name="arrowLeft"/>{' '+t('All projects')}</Link>
    <div className="project-story-hero-copy">{hero.location&&<p>{locale==='en'?hero.location:placeLabel(hero.location,locale)}</p>}<h1 id="project-story-title">{name}</h1>{(hero.type||hero.mode)&&<span>{[hero.type,hero.mode].filter(Boolean).map(value=>t(value)).join(" · ")}</span>}</div>
    <div className="project-story-hero-bottom"><div>{controls}{count>0&&<button type="button" className="project-photo-open gallery-tile" onClick={show}><Icon name="images"/>{locale==='en'?<> View all {count} photos</>:' '+t('View all {count} photos',{count})}</button>}</div>{hero.target&&<a className="project-hero-discover" href={'#'+hero.target}>{t('Discover the project')+' '}<Icon name="arrowDown"/></a>}{hero.price&&<PriceNotice><span className="project-hero-price"><small>{t(hero.price[0])}</small><strong>{hero.price[1]}</strong></span></PriceNotice>}</div>
   </section></ProjectHeroScroll>:<ImageGallery photos={items} name={name} activeIndex={current} onActiveChange={value=>{setIndex(value);setFailed(false)}} onOpen={show} onPrevious={()=>go(-1)} onNext={()=>go(1)}/>}
