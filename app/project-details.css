@@ -195,3 +195,5 @@
 .project-developer .project-story-section-heading{flex-wrap:wrap}
 .project-developer .project-story-section-heading>div:first-child{flex:0 1 auto}
 html:lang(ta) .project-story .project-developer .developer-section-title{font-size:min(var(--project-type-heading,2.25rem),4.6vw)}
+/* Joint ventures show every developer's logo side by side. */
+.developer-logos{display:flex;flex-wrap:wrap;gap:12px}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {groupDevelopers,developerRecord,developerProblem,publicDeveloperRecord,awardsNewestFirst,projectDevelopers} from '../lib/developers.js';
+import {groupDevelopers,developerRecord,developerProblem,publicDeveloperRecord,awardsNewestFirst,projectDeveloper} from '../lib/developers.js';
 import {validateUploadRequest} from '../lib/storage-upload.js';
 
 test('projects link to developer profiles by name, and typed names without a profile are listed',()=>{
@@ -40,10 +40,38 @@ test('the public developer copy holds only what project pages show',()=>{
 test('awards are listed newest first, undated last, ties in entered order',()=>{
  assert.deepEqual(awardsNewestFirst([{year:'2021',title:'A'},{year:'',title:'B'},{year:'2024',title:'C'},{year:'FY2021',title:'D'},{year:'2024',title:''}]).map(a=>a.title),['C','A','D','B']);
 });
-test('a project lists each of its developers with the profile and their other projects',()=>{
- const profiles=[{name:'Eco World',intro:'Since 2013',awards:[{year:'2020',title:'Old'},{year:'2023',title:'New'}]}];
- const others=[{id:'p2',developer:'Eco World. & IJM Land'},{id:'p3',developer:'IJM Land'},{id:'p4',developer:'Other'}];
- const list=projectDevelopers('eco world & IJM Land & Nobody',profiles,others);
- assert.deepEqual(list.map(d=>[d.name,d.intro,d.awards.map(a=>a.title),d.projects.map(p=>p.id)]),[['Eco World','Since 2013',['New','Old'],['p2']],['IJM Land','',[],['p2','p3']]]);
- assert.deepEqual(projectDevelopers('',profiles,others),[]);
+test('a joint venture is one combined developer: names joined, one intro paragraph each, awards and projects merged',()=>{
+ const profiles=[
+  {name:'Eco World',intro:'Since 2013.\n\nKnown for townships.',logo:'https://x/eco.webp',awards:[{year:'2020',title:'Old',organiser:'Edge'},{year:'2023',title:'Joint Gold',organiser:'FIABCI'}]},
+  {name:'IJM Land',intro:'Part of IJM.',awards:[{year:'2023',title:'joint gold',organiser:'fiabci'},{year:'2024',title:'New',organiser:'BCI'}]},
+ ];
+ const others=[{id:'p2',developer:'Eco World. & IJM Land'},{id:'p3',developer:'IJM Land'},{id:'p4',developer:'Other'},{id:'p5',developer:'eco world'}];
+ const d=projectDeveloper('eco world & IJM Land & Nobody',profiles,others);
+ assert.equal(d.name,'Eco World & IJM Land & Nobody');
+ assert.equal(d.count,3);
+ assert.deepEqual(d.intros,['Since 2013. Known for townships.','Part of IJM.']);
+ assert.deepEqual(d.logos,['https://x/eco.webp']);
+ assert.deepEqual(d.awards.map(a=>a.title),['New','Joint Gold','Old']);
+ assert.deepEqual(d.projects.map(p=>p.id),['p2','p3','p5']);
+});
+test('a single developer keeps its own profile, and nothing shows without details or other projects',()=>{
+ const d=projectDeveloper('Eco World',[{name:'Eco World',intro:'Hi'}],[]);
+ assert.deepEqual([d.name,d.count,d.intros,d.projects],['Eco World',1,['Hi'],[]]);
+ assert.equal(projectDeveloper('',[],[]),null);
+ assert.equal(projectDeveloper('Nobody',[],[{id:'p1',developer:'Other'}]),null);
+});
+test('a sign inside brackets never splits, and a known developer whose own name has " & " stays whole',async()=>{
+ const {splitDevelopers}=await import('../lib/project.js');
+ assert.deepEqual(splitDevelopers('Unicorn Salute Sdn Bhd (VST / BSG joint venture)'),['Unicorn Salute Sdn Bhd (VST / BSG joint venture)']);
+ assert.deepEqual(splitDevelopers('Eastern & Oriental (E&O)'),['Eastern','Oriental (E&O)']);
+ assert.deepEqual(splitDevelopers('Eastern & Oriental (E&O)',['eastern & oriental (e&o)']),['Eastern & Oriental (E&O)']);
+ assert.deepEqual(splitDevelopers('MTT Properties & Development Sdn. Bhd. & IJM Land',['MTT Properties & Development Sdn Bhd']),['MTT Properties & Development Sdn. Bhd.','IJM Land']);
+ assert.deepEqual(splitDevelopers('BSG + VST',['Other']),['BSG','VST']);
+});
+test('projects and the Developers tab keep a profiled "A & B" company as one developer',()=>{
+ const profiles=[{id:'d1',name:'Eastern & Oriental (E&O)',intro:'Since 1888.'}];
+ const list=groupDevelopers(profiles,[{id:'p1',name:'The Lume',developer:'Eastern & Oriental (E&O)'}]);
+ assert.deepEqual(list.map(d=>[d.name,d.projects.map(p=>p.id)]),[['Eastern & Oriental (E&O)',['p1']]]);
+ const d=projectDeveloper('Eastern & Oriental (E&O)',profiles,[{id:'p2',developer:'Eastern & Oriental (E&O)'}]);
+ assert.deepEqual([d.name,d.count,d.intros,d.projects.map(p=>p.id)],['Eastern & Oriental (E&O)',1,['Since 1888.'],['p2']]);
 });

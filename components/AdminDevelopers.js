@@ -19,7 +19,7 @@ function DeveloperForm({entry,entries,onSaved,onClose}){
  const profile=entry.profile||{},[form,setForm]=useState({name:entry.name||'',website:profile.website||'',intro:profile.intro||'',awards:profile.awards?.length?profile.awards:[]}),[logo,setLogo]=useState(profile.logo?[{url:profile.logo}]:[]),[photos,setPhotos]=useState(profile.photos||[]),[status,setStatus]=useState(''),[busy,setBusy]=useState(false),[dirty,setDirty]=useState(false);
  // The name is the link to projects, so it stays fixed while projects use it.
  // The other developers of a joint-venture project.
- const partners=p=>splitDevelopers(p.developer).filter(name=>developerKey(name)!==developerKey(form.name));
+ const partners=p=>splitDevelopers(p.developer,entries.filter(e=>e.id).map(e=>e.name)).filter(name=>developerKey(name)!==developerKey(form.name));
  const nameLocked=entry.projects.length>0,others=entries.filter(other=>other.key!==entry.key);
  const change=fn=>(...args)=>{setDirty(true);fn(...args)},update=(key,value)=>{setDirty(true);setForm(f=>({...f,[key]:value}))},setAward=(i,key,value)=>update('awards',form.awards.map((a,j)=>i===j?{...a,[key]:value}:a));
  function close(){if(!dirty||window.confirm('Leave without saving your changes to this developer?'))onClose()}

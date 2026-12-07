@@ -5,11 +5,11 @@ import DeveloperAwardsTV from './DeveloperAwardsTV';
 import DeveloperProjectRail from './DeveloperProjectRail';
 import SandBackground from './SandBackground';
 
-// "About the developer" on a project page: for each developer of the project (see projectDevelopers in lib/developers),
-// the awards play on an old-style TV on the left, with the logo, name and introduction on the right; the developer's
-// other projects follow. Without awards the name and introduction share the row. Scroll reveals for this section are in
-// useProjectScrollEffects. Profiles come from the admin Developers tab; introduction and awards are shown as entered.
-const paragraphs=text=>String(text).split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
+// "About the developer" on a project page, for the project's developer (see projectDeveloper in lib/developers; a joint
+// venture is one combined "A & B" profile): the awards play on an old-style TV on the left, with the logos, name and
+// introduction (one paragraph per developer) on the right; the developer's other projects follow. Without awards the
+// name and introduction share the row. Scroll reveals for this section are in useProjectScrollEffects.
+// Profiles come from the admin Developers tab; introductions and awards are shown as entered.
 
 // The full archive, folded under the TV for anyone who wants to read every award at once.
 function AwardList({awards,t}){
@@ -32,32 +32,29 @@ function Stats({d,t}){
  return <dl className="developer-stats">{stats.map(([value,label])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
 }
 
-export default function ProjectDeveloper({developers,projectName,locale='en'}){
- const t=translator(locale),translated=locale!=='en';
- const several=developers.length>1;
- // The same heading as the other sections (eyebrow, large title, note on the right); each developer's name follows below.
+export default function ProjectDeveloper({developer:d,projectName,locale='en'}){
+ const t=translator(locale),translated=locale!=='en',several=d.count>1,hasAwards=d.awards.length>0;
+ const intro=d.intros.join(' '),lang=translated&&intro&&!isInLocale(intro,locale)?textLang(intro):undefined,logos=d.logos.filter(safeUrl);
+ // The same heading as the other sections (eyebrow, large title, note on the right); the developer's name follows below.
  return <section className="project-story-section project-developer" id="developer" aria-labelledby="developer-title">
   <SandBackground/>
   <div className="project-story-section-heading">
    <div><span className="eyebrow">{several?t('ABOUT THE DEVELOPERS'):t('ABOUT THE DEVELOPER')}</span><h2 id="developer-title" className="developer-section-title">{t(several?'Meet the developers.':'Meet the developer.')}</h2></div>
    <div className="project-story-section-note"><p>{t(several?'The companies behind {name}: their background, awards and other projects.':'The company behind {name}: its background, awards and other projects.',{name:projectName})}</p></div>
   </div>
-  {developers.map((d,i)=>{
-   const id=`developer-${i}`,intro=paragraphs(d.intro),lang=translated&&d.intro&&!isInLocale(d.intro,locale)?textLang(d.intro):undefined,hasAwards=d.awards.length>0;
-   return <article className={'developer-profile'+(hasAwards?' has-awards':'')} key={d.key} aria-labelledby={id+'-name'}>
-    <div className="developer-profile-intro">
-     {hasAwards&&<div className="developer-profile-awards"><DeveloperAwardsTV awards={d.awards} label={t('Awards & recognition')}/><AwardList awards={d.awards} t={t}/></div>}
-     <div className="developer-profile-copy">
-      <div className="developer-profile-name">
-       {safeUrl(d.logo)&&<span className="developer-logo"><img src={d.logo} alt="" loading="lazy" decoding="async"/></span>}
-       <h3 id={id+'-name'}><Words text={d.name}/></h3>
-      </div>
-      {intro.length>0&&<div className="developer-profile-text" lang={lang}>{intro.map((p,j)=><p key={j}>{p}</p>)}</div>}
-      {d.awards.length>0&&<Stats d={d} t={t}/>}
+  <article className={'developer-profile'+(hasAwards?' has-awards':'')} aria-labelledby="developer-name">
+   <div className="developer-profile-intro">
+    {hasAwards&&<div className="developer-profile-awards"><DeveloperAwardsTV awards={d.awards} label={t('Awards & recognition')}/><AwardList awards={d.awards} t={t}/></div>}
+    <div className="developer-profile-copy">
+     <div className="developer-profile-name">
+      {logos.length>0&&<div className="developer-logos">{logos.map(logo=><span className="developer-logo" key={logo}><img src={logo} alt="" loading="lazy" decoding="async"/></span>)}</div>}
+      <h3 id="developer-name"><Words text={d.name}/></h3>
      </div>
+     {d.intros.length>0&&<div className="developer-profile-text" lang={lang}>{d.intros.map((p,j)=><p key={j}>{p}</p>)}</div>}
+     {hasAwards&&<Stats d={d} t={t}/>}
     </div>
-    {d.projects.length>0&&<DeveloperProjectRail projects={d.projects} title={t('More by {name}',{name:d.name})}/>}
-   </article>;
-  })}
+   </div>
+   {d.projects.length>0&&<DeveloperProjectRail projects={d.projects} title={t('More by {name}',{name:d.name})}/>}
+  </article>
  </section>;
 }
