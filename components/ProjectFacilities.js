@@ -5,6 +5,7 @@ import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {facilityIcon} from '../lib/icon-match';
 import {useLocale} from '../lib/use-locale';
+import {useSwipe} from '../lib/use-swipe';
 
 function FacilityList({items,className=''}){
   return <ul className={`facility-list ${className}`}>{items.map((label,index)=><li key={index}><Icon name={facilityIcon(label)}/><span>{label}</span></li>)}</ul>;
@@ -17,6 +18,7 @@ export default function ProjectFacilities({facilities}){
   const [preview,setPreview]=useState(()=>facilities.slice(0,10));
   const current=Math.min(active,preview.length-1);
   const hasMore=facilities.length>10,moreCount=facilities.length-10;
+  const swipe=useSwipe(direction=>{if(preview.length>1)change(direction)});
   function centerButton(stage){
     const bottom=stage.querySelector('.facility-vision-bottom'),more=stage.querySelector('.facility-vision-more');
     return {x:stage.clientWidth/2-bottom.offsetLeft-more.offsetLeft-more.offsetWidth/2,y:stage.clientHeight/2-bottom.offsetTop-more.offsetTop-more.offsetHeight/2};
@@ -88,7 +90,7 @@ export default function ProjectFacilities({facilities}){
   function close(){dialog.current.close()}
   return <>
     <div ref={vision} className={'facility-vision'+(hasMore&&current===preview.length-1?' is-at-end':'')}>
-      <div className="facility-vision-stage">
+      <div className="facility-vision-stage" {...swipe}>
         <div className="facility-vision-top"><span className="eyebrow">{t('A LITTLE MORE TO EVERY DAY')}</span><span>{locale==='en'?<>{preview.length} featured facilities</>:t('{count} featured facilities',{count:preview.length})}</span></div>
         <h2 className="facility-vision-heading"><span>{t('More facilities.')}</span><span>{t('To enjoy life.')}</span></h2>
         <div className="facility-vision-word"><strong key={current}>{preview[current]}</strong></div>
