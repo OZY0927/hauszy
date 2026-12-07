@@ -2,11 +2,13 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import Icon from './Icon';
 import {useLocale} from '../lib/use-locale';
+import {requestUISound} from '../lib/ui-sounds';
 
 // A developer's awards on an old-style television (developer section of project pages). The set powers on when it
 // scrolls into view, then changes channel to the next award every few seconds, with a burst of static between.
 // It holds still while hovered or focused, while off screen, when paused with the power button, and for visitors who
-// prefer reduced motion (they change awards with the knobs, without static or flicker).
+// prefer reduced motion (they change awards with the knobs, without static or flicker). Each change of channel has a
+// short static sound when the visitor has interface sounds on (see the channel cue in lib/ui-sounds).
 const HOLD=4200,TUNE=460,BOOT=1100;
 const pad=n=>String(n).padStart(2,'0');
 
@@ -43,7 +45,8 @@ export default function DeveloperAwardsTV({awards,label}){
  const step=direction=>{setManual(true);tune((index+direction+count)%count)};
 
  const playing=many&&power==='on'&&visible&&!paused&&!held&&!reduced&&!hiddenTab;
- useEffect(()=>{if(!playing)return;const id=setTimeout(()=>tune((index+1)%count),HOLD);return()=>clearTimeout(id)},[playing,index,count,tune]);
+ // An automatic change asks for the channel sound itself; the knobs get it from the site's click sounds (lib/ui-sounds).
+ useEffect(()=>{if(!playing)return;const id=setTimeout(()=>{requestUISound('channel');tune((index+1)%count)},HOLD);return()=>clearTimeout(id)},[playing,index,count,tune]);
 
  const award=awards[index]||awards[0];
  return <figure ref={root} className={`crt is-${power}${tuning?' is-tuning':''}${playing?' is-playing':''}`} style={{'--turn':`${index*(300/Math.max(count,1))}deg`,'--hold':`${HOLD}ms`}}

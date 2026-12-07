@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PAPER_SOUNDS,SOUND_NAMES,interactionSound,changeSound,navigationHoverTarget,playUISound} from '../lib/ui-sounds.js';
+import {PAPER_SOUNDS,SOUND_NAMES,SOUND_REQUEST,interactionSound,changeSound,navigationHoverTarget,playUISound,requestUISound} from '../lib/ui-sounds.js';
 
 function element(selectors,attributes={},within=[]){
  return {matches:query=>query.split(',').some(s=>selectors.includes(s)),closest:query=>query.split(',').some(s=>within.includes(s)),getAttribute:name=>attributes[name],parentElement:{open:false}};
@@ -84,4 +84,14 @@ test('FAQ index cards play a paper page-flip that is quiet, short and cleans up'
   nodes.filter(n=>n.onended).forEach(n=>n.onended());
   assert.ok(nodes.every(n=>n.disconnected));
  }
+});
+
+test('the awards TV has a channel-change cue for its knobs and its automatic changes',()=>{
+ assert.ok(SOUND_NAMES.includes('channel'));
+ assert.equal(interactionSound(element(['.crt-knob'])),'channel');
+ assert.equal(interactionSound(element(['.crt-power'])),'switch');
+ const sent=[],previous=globalThis.document;
+ globalThis.document={dispatchEvent:event=>sent.push([event.type,event.detail])};
+ try{requestUISound('channel')}finally{globalThis.document=previous}
+ assert.deepEqual(sent,[[SOUND_REQUEST,{name:'channel'}]]);
 });

@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {usePathname} from 'next/navigation';
-import {interactionSound,changeSound,navigationHoverTarget,playUISound} from '../lib/ui-sounds';
+import {interactionSound,changeSound,navigationHoverTarget,playUISound,SOUND_NAMES,SOUND_REQUEST} from '../lib/ui-sounds';
 import {observeVideoAudioFocus} from '../lib/video-audio-focus';
 import Icon from './Icon';
 import {useLocale} from '../lib/use-locale';
@@ -50,10 +50,20 @@ export default function SiteSounds({showControl=true}){
    if(now-lastHover<160)return;
    lastHover=now;play('hover');
   };
+  // Requested cues (requestUISound in lib/ui-sounds), e.g. the awards TV changing channel on its own. Like hover, they
+  // play only once the visitor has already unlocked audio, and never closer together than the click cues.
+  const requested=event=>{
+   const name=event.detail?.name;
+   if(!SOUND_NAMES.includes(name)||!enabledRef.current||videoActive.current||document.visibilityState==='hidden'||audio.current?.state!=='running')return;
+   const now=performance.now();
+   if(now-lastPlayed.current<90)return;
+   lastPlayed.current=now;play(name);
+  };
+  document.addEventListener(SOUND_REQUEST,requested);
   document.addEventListener('click',click,true);
   document.addEventListener('change',change,true);
   document.addEventListener('pointerover',hover,true);
-  return()=>{document.removeEventListener('click',click,true);document.removeEventListener('change',change,true);document.removeEventListener('pointerover',hover,true);stopVideoObserver();videoActive.current=false};
+  return()=>{document.removeEventListener(SOUND_REQUEST,requested);document.removeEventListener('click',click,true);document.removeEventListener('change',change,true);document.removeEventListener('pointerover',hover,true);stopVideoObserver();videoActive.current=false};
  },[path]);
  function toggle(){
   const next=!enabledRef.current;enabledRef.current=next;setEnabled(next);
