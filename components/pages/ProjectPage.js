@@ -5,7 +5,7 @@ import {pageMetadata,projectStructuredData,faqAnchors} from '../../lib/seo';
 import JsonLd from '../JsonLd';
 import Link from 'next/link';
 import {notFound,permanentRedirect} from 'next/navigation';
-import {getProfile,getPublishedProjectForRoute,getPublishedProjects} from '../../lib/firestore-server';
+import {getProfile,getPublicDevelopers,getPublishedProjectForRoute,getPublishedProjects} from '../../lib/firestore-server';
 import {projectHref,projectUrlSegment} from '../../lib/project-links';
 import {whatsappNumber,whatsappLink,projectMessage} from '../../lib/whatsapp';
 import {hasProjectInfo,visibleFacts,projectSections,applyFieldVisibility} from '../../lib/project-visibility';
@@ -22,6 +22,8 @@ import RelatedProjectGrid from '../RelatedProjectGrid';
 import Icon from '../Icon';
 import ProjectScrollIntroduction from '../ProjectScrollIntroduction';
 import ProjectDetails from '../ProjectDetails';
+import ProjectDeveloper from '../ProjectDeveloper';
+import {projectDevelopers} from '../../lib/developers';
 import {fieldVisibility} from '../../lib/project-sections';
 import {projectEditorial} from '../../lib/project-editorial';
 import {FaqDrawer} from '../ui/faq-drawer';
@@ -66,12 +68,14 @@ function SectionHeading({label,title,children}){return <div className="project-s
 export default async function ProjectPage({params,locale='en'}){
  const t=translator(locale),translated=locale!=='en',{stop}=localeInfo(locale);
  const {id:segment}=await params;
- const [project,all,profile]=await Promise.all([getPublishedProjectForRoute(segment),getPublishedProjects().catch(()=>null),getProfile().catch(()=>null)]);
+ const [project,all,profile,developerProfiles]=await Promise.all([getPublishedProjectForRoute(segment),getPublishedProjects().catch(()=>null),getProfile().catch(()=>null),getPublicDevelopers().catch(()=>[])]);
  if(!project)notFound();
  if(projectUrlSegment(project)!==segment)permanentRedirect(localizedHref(projectHref(project),locale));
  const id=project.id;
  const p=applyFieldVisibility({...project,name:listingName(project)});
  const visibility=projectSections(p),related=(all||[]).filter(v=>v.id!==id).map(cardProject).sort((a,b)=>Number(b.mode!=null&&b.mode===p.mode)-Number(a.mode!=null&&a.mode===p.mode)).slice(0,12);
+ // The developer section follows the Developer field: hiding that field hides the section too.
+ const developers=projectDevelopers(p.developer,developerProfiles,(all||[]).filter(v=>v.id!==id).map(cardProject));
  const editorial=visibility.overview&&fieldVisibility(project.fieldVisibility).editorial?projectEditorial(p,visibility,locale):null;
  // Translated pages: a code-written overview and answers in the page language from the project's own data. Admin FAQs
  // stay visible, marked with their own language; the FAQPage markup carries the generated answers to match the page.
@@ -82,7 +86,7 @@ export default async function ProjectPage({params,locale='en'}){
  const purchaseTool=p.mode==='New launch'&&['Residential','Commercial under HDA'].includes(p.titleType)
   ? [localizedHref('/tools/upfront-cash-calculator/',locale),t('Estimate upfront purchase costs')]
   : p.titleType==='Residential'?[localizedHref('/tools/loan-calculator/',locale),t('Estimate monthly loan repayments')]:null;
- const sections=[...(visibility.overview||visibility.photos?[['overview','The project']]:[]),...(visibility.photos&&p.images.length?[['project-photos','Gallery']]:[]),...(visibility.details?[['details','Details']]:[]),...(visibility.location?[['location','Neighbourhood']]:[]),...(visibility.units.length?[['units','Layouts']]:[]),...(visibility.facilities.length?[['amenities','Facilities']]:[]),...(visibility.maintenance?[['maintenance','Charges']]:[]),...(visibility.showroom.length?[['showroom','Showroom']]:[]),...(faqs.length?[['faq','FAQs']]:[])].map(([section,label])=>[section,t(label)]);
+ const sections=[...(visibility.overview||visibility.photos?[['overview','The project']]:[]),...(visibility.photos&&p.images.length?[['project-photos','Gallery']]:[]),...(visibility.details?[['details','Details']]:[]),...(visibility.location?[['location','Neighbourhood']]:[]),...(visibility.units.length?[['units','Layouts']]:[]),...(visibility.facilities.length?[['amenities','Facilities']]:[]),...(visibility.maintenance?[['maintenance','Charges']]:[]),...(visibility.showroom.length?[['showroom','Showroom']]:[]),...(developers.length?[['developer','Developer']]:[]),...(faqs.length?[['faq','FAQs']]:[])].map(([section,label])=>[section,t(label)]);
  return <ProjectStory key={id} previewImages={[...(visibility.photos?p.images:[]),...visibility.units.flatMap(unit=>unit.floorPlanUrls),...visibility.showroom]}>
   <JsonLd data={projectStructuredData(p,projectDescription(p,t,locale),translated?generatedFaqs:visibility.faqs,locale)}/>
   <ProjectGallery photos={visibility.photos?p.images:[]} name={p.name} hero={{id:p.id,location:hasProjectInfo(p.location)?p.location:null,type:p.type,mode:p.mode,price:startingPrice(p,wholeMoney,t),target:sections[0]?.[0]||(visibility.enquiry?'enquiry':null)}}/>
@@ -116,6 +120,8 @@ export default async function ProjectPage({params,locale='en'}){
   </section>}
 
   {visibility.showroom.length>0&&<section className="project-story-section project-story-showroom" id="showroom"><SectionHeading label={t('STEP INSIDE')} title={locale==='en'?<>Picture the<br/>possibilities.</>:t('Picture the possibilities.')}><p>{t('A look inside the showroom.')}</p></SectionHeading><ShowroomGallery photos={visibility.showroom} name={p.name}/><p className="project-story-fine-print">{t('Showroom units are for illustration only and may include furnishings and finishes not included in the sale.')}</p></section>}
+
+  {developers.length>0&&<ProjectDeveloper developers={developers} projectName={p.name} locale={locale}/>}
 
   {faqs.length>0&&<section className="project-story-section project-story-faq" id="faq" aria-labelledby="project-faq-title">
    <FaqDrawer items={faqs.map((faq,i)=>({...faq,id:faqAnchors(faqs)[i]}))} name={`faq-${id}`} drawer={t('{name} · FAQ',{name:p.name})} locale={locale}
