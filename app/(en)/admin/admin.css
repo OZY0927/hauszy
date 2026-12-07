@@ -516,3 +516,23 @@ body:has(.studio){background:var(--surface-soft)}
 .st-guide-preview.is-mobile .guide-prose h2{font-size:24px}
 @media(max-width:640px){.st-guide-row{grid-template-columns:minmax(0,1fr) auto;padding:14px}.st-guide-row-actions{grid-column:1/-1}}
 .st-guide-empty{margin:0;padding:22px;color:var(--st-muted)}
+/* Developers tab */
+.st-dev-row{display:grid;grid-template-columns:minmax(0,1fr) 130px 130px 176px;align-items:center;gap:16px;padding:12px 18px;border-bottom:1px solid var(--st-line)}
+.st-dev-row:last-child{border-bottom:0}
+.st-dev-row:not(.st-dev-head):hover{background:var(--st-sunken)}
+.st-dev-head{padding-block:10px;background:var(--st-sunken);border-radius:var(--st-radius) var(--st-radius) 0 0;font-size:var(--text-caption);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--st-muted)}
+.st-dev-row h3{font-size:var(--text-body);font-weight:700;overflow-wrap:anywhere}
+.st-dev-row h3+p{display:flex;align-items:center;gap:.35em;margin-top:2px;font-size:var(--text-small);overflow-wrap:anywhere}
+.st-dev-logo{background:var(--st-surface);border:1px solid var(--st-line)}
+.st-dev-logo img{object-fit:contain;padding:4px;box-sizing:border-box}
+.st-dev-count{font-weight:600;font-variant-numeric:tabular-nums}
+.st-dev-back{margin-bottom:14px;background:none;border:0;padding:0;cursor:pointer;font:inherit}
+.st-dev-awards{display:grid;gap:12px;align-content:start;justify-items:start}
+.st-dev-award{display:grid;grid-template-columns:110px minmax(0,1.4fr) minmax(0,1fr) auto;gap:10px;align-items:end;width:100%}
+.st-dev-projects{display:grid;gap:8px;margin:0;padding:0;list-style:none;align-content:start}
+.st-dev-projects li{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border:1px solid var(--st-line);border-radius:10px}
+.st-dev-projects li>div{flex:1;min-width:0;display:grid;gap:2px}
+.st-dev-projects small{display:flex;align-items:center;gap:.35em;font-size:var(--text-small);color:var(--st-muted)}
+.st-dev-projects .st-thumb{width:44px;height:44px}
+@media(max-width:1100px){.st-dev-head{display:none}.st-dev-row{grid-template-columns:auto minmax(0,1fr) auto;gap:10px 14px}.st-dev-row .st-row-main{grid-area:auto;grid-column:1/-1}.st-dev-row .st-row-actions{grid-area:auto}}
+@media(max-width:640px){.st-dev-award{grid-template-columns:minmax(0,1fr) auto}.st-dev-award .st-field{grid-column:1}.st-dev-award .st-btn{grid-column:2;grid-row:1}}

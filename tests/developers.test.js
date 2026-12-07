@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {groupDevelopers,developerRecord,developerProblem} from '../lib/developers.js';
+import {validateUploadRequest} from '../lib/storage-upload.js';
+
+test('projects link to developer profiles by name, and typed names without a profile are listed',()=>{
+ const list=groupDevelopers([{id:'d1',name:'Eco World'}],[{id:'p1',name:'Beta',developer:'eco  world'},{id:'p2',name:'Alpha',developer:'Eco World.'},{id:'p3',name:'Gamma',developer:'IJM Land'},{id:'p4',name:'Delta',developer:''}]);
+ assert.deepEqual(list.map(d=>[d.name,d.id,d.projects.map(p=>p.id)]),[['Eco World','d1',['p2','p1']],['IJM Land',undefined,['p3']]]);
+ assert.equal(groupDevelopers([{id:'d2',name:'Solo'}],[])[0].projects.length,0);
+});
+test('developer records are trimmed and empty awards dropped',()=>{
+ const record=developerRecord({name:'  Eco   World ',intro:' Hello ',awards:[{year:'2024',title:' Best ',organiser:'Edge'},{year:'2023',title:''}]},{logo:'https://x/logo.webp',photos:[{url:'https://x/a.webp',caption:' Lobby ',file:{}}]});
+ assert.deepEqual(record,{name:'Eco World',website:'',intro:'Hello',logo:'https://x/logo.webp',photos:[{url:'https://x/a.webp',caption:'Lobby'}],awards:[{year:'2024',title:'Best',organiser:'Edge'}]});
+});
+test('a developer profile needs a unique name and an https website',()=>{
+ const others=[{key:'eco world',id:'d1'},{key:'ijm land'}];
+ assert.match(developerProblem({name:' '},others),/name/);
+ assert.match(developerProblem({name:'ECO WORLD'},others),/already exists/);
+ assert.equal(developerProblem({name:'IJM Land'},others),'');
+ assert.match(developerProblem({name:'New',website:'http://x.com'},others),/https/);
+});
+test('developer photos upload to their own folder',()=>{
+ assert.equal(validateUploadRequest({folder:'developers/abc_123',contentType:'image/png',size:10}).folder,'developers/abc_123');
+ assert.throws(()=>validateUploadRequest({folder:'developers/../profile',contentType:'image/png',size:10}));
+});
