@@ -536,3 +536,10 @@ body:has(.studio){background:var(--surface-soft)}
 .st-dev-projects .st-thumb{width:44px;height:44px}
 @media(max-width:1100px){.st-dev-head{display:none}.st-dev-row{grid-template-columns:auto minmax(0,1fr) auto;gap:10px 14px}.st-dev-row .st-row-main{grid-area:auto;grid-column:1/-1}.st-dev-row .st-row-actions{grid-area:auto}}
 @media(max-width:640px){.st-dev-award{grid-template-columns:minmax(0,1fr) auto}.st-dev-award .st-field{grid-column:1}.st-dev-award .st-btn{grid-column:2;grid-row:1}}
+.st-dev-picker{display:grid;gap:8px}
+.st-dev-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.st-dev-chips li{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border-radius:99px;background:var(--st-accent-soft);color:var(--st-ink);font-size:var(--text-small);font-weight:600}
+.st-dev-chips button{display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:none;color:var(--st-muted);cursor:pointer}
+.st-dev-chips button:hover,.st-dev-chips button:focus-visible{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--st-ink)}
+.st-dev-add{display:flex;gap:6px;align-items:center}
+.st-dev-add input{flex:1;min-width:0}

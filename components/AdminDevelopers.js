@@ -4,7 +4,7 @@ import {collection,deleteDoc,doc,serverTimestamp,setDoc} from 'firebase/firestor
 import {getFirebase,uploadPhoto} from '../lib/firebase-client';
 import {authErrorMessage} from '../lib/auth-errors';
 import {groupDevelopers,developerRecord,developerProblem,MAX_DEVELOPER_PHOTOS,MAX_DEVELOPER_AWARDS} from '../lib/developers';
-import {IMAGE_UNAVAILABLE_PORTRAIT} from '../lib/project';
+import {IMAGE_UNAVAILABLE_PORTRAIT,developerKey,splitDevelopers} from '../lib/project';
 import PhotoPicker from './PhotoPicker';
 import PreviewImage from './PreviewImage';
 import Icon from './Icon';
@@ -17,6 +17,8 @@ const projectCount=n=>`${n} project${n===1?'':'s'}`;
 function DeveloperForm({entry,entries,onSaved,onClose}){
  const profile=entry.profile||{},[form,setForm]=useState({name:entry.name||'',website:profile.website||'',intro:profile.intro||'',awards:profile.awards?.length?profile.awards:[]}),[logo,setLogo]=useState(profile.logo?[{url:profile.logo}]:[]),[photos,setPhotos]=useState(profile.photos||[]),[status,setStatus]=useState(''),[busy,setBusy]=useState(false),[dirty,setDirty]=useState(false);
  // The name is the link to projects, so it stays fixed while projects use it.
+ // The other developers of a joint-venture project.
+ const partners=p=>splitDevelopers(p.developer).filter(name=>developerKey(name)!==developerKey(form.name));
  const nameLocked=entry.projects.length>0,others=entries.filter(other=>other.key!==entry.key);
  const change=fn=>(...args)=>{setDirty(true);fn(...args)},update=(key,value)=>{setDirty(true);setForm(f=>({...f,[key]:value}))},setAward=(i,key,value)=>update('awards',form.awards.map((a,j)=>i===j?{...a,[key]:value}:a));
  function close(){if(!dirty||window.confirm('Leave without saving your changes to this developer?'))onClose()}
@@ -36,7 +38,7 @@ function DeveloperForm({entry,entries,onSaved,onClose}){
     {form.awards.length===0&&<p className="st-hint">No awards added yet.</p>}
     <button type="button" className="st-btn small" disabled={form.awards.length>=MAX_DEVELOPER_AWARDS} onClick={()=>update('awards',[...form.awards,{year:'',title:'',organiser:''}])}><Icon name="plus"/>Add award</button>
    </div></section>
-   <section className="st-split"><div className="st-split-intro"><h2>Projects on your website</h2><p>Every project whose Developer field matches this name, published or archived.</p></div>{entry.projects.length?<ul className="st-dev-projects">{entry.projects.map(p=><li key={p.id}><span className="st-thumb"><PreviewImage src={p.images?.[0]} alt="" loading="lazy" fallback={IMAGE_UNAVAILABLE_PORTRAIT}/></span><div><strong>{p.name}</strong><small><Icon name="mapPin"/>{p.location||'Location not set'}</small></div><span className={'st-pill'+(p.status==='Published'?' good':'')}>{p.status==='Published'?'Published':'Archived'}</span></li>)}</ul>:<p className="st-hint">No projects use this developer yet. Type “{form.name||'the developer name'}” in a project’s Developer field to link it.</p>}</section>
+   <section className="st-split"><div className="st-split-intro"><h2>Projects on your website</h2><p>Every project whose Developer field matches this name, published or archived.</p></div>{entry.projects.length?<ul className="st-dev-projects">{entry.projects.map(p=><li key={p.id}><span className="st-thumb"><PreviewImage src={p.images?.[0]} alt="" loading="lazy" fallback={IMAGE_UNAVAILABLE_PORTRAIT}/></span><div><strong>{p.name}</strong><small><Icon name="mapPin"/>{p.location||'Location not set'}</small>{partners(p).length>0&&<small><Icon name="users"/>Joint venture with {partners(p).join(' & ')}</small>}</div><span className={'st-pill'+(p.status==='Published'?' good':'')}>{p.status==='Published'?'Published':'Archived'}</span></li>)}</ul>:<p className="st-hint">No projects use this developer yet. Type “{form.name||'the developer name'}” in a project’s Developer field to link it.</p>}</section>
   </div>
   <div className={'st-savebar'+(dirty?' dirty':'')}><p className="st-status" role="status">{status||(dirty?'You have unsaved changes.':'Developer profiles are kept in your studio.')}</p><button type="button" className="st-btn ghost" disabled={busy} onClick={close}>Cancel</button><button className="st-btn accent" disabled={busy}><Icon name="save"/>{busy?'Saving…':'Save developer'}</button></div>
  </form>;

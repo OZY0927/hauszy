@@ -23,3 +23,13 @@ test('developer photos upload to their own folder',()=>{
  assert.equal(validateUploadRequest({folder:'developers/abc_123',contentType:'image/png',size:10}).folder,'developers/abc_123');
  assert.throws(()=>validateUploadRequest({folder:'developers/../profile',contentType:'image/png',size:10}));
 });
+test('several developers share one Developer field joined with " & "',async()=>{
+ const {splitDevelopers,joinDevelopers,filterProjects}=await import('../lib/project.js');
+ assert.deepEqual(splitDevelopers(' Eco World  &  IJM Land + Mah Sing / eco world. '),['Eco World','IJM Land','Mah Sing']);
+ assert.deepEqual(splitDevelopers('M&A Holdings'),['M&A Holdings']);
+ assert.deepEqual(splitDevelopers(''),[]);
+ assert.equal(joinDevelopers(['IJM Land','Eco World','ijm land','']),'IJM Land & Eco World');
+ const list=groupDevelopers([],[{id:'p1',name:'JV',developer:'Eco World / IJM Land'},{id:'p2',name:'Solo',developer:'IJM Land'}]);
+ assert.deepEqual(list.map(d=>[d.name,d.projects.map(p=>p.id)]),[['Eco World',['p1']],['IJM Land',['p1','p2']]]);
+ assert.deepEqual(filterProjects([{id:'p1',developer:'Eco World & IJM Land'},{id:'p2',developer:'Mah Sing'}],{more:{developer:'IJM Land'}}).map(p=>p.id),['p1']);
+});

@@ -6,7 +6,7 @@ import {preloadProjectImages} from '../lib/project-image-preload';
 import CardPhoto from './ProjectCardPhoto';
 import CollectionCard from './CollectionCard';
 import PropertyTypeFilter from './PropertyTypeFilter';
-import {DEFAULT_PROJECT_ORDER,PROJECT_BATCH_SIZE,SORTS,MORE_FILTERS,cleanMoreFilters,moreFilterCount,compactMoney,filterProjects,listingName,projectPageCount,projectPagePath,startingPrice,sortProjects,unitLeast,unitMin,developerKey} from '../lib/project';
+import {DEFAULT_PROJECT_ORDER,PROJECT_BATCH_SIZE,SORTS,MORE_FILTERS,cleanMoreFilters,moreFilterCount,compactMoney,filterProjects,listingName,projectPageCount,projectPagePath,startingPrice,sortProjects,unitLeast,unitMin,developerKey,splitDevelopers} from '../lib/project';
 import MoreFilters from './MoreFilters';
 import SuggestInput,{suggestOptions} from './SuggestInput';
 import CompareProjects from './CompareProjects';
@@ -157,7 +157,7 @@ useEffect(()=>{if(home||!filtersOpen)return;const outside=event=>{if(!filterBar.
 useEffect(()=>{if(home)return;let frame=0;const update=()=>{frame=0;const rect=filterBar.current?.getBoundingClientRect();if(rect){const threshold=window.innerWidth<=800?88:108;setCompactTools(previous=>rect.bottom<=threshold+(previous?16:0))}};const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};update();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);return()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule)}},[home]);
 useEffect(()=>{if(home||!filtersOpen)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';const target=filterForm.current;const frame=requestAnimationFrame(()=>target?.querySelector('button')?.focus());const trap=event=>{if(event.key!=='Tab')return;const items=[...target.querySelectorAll('button:not(:disabled),input,select,a[href]')].filter(el=>el.getClientRects().length&&!el.closest('[inert]'));const first=items[0],last=items[items.length-1];if(event.shiftKey&&(document.activeElement===first||!target.contains(document.activeElement))){event.preventDefault();last?.focus()}else if(!event.shiftKey&&(document.activeElement===last||!target.contains(document.activeElement))){event.preventDefault();first?.focus()}};document.addEventListener('keydown',trap);return()=>{cancelAnimationFrame(frame);document.body.style.overflow=previous;document.removeEventListener('keydown',trap)}},[home,compactTools,filtersOpen]);
 function changeView(value){setView(value);try{localStorage.setItem('hauszy-project-view',value)}catch{}}
-function reset(){setLocation('');setType('');setMin(0);setMax(null);setMore(MORE_FILTERS);if(home)setSavedOnly(false)}const developers=[...new Map(projects.map(p=>String(p.developer||'').replace(/\s+/g,' ').trim()).filter(Boolean).map(name=>[developerKey(name),name])).values()].sort((a,b)=>a.localeCompare(b));
+function reset(){setLocation('');setType('');setMin(0);setMax(null);setMore(MORE_FILTERS);if(home)setSavedOnly(false)}const developers=[...new Map(projects.flatMap(p=>splitDevelopers(p.developer)).map(name=>[developerKey(name),name])).values()].sort((a,b)=>a.localeCompare(b));
 const sqft=v=>Number(v).toLocaleString('en-MY');
 const moreChips=[
  more.beds&&['beds',more.beds==='studio'?t('Studio'):t('{count}+ bed',{count:more.beds}),{beds:''}],
