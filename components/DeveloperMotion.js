@@ -74,13 +74,37 @@ export default function DeveloperMotion(){
    const SHOW='inset(-80px)',BELOW='inset(calc(100% + 80px) -80px -80px)',ABOVE='inset(-80px -80px calc(100% + 80px))';
    const timing={duration:750,easing:'cubic-bezier(.19,1,.22,1)',fill:'forwards'};
    const settle=(el,on)=>{for(const a of el.getAnimations())a.cancel();el.style.opacity=on?'1':'0'};
+   // A logo with a see-through background sits on a coloured card (data-plate) so it doesn't float over the list: sand for
+   // dark or colourful logos, brand red for light ones. Read from a small copy loaded with CORS (the shown image is not, so
+   // it loads either way); if the pixels can't be read, the logo simply shows without a card.
+   const plates=new Map();
+   const plateFor=src=>{
+    if(!plates.has(src))plates.set(src,new Promise(resolve=>{
+     const probe=new Image();probe.crossOrigin='anonymous';
+     probe.onerror=()=>resolve('');
+     probe.onload=()=>{try{
+      const n=48,c=document.createElement('canvas');c.width=c.height=n;
+      const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(probe,0,0,n,n);
+      const px=ctx.getImageData(0,0,n,n).data;let edge=0,clear=0,lum=0,solid=0;
+      for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+       const i=(y*n+x)*4,a=px[i+3];
+       if(x===0||y===0||x===n-1||y===n-1){edge++;if(a<128)clear++}
+       if(a>=128){solid++;lum+=(.2126*px[i]+.7152*px[i+1]+.0722*px[i+2])/255}
+      }
+      resolve(clear/edge<.05?'':solid&&lum/solid>.7?'dark':'light');
+     }catch{resolve('')}};
+     probe.src=src;
+    }));
+    return plates.get(src);
+   };
    const show=src=>{
     const t=++token,on=preview.classList.contains('is-on'),next=layers[1-front],prev=layers[front];
     if(on&&src===shown)return;
     if(!on&&src===shown){preview.classList.add('is-on');return}
     if(next.getAttribute('src')!==src)next.src=src;
-    next.decode().catch(()=>{}).then(()=>{
+    Promise.all([next.decode().catch(()=>{}),plateFor(src)]).then(([,plate])=>{
      if(t!==token)return;
+     if(plate)next.dataset.plate=plate;else delete next.dataset.plate;
      shown=src;front=1-front;next.style.zIndex='2';prev.style.zIndex='1';settle(next,true);
      if(on){
       next.animate([{clipPath:BELOW,transform:'translateY(14%)'},{clipPath:SHOW,transform:'none'}],timing);
