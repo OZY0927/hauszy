@@ -26,7 +26,7 @@ function tourStats(p,size){
 
 // Full-image card for the dedicated property collection. The "tour" variant (project listing grid) puts the
 // details on a blurred, tinted lower half with a stats row and a white price button.
-export default function CollectionCard({project:p,saved=false,onSave,titleOnly=false,variant}){
+export default function CollectionCard({project:p,saved=false,onSave,titleOnly=false,variant,priority=false}){
  const {locale,t}=useLocale(),href=localizedHref(projectHref(p),locale);
  const [lead,amount]=startingPrice(p)||[],name=listingName(p),size=unitMin(p.units,'size');
  const hasRooms=unitLeast(p.units,'bedrooms')!=null||unitLeast(p.units,'bathrooms')!=null;
@@ -34,7 +34,7 @@ export default function CollectionCard({project:p,saved=false,onSave,titleOnly=f
   const stats=tourStats(p,size);
   return <article data-category={propertyCategory(p)} className="property-tile tour-card">
    <div className="tour-card-frame">
-    <div className="property-tile-photo"><CardPhoto src={p.images[0]} alt={name}/></div>
+    <div className="property-tile-photo"><CardPhoto src={p.images[0]} alt={name} priority={priority}/></div>
     {/* Progressive blur: copies of the photo blurred more and more strongly, each masked to fade in a little lower,
         so the blur builds steadily to the bottom (steadier than backdrop-filter under the press tilt). */}
     {TOUR_BLUR.map(([blur,start])=><div key={blur} className="tour-card-blur" aria-hidden="true" style={{'--b':blur+'px','--s':start+'%'}}><CardPhoto src={p.images[0]} alt=""/></div>)}
@@ -52,7 +52,7 @@ export default function CollectionCard({project:p,saved=false,onSave,titleOnly=f
   </article>;
  }
  return <article data-category={propertyCategory(p)} className={'property-tile'+(titleOnly?' property-tile-title-only':'')}>
-  <div className="property-tile-photo"><CardPhoto src={p.images[0]} alt={name}/></div>
+  <div className="property-tile-photo"><CardPhoto src={p.images[0]} alt={name} priority={priority}/></div>
   <Link onNavigate={()=>preloadProjectImages(p)} className="property-tile-link" href={href} aria-label={t('Explore {name}',{name})}>
    {titleOnly?<h3 className="property-tile-centered-name">{name}</h3>:<><div className="property-tile-info"><span className="property-tile-type">{t(p.type)}</span><h3>{name}</h3><p>{locale==='en'?p.location:placeLabel(p.location,locale)}</p>
     <div className="property-tile-facts">{size!=null&&<span>{size.toLocaleString('en-MY')}{' '+t('sqft')}</span>}{p.tag&&<span>{t(p.tag)}</span>}</div>

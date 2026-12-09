@@ -9,6 +9,7 @@ import {authErrorMessage} from '../lib/auth-errors';
 import {isAdminToken} from '../lib/admin-access';
 import {isPublicProject} from '../lib/publication';
 import {GUIDE_CATEGORIES,GUIDE_TOOLS,guideContent,guideHref,guidePath,guideProjectIds,guideRecords,parseGuideJson,relatedGuideProjects,suggestGuideSlug,validGuideSlug} from '../lib/guides';
+import {SNIPPET_LENGTH,TITLE_LENGTH,TITLE_SUFFIX} from '../lib/seo';
 import GuideArticle from './GuideArticle';
 import PhotoPicker from './PhotoPicker';
 import {Checkbox} from './ui/checkbox';
@@ -237,8 +238,8 @@ function GuideEditor({record,projects,onClose,onSave}){
       </div>)}
      </div></section>
      <section className="st-card"><div className="st-card-head"><div><h3>Search preview</h3><p>Leave these blank to use the title and short answer.</p></div></div><div className="st-card-body st-grid">
-      <label className="st-field st-wide">Search title<input maxLength={80} value={form.seoTitle} onChange={event=>change('seoTitle',event.target.value)}/></label>
-      <label className="st-field st-wide">Search description<textarea rows={2} maxLength={180} value={form.seoDescription} onChange={event=>change('seoDescription',event.target.value)}/></label>
+      <label className="st-field st-wide">Search title ({(form.seoTitle||form.title).length}/{TITLE_LENGTH-TITLE_SUFFIX.length} characters shown in search){(form.seoTitle||form.title).length>TITLE_LENGTH-TITLE_SUFFIX.length&&<small> Too long: shown without “Hauszy” and may still be cut off.</small>}<input maxLength={80} value={form.seoTitle} placeholder={form.title} onChange={event=>change('seoTitle',event.target.value)}/></label>
+      <label className="st-field st-wide">Search description ({(form.seoDescription||form.summary).length}/{SNIPPET_LENGTH}){(form.seoDescription||form.summary).length>SNIPPET_LENGTH&&<small> Too long: cut at the last full sentence that fits.</small>}<textarea rows={2} maxLength={180} value={form.seoDescription} placeholder={form.summary} onChange={event=>change('seoDescription',event.target.value)}/></label>
      </div></section>
     </fieldset>}
    </div>

@@ -10,7 +10,7 @@ import {localizedHref} from '../lib/i18n';
 import {placeLabel} from '../lib/place-names';
 import {useLocale} from '../lib/use-locale';
 
-export default function ProjectListRow({project,saved,onSave}){
+export default function ProjectListRow({project,saved,onSave,priority=false}){
  const {locale,t}=useLocale();
  // Glass card tilt: rests flat and eases toward the pointer (ry = x*16, rx = -y*12 with x, y in -0.5..0.5,
  // the reference's ranges), smoothed 6% per frame, and settles back flat on leave.
@@ -38,7 +38,7 @@ export default function ProjectListRow({project,saved,onSave}){
  const bedrooms=wholeRooms(unitLeast(project.units,'bedrooms')),bathrooms=wholeRooms(unitLeast(project.units,'bathrooms'));
  const facts=[['ruler',size!=null?size.toLocaleString('en-MY')+' '+t('sqft'):null,'Built-up size'],['bed',bedrooms,'Bedrooms'],['bath',bathrooms,'Bathrooms']].filter(([,value])=>value!==null&&value!==undefined&&value!=='');
  return <article ref={surface} className="catalog-list-row" onPointerMove={moveGlass} onPointerLeave={resetGlass} onPointerCancel={resetGlass}>
-  <Link className="catalog-list-photo" href={href} onNavigate={()=>preloadProjectImages(project)} aria-label={t('View {name}',{name})}><CardPhoto src={project.images?.[0]} alt={name}/></Link>
+  <Link className="catalog-list-photo" href={href} onNavigate={()=>preloadProjectImages(project)} aria-label={t('View {name}',{name})}><CardPhoto src={project.images?.[0]} alt={name} priority={priority}/></Link>
   <div className="catalog-list-summary">
    <div className="catalog-list-title-row"><div className="catalog-list-details">
     <span className="eyebrow">{t(project.type||'PENANG PROPERTY')}</span>

@@ -24,7 +24,7 @@ import ImageGuard from './ImageGuard';
 import BackgroundMusic from './SiteBackgroundMusic';
 import ProjectNavigationLoading from './ProjectNavigationLoading';
 import {LOCALES,localize} from '../lib/i18n';
-import {getSiteUrl} from '../lib/seo';
+import {TITLE_SUFFIX,getSiteUrl} from '../lib/seo';
 
 // The whole public document, shared by every root layout: app/(en)/layout.js (English, unprefixed URLs) and one per
 // other language in app/<locale>/layout.js. Separate root layouts let the server send the right <html lang> for each
@@ -35,7 +35,7 @@ const DEFAULTS={
 };
 export function siteMetadata(locale='en'){
  const {title,description}=localize(DEFAULTS.en,locale);
- return {...(siteUrl?{metadataBase:new URL(siteUrl)}:{}),...(process.env.GOOGLE_SITE_VERIFICATION?{verification:{google:process.env.GOOGLE_SITE_VERIFICATION}}:{}),title:{default:title,template:'%s · Hauszy'},description};
+ return {...(siteUrl?{metadataBase:new URL(siteUrl)}:{}),...(process.env.GOOGLE_SITE_VERIFICATION?{verification:{google:process.env.GOOGLE_SITE_VERIFICATION}}:{}),title:{default:title,template:'%s'+TITLE_SUFFIX},description};
 }
 
 export default function SiteDocument({locale='en',children}){

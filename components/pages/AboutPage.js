@@ -13,7 +13,7 @@ export async function generateAboutMetadata(locale='en'){
  const t=translator(locale);
  const data=await getProfile().catch(()=>null);
  const name=publicText(data?.name);
- const title=name?t('{name} | Penang Property Specialist',{name}):t('Penang Property Specialist');
+ const title=name?t('{name} · Penang Property Specialist',{name}):t('Penang Property Specialist');
  const description=name
   ? t('{name}, your Hauszy specialist for Penang new launches and developer-direct projects across Penang — compare prices and book viewings.',{name})
   : t('Your Hauszy specialist for Penang new launches and developer-direct projects across Penang Island and Seberang Perai — compare prices and book viewings.');

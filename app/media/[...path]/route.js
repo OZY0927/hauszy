@@ -8,11 +8,14 @@ export async function GET(request,{params}){
  const missing=()=>new Response('Not found',{status:404,headers:{'Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'}});
  if(!source)return missing();
  let upstream,cache='public, max-age=31536000, immutable';try{upstream=await fetch(source,{signal:AbortSignal.timeout(15000)})}catch{return new Response('Image temporarily unavailable',{status:502,headers:{'Cache-Control':'no-store'}})}
- // Older photos have no "<name>-preview.webp" (see lib/media). Answer with the full photo instead of a 404, so pages
- // don't log a broken image and fetch twice. Cached for a day only, so a preview generated later takes over.
- if(upstream.status===404&&/-preview\.webp$/.test(source)){
-  for(const ext of ['webp','jpg','jpeg','png']){
-   let full;try{full=await fetch(source.replace(/-preview\.webp$/,'.'+ext),{signal:AbortSignal.timeout(15000)})}catch{continue}
+ // Older photos have no "<name>-preview.webp", or no phone-sized "<name>-preview-480.webp" (see lib/media). Answer
+ // with the next larger image instead of a 404, so pages don't log a broken image and fetch twice. Cached for a day
+ // only, so a preview generated later takes over.
+ const PREVIEW=/-preview(-\d+)?\.webp$/;
+ if(upstream.status===404&&PREVIEW.test(source)){
+  const standIns=[...(PREVIEW.exec(source)[1]?[source.replace(PREVIEW,'-preview.webp')]:[]),...['webp','jpg','jpeg','png'].map(ext=>source.replace(PREVIEW,'.'+ext))];
+  for(const candidate of standIns){
+   let full;try{full=await fetch(candidate,{signal:AbortSignal.timeout(15000)})}catch{continue}
    if(full.ok){upstream.body?.cancel();upstream=full;cache='public, max-age=86400';break}
    full.body?.cancel();
   }

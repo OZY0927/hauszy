@@ -11,10 +11,10 @@ const bold=(text,parts)=>text.split(/{(spa|promotions|packages|contact)}/).map((
 export default function PriceNotice({children}){
  const {locale,t}=useLocale();
  const dialog=useRef(null),timer=useRef(null),previousOverflow=useRef(null);
- const [mounted,setMounted]=useState(false),[closing,setClosing]=useState(false);
+ const [mounted,setMounted]=useState(false),[closing,setClosing]=useState(false),[opened,setOpened]=useState(false);
  const description=useId();
  function restoreScroll(){if(previousOverflow.current!==null){document.body.style.overflow=previousOverflow.current;previousOverflow.current=null}}
- function open(){if(!dialog.current||dialog.current.open)return;setClosing(false);previousOverflow.current=document.body.style.overflow;document.body.style.overflow='hidden';dialog.current.showModal()}
+ function open(){if(!dialog.current||dialog.current.open)return;setClosing(false);setOpened(true);previousOverflow.current=document.body.style.overflow;document.body.style.overflow='hidden';dialog.current.showModal()}
  function close(){
   if(closing)return;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){dialog.current.close();return}
@@ -38,7 +38,7 @@ export default function PriceNotice({children}){
  },[mounted]);
  return <><div className={styles.trigger}>{children}<span className={styles.priceLabel}>{t('SPA price')}</span></div>{mounted&&createPortal(
   <dialog ref={dialog} className={styles.dialog} data-closing={closing} aria-label={t('Price notice')} aria-describedby={description} onCancel={event=>{event.preventDefault();close()}} onClose={()=>{clearTimeout(timer.current);restoreScroll();setClosing(false)}}>
-   <button type="button" className={styles.close} onClick={close} aria-label={t('Close price notice')} autoFocus><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><div className={styles.art} aria-hidden="true"><div className={styles.orbit}/><img src="/images/nyonya-notice-3d-terracotta.png" width={1280} height={1280} alt=""/></div>
+   <button type="button" className={styles.close} onClick={close} aria-label={t('Close price notice')} autoFocus><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><div className={styles.art} aria-hidden="true"><div className={styles.orbit}/>{opened&&<img src="/images/nyonya-notice-3d-terracotta.webp" width={720} height={720} alt="" decoding="async"/>}</div>
    <div className={styles.copy}><p id={description}>{locale==='en'?<>The prices shown are <strong>Sale and Purchase Agreement (SPA) prices.</strong> For the <strong>latest promotions</strong> and <strong>available packages</strong>, please <strong>contact us</strong> to find out more.</>:bold(t(NOTICE),{spa:t('Sale and Purchase Agreement (SPA) prices.'),promotions:t('latest promotions'),packages:t('available packages'),contact:t('contact us')})}</p><button type="button" className={styles.dismiss} onClick={dismiss}>{t('Do not show again')}</button></div>
   </dialog>,document.body)}</>;
 }

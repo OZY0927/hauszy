@@ -6,7 +6,7 @@ import Icon from '../Icon';
 import {getProfile,getPublishedGuide,getPublishedProjects} from '../../lib/firestore-server';
 import {guideCoverAllowed,guideFaqs,guidePath,guideProjectIds,relatedGuideProjects,validGuideSlug} from '../../lib/guides';
 import {LOCALES,localizedHref,translator} from '../../lib/i18n';
-import {DEFAULT_SHARE_IMAGE,LOGO_PATH,absoluteUrl,organizationId,pageMetadata,profileName,profilePersonId} from '../../lib/seo';
+import {DEFAULT_SHARE_IMAGE,LOGO_PATH,TITLE_LENGTH,TITLE_SUFFIX,absoluteUrl,organizationId,pageMetadata,profileName,profilePersonId,searchSnippet} from '../../lib/seo';
 
 // Shared by app/(en)/guides/[slug]/page.js (English) and each language's copy (app/zh/..., app/ko/...).
 // The article itself (title, summary, body, SEO fields) is stored content and is shown as written in both languages.
@@ -17,8 +17,11 @@ export async function generateGuideMetadata({params},locale='en'){
  const guide=validGuideSlug(slug)?await getPublishedGuide(slug):null;
  if(!guide)return {title:translator(locale)('Guide unavailable'),robots:{index:false,follow:false}};
  const image=guideCoverAllowed(guide.coverUrl)?[guide.coverUrl]:[];
- const meta=pageMetadata(guide.seoTitle||guide.title,guide.seoDescription||guide.summary,guidePath(slug),image,{locale:'en',translations:null});
- return {...meta,openGraph:{...meta.openGraph,type:'article',publishedTime:guide.publishedAt,modifiedTime:guide.updatedAt}};
+ const title=guide.seoTitle||guide.title;
+ const meta=pageMetadata(title,searchSnippet(guide.seoDescription||guide.summary),guidePath(slug),image,{locale:'en',translations:null});
+ // Search results show about 60 characters of a title: a long one goes without the " · Hauszy" suffix, so the end of
+ // the guide's own title is not the part cut off.
+ return {...meta,...(title.length+TITLE_SUFFIX.length>TITLE_LENGTH?{title:{absolute:title}}:{}),openGraph:{...meta.openGraph,type:'article',publishedTime:guide.publishedAt,modifiedTime:guide.updatedAt}};
 }
 
 export default async function GuidePage({params,locale='en'}){
