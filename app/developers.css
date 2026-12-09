@@ -7,6 +7,10 @@
  --dv-bg:#16110e;--dv-ink:#f6eee3;--dv-dim:color-mix(in srgb,var(--dv-ink) 58%,var(--dv-bg));--dv-line:color-mix(in srgb,var(--dv-ink) 16%,transparent);
  --dv-accent:var(--secondary);--dv-pad:clamp(20px,4vw,56px);--dv-ease:cubic-bezier(.22,1,.36,1);
  position:relative;isolation:isolate;overflow:clip;background:var(--dv-bg);color:var(--dv-ink);max-width:none;margin:-100px 0 0;padding:100px 0 0}
+/* Over the dark hero the unscrolled site header is see-through with light links, as on the home page (see
+   app/home-redesign.css for why the blur is .01px rather than none). Once scrolled it returns to the paper pill. */
+body:has(.dv-shell)>header.hz-header:not(.is-scrolled){background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:blur(.01px);backdrop-filter:blur(.01px)}
+body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-link,.hz-tools>summary,.hz-menu-button,.hz-brand,.hz-compact-logo,.hz-lang){color:var(--paper);text-shadow:0 1px 10px color-mix(in srgb,var(--ink) 40%,transparent)}
 /* The hero is a <header>: undo the site-wide header element sizing. */
 .dv-shell>header.dv-hero{height:auto;max-width:none;margin:0;border:0;justify-content:normal}
 .dv-shell ::selection{background:var(--dv-accent);color:var(--dv-bg)}
