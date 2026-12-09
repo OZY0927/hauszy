@@ -70,7 +70,7 @@ const arcSlot=rel=>{const t=Math.min(Math.abs(rel),3),i=Math.min(3*ARC_STEPS-1,M
 // Each landmark flies outward from the hero's centre (--dx/--dy) as the hero scrolls away.
 const floatStyle=(l,d)=>({'--x':l.x+'%','--y':l.y+'%','--w':l.w+'vw','--r':l.r+'deg','--d':d,'--dx':((l.x+l.w/2-50)/50).toFixed(2),'--dy':((l.y+12-50)/50).toFixed(2)});
 
-export default function PenangHome({featuredProjects=[],popularProjects=false}){
+export default function PenangHome({featuredProjects=[]}){
  const root=useRef(null),placeTabs=useRef(null),playButton=useRef(null),closeFilm=useRef(null);
  const hotProjects=featuredProjects.slice(0,HOT_PROJECT_LIMIT),ringCount=hotProjects.length||ARC_PHOTOS.length;
  const [place,setPlace]=useState(0),[playing,setPlaying]=useState(false);
@@ -300,7 +300,7 @@ export default function PenangHome({featuredProjects=[],popularProjects=false}){
     </figure>):ARC_PHOTOS.map(p=><figure key={p.src} className="hh-arc-card"><img src={p.src} alt={t(p.alt)} loading="lazy"/></figure>)}</div>
     <div className="hh-arc-foot">
      {hotProjects.length?<>
-      <p className="hh-arc-note">{t(popularProjects?'The most-viewed projects.':'Handpicked by Hauszy.')}<span>{t(popularProjects?'Based on the last 30 days.':'From the island to the mainland.')}</span></p>
+      <p className="hh-arc-note">{t('Handpicked by Hauszy.')}<span>{t('From the island to the mainland.')}</span></p>
       <Link className="hh-pill" href={href('/projects')}>{t('View all Penang listings')} <Icon name="arrowUpRight"/></Link>
      </>:<p className="hh-arc-note">{t('Before you find a home,')}<br/>{t('find a place that feels like you.')}</p>}
     </div>

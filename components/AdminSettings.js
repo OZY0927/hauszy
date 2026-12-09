@@ -5,18 +5,19 @@ import {authErrorMessage} from '../lib/auth-errors';
 import Icon from './Icon';
 import AdminMusicSettings from './AdminMusicSettings';
 import AdminTelegramSettings from './AdminTelegramSettings';
+import AdminFeaturedProjects from './AdminFeaturedProjects';
 const when=time=>time?new Date(time).toLocaleString('en-MY',{dateStyle:'medium',timeStyle:'short'}):'—';
 function Secret({name,label,autoComplete,value,onChange,disabled}){
  const [shown,setShown]=useState(false);
  return <label className="st-field">{label}<span className="st-secret"><input name={name} type={shown?'text':'password'} autoComplete={autoComplete} required disabled={disabled} value={value} onChange={e=>onChange(e.target.value)}/><button type="button" aria-label={shown?`Hide ${label.toLowerCase()}`:`Show ${label.toLowerCase()}`} aria-pressed={shown} onClick={()=>setShown(!shown)}><Icon name={shown?'eyeOff':'eye'}/></button></span></label>;
 }
-export default function AdminSettings({user}){
+export default function AdminSettings({user,projects=[]}){
  const blank={current:'',password:'',confirm:''},[form,setForm]=useState(blank),[busy,setBusy]=useState(false),[status,setStatus]=useState({text:'',tone:''});
  const set=key=>value=>{setForm({...form,[key]:value});setStatus({text:'',tone:''})};
  const checks=[['At least 6 characters',form.password.length>=6],['Different from your current password',!!form.password&&form.password!==form.current],['Both new passwords match',!!form.confirm&&form.password===form.confirm]],ok=!!form.current&&checks.every(([,pass])=>pass);
  async function save(e){e.preventDefault();if(!ok)return;setBusy(true);setStatus({text:'Updating password…',tone:''});try{await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,form.current));await updatePassword(user,form.password);setForm(blank);setStatus({text:'Password changed successfully.',tone:'good'})}catch(error){setStatus({text:error.code==='auth/weak-password'||error.code==='auth/password-does-not-meet-requirements'?'Choose a stronger password that meets your account password policy.':authErrorMessage(error),tone:'bad'})}finally{setBusy(false)}}
  return <section className="st-settings" aria-label="Account settings">
-   <AdminTelegramSettings user={user}/><AdminMusicSettings user={user}/>
+   <AdminFeaturedProjects user={user} projects={projects}/><AdminTelegramSettings user={user}/><AdminMusicSettings user={user}/>
    <div className="st-card">
     <div className="st-card-head"><h3><Icon name="users"/>Signed in</h3></div>
     <div className="st-card-body">

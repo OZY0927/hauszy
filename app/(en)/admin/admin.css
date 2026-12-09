@@ -543,3 +543,8 @@ body:has(.studio){background:var(--surface-soft)}
 .st-dev-chips button:hover,.st-dev-chips button:focus-visible{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--st-ink)}
 .st-dev-add{display:flex;gap:6px;align-items:center}
 .st-dev-add input{flex:1;min-width:0}
+.st-settings>.st-featured{grid-column:1/-1}
+.st-featured-list .st-featured-name{flex:1 1 0;min-width:0;padding:.4em 0;font-size:var(--text-small);font-weight:600;color:var(--st-ink)}
+.st-featured-list .st-featured-name b{color:var(--st-muted);font-weight:600}
+.st-featured-add{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.st-featured-add .st-field{flex:1;min-width:200px}
