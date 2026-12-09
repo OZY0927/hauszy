@@ -9,7 +9,7 @@ import {stillScroll} from '../lib/scroll-motion';
 //  [data-count]      headline figures count up from zero the first time they come into view.
 //  [data-dv-reveal]  rows rise and fade in as they scroll into view.
 //  [data-lit]        the introduction lights up word by word as it scrolls through the screen.
-//  [data-preview]    on a pointer device, the directory shows the developer's latest project photo under the cursor.
+//  [data-preview]    on a pointer device, the directory shows the developer's logo in the middle of the hovered row.
 // Everything is already in its final state without JS. Reduced motion and narrow screens (stillScroll) skip the
 // scroll-driven parts; the title and counters then simply show their final text.
 const GLYPHS='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/&*+';
@@ -64,16 +64,18 @@ export default function DeveloperMotion(){
    cleanups.push(()=>{cancelAnimationFrame(frame);removeEventListener('scroll',schedule);removeEventListener('resize',schedule);lit.classList.remove('is-lighting')});
   }
 
-  // Cursor-following photo preview over the directory rows (fine pointers only).
+  // Logo preview over the directory rows (fine pointers only): centred across the page and on the hovered row, gliding
+  // from row to row as the pointer moves down the list, and following the row if the page scrolls.
   const preview=root.querySelector('.dv-cursor-preview'),img=preview?.querySelector('img');
   if(preview&&!still&&matchMedia('(hover: hover) and (pointer: fine)').matches){
    let x=0,y=0,cx=0,cy=0,frame=0,active=null;
-   const loop=()=>{cx+=(x-cx)*.16;cy+=(y-cy)*.16;preview.style.transform=`translate3d(${cx}px,${cy}px,0) translate(-50%,-50%) rotate(${(x-cx)*.04}deg)`;frame=Math.abs(x-cx)+Math.abs(y-cy)>.4?requestAnimationFrame(loop):0};
-   const move=e=>{x=e.clientX;y=e.clientY;if(!frame)frame=requestAnimationFrame(loop)};
-   const over=e=>{const link=e.target.closest?.('[data-preview]');if(link===active)return;active=link;if(link){if(img.getAttribute('src')!==link.dataset.preview)img.src=link.dataset.preview;if(!preview.classList.contains('is-on')){cx=x=e.clientX;cy=y=e.clientY}preview.classList.add('is-on')}else preview.classList.remove('is-on')};
+   const aim=()=>{if(!active)return;const box=active.getBoundingClientRect();x=innerWidth/2;y=box.top+box.height/2};
+   const loop=()=>{aim();cx+=(x-cx)*.18;cy+=(y-cy)*.18;preview.style.transform=`translate3d(${cx}px,${cy}px,0) translate(-50%,-50%)`;frame=active&&Math.abs(x-cx)+Math.abs(y-cy)>.4?requestAnimationFrame(loop):0};
+   const run=()=>{if(!frame)frame=requestAnimationFrame(loop)};
+   const over=e=>{const link=e.target.closest?.('[data-preview]');if(link===active)return;active=link;if(link){if(img.getAttribute('src')!==link.dataset.preview)img.src=link.dataset.preview;if(!preview.classList.contains('is-on')){aim();cx=x;cy=y}preview.classList.add('is-on');run()}else preview.classList.remove('is-on')};
    const leave=()=>{active=null;preview.classList.remove('is-on')};
-   root.addEventListener('pointermove',move);root.addEventListener('pointerover',over);root.addEventListener('pointerleave',leave);
-   cleanups.push(()=>{cancelAnimationFrame(frame);root.removeEventListener('pointermove',move);root.removeEventListener('pointerover',over);root.removeEventListener('pointerleave',leave)});
+   root.addEventListener('pointerover',over);root.addEventListener('pointerleave',leave);addEventListener('scroll',run,{passive:true});
+   cleanups.push(()=>{cancelAnimationFrame(frame);root.removeEventListener('pointerover',over);root.removeEventListener('pointerleave',leave);removeEventListener('scroll',run)});
   }
   return()=>{for(const fn of cleanups)fn();root.classList.remove('dv-motion')};
  },[path]);

@@ -1,7 +1,7 @@
 /* Developer directory and developer pages (components/pages/DevelopersPage.js, DeveloperPage.js; motion in
    components/DeveloperMotion.js). An editorial, studio-style treatment in Hauszy's warm palette: a dark grainy canvas,
    oversized uppercase names, small indexed labels in a four-column grid, a drifting sand-coloured light, image strips
-   and a cursor preview on the list, ruled award rows and full-width project panels that stack as they scroll.
+   and a logo preview on the list, ruled award rows and full-width project panels that stack as they scroll.
    Content is fully visible without JS; reduced motion and narrow screens keep everything still. */
 .dv-shell{
  --dv-bg:#16110e;--dv-ink:#f6eee3;--dv-dim:color-mix(in srgb,var(--dv-ink) 58%,var(--dv-bg));--dv-line:color-mix(in srgb,var(--dv-ink) 16%,transparent);
@@ -75,9 +75,10 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-l
  .dv-row-link:hover .dv-row-arrow{background:var(--primary);border-color:var(--primary);color:#fff;transform:rotate(45deg)}
 }
 /* The photo that trails the cursor over the list. */
-.dv-cursor-preview{position:fixed;left:0;top:0;z-index:4;width:clamp(180px,16vw,260px);aspect-ratio:1;pointer-events:none;opacity:0;transition:opacity .3s}
-/* The preview is the developer's logo: contained on a light card so any logo shape or colour reads. */
-.dv-cursor-preview img{width:100%;height:100%;object-fit:contain;padding:14%;background:var(--dv-ink);border:1px solid color-mix(in srgb,var(--dv-bg) 18%,transparent);box-sizing:border-box;border-radius:4px;transform:scale(.6);transition:transform .5s var(--dv-ease);box-shadow:0 30px 80px rgb(0 0 0/.45)}
+.dv-cursor-preview{position:fixed;left:0;top:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s}
+/* The preview is the developer's logo at its own proportions: a set width (smaller for tall logos) within a box about a third of the
+   page wide and a little under half the screen tall, never cropped or padded; the shadow follows the logo's own outline. */
+.dv-cursor-preview img{display:block;width:clamp(220px,28vw,400px);height:auto;max-height:min(45vh,400px);object-fit:contain;transform:scale(.7);transition:transform .5s var(--dv-ease);filter:drop-shadow(0 24px 40px rgb(0 0 0/.4))}
 .dv-cursor-preview.is-on{opacity:1}.dv-cursor-preview.is-on img{transform:none}
 .dv-cursor-preview img:not([src]){display:none}
 
@@ -89,8 +90,10 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-l
 .dv-profile-hero{display:flex;flex-direction:column;align-items:stretch}
 .dv-profile-hero>.dv-profile-logo{margin-top:auto}
 .dv-profile-hero>.dv-profile-logo+.dv-profile-name{margin-top:0}
-.dv-profile-logo{align-self:flex-start;display:grid;place-items:center;width:clamp(72px,8vw,112px);aspect-ratio:1;padding:12px;border-radius:50%;background:var(--dv-ink);animation:dv-title-in 1s var(--dv-ease) .1s both}
-.dv-profile-logo img{max-width:100%;max-height:100%;object-fit:contain}
+/* The logo sits in the largest square that fits inside the circle (side = diameter / √2, a 70% square, 15% in from each side), so
+   square logos keep their corners inside the curve; anything left over is clipped to the circle. */
+.dv-profile-logo{--dv-logo:clamp(72px,8vw,112px);position:relative;align-self:flex-start;display:block;width:var(--dv-logo);height:var(--dv-logo);flex:none;overflow:hidden;border-radius:50%;background:var(--dv-ink);animation:dv-title-in 1s var(--dv-ease) .1s both}
+.dv-profile-logo img{position:absolute;inset:calc(var(--dv-logo)*.15);display:block;width:calc(var(--dv-logo)*.7);height:calc(var(--dv-logo)*.7);object-fit:contain}
 .dv-profile-name{margin-top:auto;align-self:stretch;text-wrap:balance}
 .dv-profile-counts{padding-top:20px;border-top:1px solid var(--dv-line)}
 /* All three values (year, headquarters, project count) share one size, small enough for a place name. */

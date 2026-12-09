@@ -12,7 +12,7 @@ import {absoluteUrl,pageMetadata} from '../../lib/seo';
 // Built from the public developer profiles (admin Developers tab) and the Developer field of published projects (see
 // developerDirectory in lib/developers). Names, introductions and awards are shown as entered.
 // The look borrows from editorial studio sites: a dark, grainy canvas, oversized uppercase names, small indexed labels
-// and the developer's logo as a preview that follows the pointer. Motion lives in components/DeveloperMotion.js and app/developers.css.
+// and the developer's logo shown in the middle of the row on hover. Motion lives in components/DeveloperMotion.js and app/developers.css.
 const DESCRIPTION='Meet the developers behind Penang’s new homes: their background, awards and every project you can view on Hauszy, in one place.';
 
 export function developersMetadata(locale='en'){
