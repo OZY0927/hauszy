@@ -218,3 +218,39 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-l
  .dv-grain,.dv-hero:before,.dv-scroll-cue,.dv-display,.dv-profile-logo{animation:none}
  .dv-row-link:before,.dv-row-name-text,.dv-award-list li:before,.dv-panel-image,.dv-track-photo img{transition:none}
 }
+
+/* Developer page: scroll-driven transitions between sections, in the manner of award-winning studio sites. Each runs on
+   the scroll position itself (CSS scroll-driven animations), so it plays forwards and backwards with the scroll. Only
+   on wide screens without reduced motion, and only where the browser supports them; elsewhere the page simply sits in
+   its final state.
+   - The hero drifts up and fades as it leaves.
+   - Each section's rule draws across from the left, then its number, title and note rise out of a mask in turn.
+   - Each section's content opens from a rounded, inset curtain as it rises into view, and dims a little as it leaves
+     the top, so the next section takes over.
+   - "THE TEAM" slides sideways, track-record photos move within their frames, and the closing name slides in. */
+@supports (animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference) and (min-width:851px){
+  .dv-profile-hero{animation:dv-hero-out linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+  @keyframes dv-hero-out{to{opacity:.15;transform:translateY(18%) scale(.96)}}
+
+  .dv-profile-page .dv-section-head{position:relative;border-top-color:transparent;view-timeline:--dv-head block}
+  .dv-profile-page .dv-section-head:before{content:'';position:absolute;top:-1px;left:0;right:0;height:1px;background:var(--dv-line);transform-origin:left;animation:dv-rule linear both;animation-timeline:--dv-head;animation-range:entry 0% entry 100%}
+  @keyframes dv-rule{from{transform:scaleX(0)}}
+  .dv-profile-page .dv-section-head>*{animation:dv-head-in linear both;animation-timeline:--dv-head;animation-range:entry 30% cover 30%}
+  .dv-profile-page .dv-section-head>:nth-child(2){animation-range:entry 45% cover 35%}
+  .dv-profile-page .dv-section-head>:nth-child(3){animation-range:entry 60% cover 40%}
+  @keyframes dv-head-in{from{clip-path:inset(0 0 100% 0);transform:translateY(110%)}to{clip-path:inset(0 0 -20% 0);transform:none}}
+
+  .dv-profile-page :is(.dv-about-text,.dv-history-text,.dv-people-grid,.dv-award-list,.dv-track-grid){
+   animation:dv-curtain linear both,dv-dim linear both;animation-timeline:view(),view();animation-range:entry 0% cover 30%,exit 30% exit 100%}
+  @keyframes dv-curtain{from{clip-path:inset(10% 7% 0 7% round 28px);transform:translateY(80px)}to{clip-path:inset(-200px -100vw round 0px);transform:none}}
+  @keyframes dv-dim{to{opacity:.25}}
+
+  .dv-people-word{animation:dv-drift linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes dv-drift{from{translate:12% 0}to{translate:-12% 0}}
+  .dv-track-photo img{scale:1.16;animation:dv-parallax linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes dv-parallax{from{translate:0 -7%}to{translate:0 7%}}
+  .dv-shell .dv-outro-word{animation:dv-slide-in linear both;animation-timeline:view();animation-range:entry 0% cover 50%}
+  @keyframes dv-slide-in{from{translate:-18% 0;opacity:0}}
+ }
+}
