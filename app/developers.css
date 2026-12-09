@@ -74,12 +74,19 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-l
  .dv-row-link:hover .dv-row-name-ghost{transform:none}
  .dv-row-link:hover .dv-row-arrow{background:var(--primary);border-color:var(--primary);color:#fff;transform:rotate(45deg)}
 }
-/* The photo that trails the cursor over the list. */
-.dv-cursor-preview{position:fixed;left:0;top:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s}
-/* The preview is the developer's logo at its own proportions: a set width (smaller for tall logos) within a box about a third of the
-   page wide and a little under half the screen tall, never cropped or padded; the shadow follows the logo's own outline. */
-.dv-cursor-preview img{display:block;width:clamp(220px,28vw,400px);height:auto;max-height:min(45vh,400px);object-fit:contain;transform:scale(.7);transition:transform .5s var(--dv-ease);filter:drop-shadow(0 24px 40px rgb(0 0 0/.4))}
-.dv-cursor-preview.is-on{opacity:1}.dv-cursor-preview.is-on img{transform:none}
+/* While one developer is hovered, the other rows fade back so the hovered row and the preview stand out. */
+@media(hover:hover){
+ .dv-row-link{transition:opacity .4s var(--dv-ease)}
+ .dv-list:has(.dv-row-link:hover) .dv-row-link:not(:hover){opacity:.35}
+}
+/* The logo preview, fixed in the middle of the screen over the list (see DeveloperMotion). It opens with an upward wipe and a
+   slight grow; its two stacked layers (one grid cell) let one logo wipe out as the next wipes in. The -80px insets keep the
+   drop shadow inside the clip. */
+.dv-cursor-preview{position:fixed;left:50%;top:50%;z-index:4;display:grid;place-items:center;pointer-events:none;transform:translate(-50%,-50%) scale(.94);clip-path:inset(calc(100% + 80px) -80px -80px);transition:clip-path .75s var(--dv-ease),transform .75s var(--dv-ease)}
+.dv-cursor-preview.is-on{clip-path:inset(-80px);transform:translate(-50%,-50%)}
+/* Each layer is a logo at its own proportions: a set width (smaller for tall logos) within a box about a third of the page wide
+   and a little under half the screen tall, never cropped or padded; the shadow follows the logo's own outline. */
+.dv-cursor-preview img{grid-area:1/1;display:block;width:clamp(220px,28vw,400px);height:auto;max-height:min(45vh,400px);object-fit:contain;filter:drop-shadow(0 24px 40px rgb(0 0 0/.4));opacity:0}
 .dv-cursor-preview img:not([src]){display:none}
 
 /* Scroll reveals (only for rows that start below the fold; see DeveloperMotion). */

@@ -9,7 +9,7 @@ import {stillScroll} from '../lib/scroll-motion';
 //  [data-count]      headline figures count up from zero the first time they come into view.
 //  [data-dv-reveal]  rows rise and fade in as they scroll into view.
 //  [data-lit]        the introduction lights up word by word as it scrolls through the screen.
-//  [data-preview]    on a pointer device, the directory shows the developer's logo in the middle of the hovered row.
+//  [data-preview]    on a pointer device, the directory shows the hovered developer's logo fixed in the middle of the screen.
 // Everything is already in its final state without JS. Reduced motion and narrow screens (stillScroll) skip the
 // scroll-driven parts; the title and counters then simply show their final text.
 const GLYPHS='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/&*+';
@@ -64,18 +64,38 @@ export default function DeveloperMotion(){
    cleanups.push(()=>{cancelAnimationFrame(frame);removeEventListener('scroll',schedule);removeEventListener('resize',schedule);lit.classList.remove('is-lighting')});
   }
 
-  // Logo preview over the directory rows (fine pointers only): centred across the page and on the hovered row, gliding
-  // from row to row as the pointer moves down the list, and following the row if the page scrolls.
-  const preview=root.querySelector('.dv-cursor-preview'),img=preview?.querySelector('img');
-  if(preview&&!still&&matchMedia('(hover: hover) and (pointer: fine)').matches){
-   let x=0,y=0,cx=0,cy=0,frame=0,active=null;
-   const aim=()=>{if(!active)return;const box=active.getBoundingClientRect();x=innerWidth/2;y=box.top+box.height/2};
-   const loop=()=>{aim();cx+=(x-cx)*.18;cy+=(y-cy)*.18;preview.style.transform=`translate3d(${cx}px,${cy}px,0) translate(-50%,-50%)`;frame=active&&Math.abs(x-cx)+Math.abs(y-cy)>.4?requestAnimationFrame(loop):0};
-   const run=()=>{if(!frame)frame=requestAnimationFrame(loop)};
-   const over=e=>{const link=e.target.closest?.('[data-preview]');if(link===active)return;active=link;if(link){if(img.getAttribute('src')!==link.dataset.preview)img.src=link.dataset.preview;if(!preview.classList.contains('is-on')){aim();cx=x;cy=y}preview.classList.add('is-on');run()}else preview.classList.remove('is-on')};
-   const leave=()=>{active=null;preview.classList.remove('is-on')};
-   root.addEventListener('pointerover',over);root.addEventListener('pointerleave',leave);addEventListener('scroll',run,{passive:true});
-   cleanups.push(()=>{cancelAnimationFrame(frame);root.removeEventListener('pointerover',over);root.removeEventListener('pointerleave',leave);removeEventListener('scroll',run)});
+  // Logo preview over the directory rows (fine pointers only): fixed in the middle of the screen. The first hover opens it
+  // with an upward wipe; moving to another developer wipes the new logo in from below as the old one wipes out above, on two
+  // stacked layers. Scrolling under a still pointer changes the preview to whichever row is now beneath it.
+  const preview=root.querySelector('.dv-cursor-preview'),layers=preview?[...preview.querySelectorAll('img')]:[];
+  if(preview&&layers.length===2&&!still&&matchMedia('(hover: hover) and (pointer: fine)').matches){
+   let active=null,front=0,shown='',token=0,px=-1,py=-1;
+   // The -80px insets leave room for the logo's drop shadow, which clip-path would otherwise cut off.
+   const SHOW='inset(-80px)',BELOW='inset(calc(100% + 80px) -80px -80px)',ABOVE='inset(-80px -80px calc(100% + 80px))';
+   const timing={duration:750,easing:'cubic-bezier(.19,1,.22,1)',fill:'forwards'};
+   const settle=(el,on)=>{for(const a of el.getAnimations())a.cancel();el.style.opacity=on?'1':'0'};
+   const show=src=>{
+    const t=++token,on=preview.classList.contains('is-on'),next=layers[1-front],prev=layers[front];
+    if(on&&src===shown)return;
+    if(!on&&src===shown){preview.classList.add('is-on');return}
+    if(next.getAttribute('src')!==src)next.src=src;
+    next.decode().catch(()=>{}).then(()=>{
+     if(t!==token)return;
+     shown=src;front=1-front;next.style.zIndex='2';prev.style.zIndex='1';settle(next,true);
+     if(on){
+      next.animate([{clipPath:BELOW,transform:'translateY(14%)'},{clipPath:SHOW,transform:'none'}],timing);
+      prev.animate([{clipPath:SHOW,transform:'none'},{clipPath:ABOVE,transform:'translateY(-14%)'}],timing).finished.then(()=>{if(layers[front]!==prev)settle(prev,false)},()=>{});
+     }else{settle(prev,false);preview.classList.add('is-on')}
+    });
+   };
+   const hide=()=>{token++;preview.classList.remove('is-on')};
+   const pick=link=>{if(link===active)return;active=link;if(link)show(link.dataset.preview);else hide()};
+   const over=e=>pick(e.target.closest?.('[data-preview]')??null);
+   const move=e=>{px=e.clientX;py=e.clientY};
+   const leave=()=>{px=py=-1;pick(null)};
+   const scrolled=()=>{if(px<0)return;const link=document.elementFromPoint(px,py)?.closest?.('[data-preview]');pick(link&&root.contains(link)?link:null)};
+   root.addEventListener('pointerover',over);root.addEventListener('pointermove',move);root.addEventListener('pointerleave',leave);addEventListener('scroll',scrolled,{passive:true});
+   cleanups.push(()=>{token++;root.removeEventListener('pointerover',over);root.removeEventListener('pointermove',move);root.removeEventListener('pointerleave',leave);removeEventListener('scroll',scrolled);for(const l of layers)settle(l,false);preview.classList.remove('is-on')});
   }
   return()=>{for(const fn of cleanups)fn();root.classList.remove('dv-motion')};
  },[path]);
