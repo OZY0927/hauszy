@@ -96,6 +96,10 @@
 .dv-profile-logo img{max-width:100%;max-height:100%;object-fit:contain}
 .dv-profile-name{margin-top:auto;align-self:stretch;text-wrap:balance}
 .dv-profile-counts{padding-top:20px;border-top:1px solid var(--dv-line)}
+/* All three values (year, headquarters, project count) share one size, small enough for a place name. */
+.dv-profile-counts{align-items:start}
+.dv-profile-counts dd{font-size:clamp(1.5rem,1rem + 1.8vw,2.75rem);letter-spacing:-.035em;line-height:1.05}
+.dv-count-place dd{max-width:18ch}
 
 /* About: the introduction as large type, lit word by word while it scrolls through the screen. */
 .dv-about-text{display:grid;gap:.8em;max-width:28ch;margin-left:25%;font-size:clamp(1.6rem,1rem + 2.6vw,3.6rem);font-weight:600;line-height:1.08;letter-spacing:-.035em}
@@ -103,6 +107,26 @@
 .dv-about-text[lang]:not([lang^=en]){letter-spacing:0;line-height:1.3}
 .dv-about-text.is-lighting .dv-lit{opacity:.16;transition:opacity .35s}
 .dv-about-text.is-lighting .dv-lit.is-on{opacity:1}
+
+
+/* Company history: the first paragraph as a large statement, the rest in two narrow columns beneath it. */
+.dv-history-text{margin-left:25%;display:grid;gap:clamp(28px,4vw,56px)}
+.dv-shell .dv-history-lead{margin:0;max-width:24ch;font-size:clamp(1.6rem,1rem + 2.4vw,3.4rem);font-weight:600;line-height:1.06;letter-spacing:-.035em}
+.dv-history-rest{columns:2 18rem;column-gap:clamp(24px,3vw,48px)}
+.dv-shell .dv-history-rest p{margin:0 0 1.1em;break-inside:avoid;font-size:var(--text-body);line-height:1.65;color:var(--dv-dim)}
+.dv-history-text[lang]:not([lang^=en]) .dv-history-lead{letter-spacing:0;line-height:1.3}
+
+/* Founders and key management, laid out like a studio team page: a huge faint word and a drifting light behind a
+   three-column grid of names with their roles. */
+.dv-people{isolation:isolate}
+.dv-people:before{content:'';position:absolute;z-index:-1;inset:10% -10% -10%;pointer-events:none;background:radial-gradient(35% 50% at 70% 55%,color-mix(in srgb,var(--dv-accent) 30%,transparent),transparent 70%);filter:blur(40px);opacity:.5}
+.dv-people-word{position:absolute;z-index:-1;left:var(--dv-pad);right:var(--dv-pad);top:calc(clamp(56px,8vw,120px) + 70px);font-size:clamp(4rem,19vw,22rem);font-weight:800;line-height:.8;letter-spacing:-.07em;text-transform:uppercase;white-space:nowrap;overflow:hidden;color:color-mix(in srgb,var(--dv-ink) 5%,transparent);pointer-events:none}
+.dv-people-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(32px,4vw,64px) clamp(16px,2vw,32px);margin:0;padding:clamp(40px,8vw,140px) 0 0;list-style:none}
+.dv-people-grid li{display:grid;gap:10px;align-content:start;padding-top:14px;border-top:1px solid var(--dv-line)}
+.dv-people-index{color:var(--dv-dim)}
+.dv-people-name{font-size:clamp(1.5rem,1rem + 1.6vw,2.75rem);font-weight:800;line-height:.95;letter-spacing:-.045em;text-transform:uppercase;overflow-wrap:anywhere;transition:color .3s}
+.dv-people-role{color:var(--dv-accent)}
+.dv-people-grid li:hover .dv-people-name{color:var(--dv-accent)}
 
 /* Awards: ruled rows; each one fills with the light colour on hover. */
 .dv-award-list{margin:0;padding:0;list-style:none;border-bottom:1px solid var(--dv-line)}
@@ -174,6 +198,8 @@
  .dv-row-arrow{width:40px;height:40px}
  .dv-row-strip{display:none}
  .dv-about-text{margin-left:0}
+ .dv-history-text{margin-left:0}
+ .dv-people-grid{grid-template-columns:1fr 1fr}
  .dv-award-list li{grid-template-columns:auto 1fr;gap:4px 16px}
  .dv-award-organiser{grid-column:2;text-align:left}
  .dv-panel{position:relative;top:auto;height:auto;min-height:78svh}

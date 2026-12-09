@@ -5,7 +5,7 @@ import JsonLd from '../JsonLd';
 import Icon from '../Icon';
 import {indexLabel,titleChars} from './DevelopersPage';
 import {getDeveloperDirectory} from '../../lib/firestore-server';
-import {developerFacts,developerPath,isDeveloperSlug} from '../../lib/developers';
+import {developerPath,isDeveloperSlug} from '../../lib/developers';
 import {listingName,safeUrl,startingPrice,wholeMoney} from '../../lib/project';
 import {projectHref} from '../../lib/project-links';
 import {placeLabel} from '../../lib/place-names';
@@ -13,9 +13,12 @@ import {LOCALES,isInLocale,localizedHref,textLang,translator} from '../../lib/i1
 import {absoluteUrl,organizationId,pageMetadata,searchSnippet} from '../../lib/seo';
 
 // One developer's page (/developers/<slug>/), shared by app/(en)/developers/[slug]/page.js and each language's copy.
-// Sections, each with a small index label like the directory: the name as an oversized title with the logo and
-// headline figures, the introduction lit word by word as it scrolls past, the awards as a ruled list, and the projects
-// on Hauszy as full-width panels that stack as they scroll. Introductions and awards are shown as entered.
+// The layout follows editorial studio sites (see app/developers.css): small indexed labels, oversized type, ruled lists.
+// 1 Company profile: the name as an oversized title with the logo, year established and headquarters in the label grid,
+//   headline figures, and the introduction lit word by word as it scrolls past.
+// 2 Company background: the history as a large statement, founders and key management as a team grid, the awards.
+// 3 Development track record: previous projects, then the projects on Hauszy as full-width panels that stack.
+// Everything the admin types (introduction, history, people, awards) is shown as entered.
 const findDeveloper=async slug=>isDeveloperSlug(slug)?(await getDeveloperDirectory()).find(d=>d.slug===slug)||null:null;
 
 export async function generateDeveloperMetadata({params},locale='en'){
@@ -36,13 +39,19 @@ export default async function DeveloperPage({params,locale='en'}){
  if(!isDeveloperSlug(slug))notFound();
  const d=await findDeveloper(slug);
  if(!d)notFound();
- const facts=developerFacts(d),logo=safeUrl(d.logo)?d.logo:'';
+ const logo=safeUrl(d.logo)?d.logo:'',totalProjects=d.projects.length+d.previousProjects.length;
  const lang=translated&&d.intro&&!isInLocale(d.intro,locale)?textLang(d.intro):undefined;
- const places=[...new Set(d.projects.map(p=>String(p.location||'').split(',').map(s=>s.trim()).filter(Boolean).at(-2)||String(p.location||'').trim()).filter(Boolean))].slice(0,4);
  const paragraphs=d.intro.split(/\n{2,}|\r\n\r\n/).map(p=>p.replace(/\s+/g,' ').trim()).filter(Boolean);
+ const history=d.history.split(/\r?\n\s*\r?\n/).map(p=>p.replace(/\s+/g,' ').trim()).filter(Boolean);
+ const historyLang=translated&&d.history&&!isInLocale(d.history,locale)?textLang(d.history):undefined;
+ const hqLang=translated&&d.headquarters&&!isInLocale(d.headquarters,locale)?textLang(d.headquarters):undefined;
  const href=localizedHref(developerPath(d),locale),url=absoluteUrl(href);
+ const founders=d.keyPeople.filter(p=>/found/i.test(p.role)),managers=d.keyPeople.filter(p=>!/found/i.test(p.role));
  const data=url&&{'@context':'https://schema.org','@graph':[
-  {'@type':'Organization','@id':url+'#developer',name:d.name,url,...(d.intro&&{description:d.intro}),...(logo&&{logo:absoluteUrl(logo)}),
+  {'@type':'Organization','@id':url+'#developer',name:d.name,url,...(d.intro&&{description:d.intro}),...(d.yearEstablished&&{foundingDate:d.yearEstablished}),
+   ...(d.headquarters&&{location:{'@type':'Place',name:d.headquarters}}),
+   ...(founders.length&&{founder:founders.map(p=>({'@type':'Person',name:p.name,jobTitle:p.role}))}),
+   ...(managers.length&&{employee:managers.map(p=>({'@type':'Person',name:p.name,...(p.role&&{jobTitle:p.role})}))}),...(logo&&{logo:absoluteUrl(logo)}),
    ...(d.awards.length&&{award:d.awards.map(a=>[a.title,a.organiser,a.year].filter(Boolean).join(', '))})},
   {'@type':'ProfilePage','@id':url,url,name:d.name,inLanguage:LOCALES[locale].htmlLang,mainEntity:{'@id':url+'#developer'},isPartOf:{'@id':absoluteUrl('/')+'#website'},publisher:{'@id':organizationId()},
    ...(d.projects.length&&{hasPart:{'@type':'ItemList',itemListElement:d.projects.map((p,i)=>({'@type':'ListItem',position:i+1,name:listingName(p),url:absoluteUrl(localizedHref(projectHref(p),locale))}))}})},
@@ -57,15 +66,14 @@ export default async function DeveloperPage({params,locale='en'}){
    <div className="dv-hero-meta">
     <Link href={localizedHref('/developers/',locale)} className="dv-label dv-back"><Icon name="arrowLeft"/>{t('All developers')}</Link>
     <span className="dv-label">{t('DEVELOPER PROFILE')}</span>
-    {places.length>0&&<p className="dv-label dv-hero-note">{places.map(place=>translated?placeLabel(place,locale):place).join(' · ')}</p>}
    </div>
    {logo&&<span className="dv-profile-logo"><img src={logo} alt="" decoding="async"/></span>}
    <h1 className="dv-display dv-profile-name" style={{"--chars":titleChars(d.name)}} data-scramble>{d.name}</h1>
+   {/* Three figures only: year established, headquarters, and every project (on Hauszy plus earlier ones). */}
    <dl className="dv-counts dv-profile-counts">
-    <div><dt>{t('Projects on Hauszy')}</dt><dd data-count={facts.projects}>{facts.projects}</dd></div>
-    {facts.awards>0&&<div><dt>{t('Awards')}</dt><dd data-count={facts.awards}>{facts.awards}</dd></div>}
-    {facts.firstAward&&<div><dt>{t('First award')}</dt><dd>{facts.firstAward}</dd></div>}
-    {facts.previousProjects>0&&<div><dt>{t('Earlier projects')}</dt><dd data-count={facts.previousProjects}>{facts.previousProjects}</dd></div>}
+    {d.yearEstablished&&<div><dt>{t('Established')}</dt><dd>{d.yearEstablished}</dd></div>}
+    {d.headquarters&&<div className="dv-count-place"><dt>{t('Headquarters')}</dt><dd lang={hqLang}>{translated?placeLabel(d.headquarters,locale):d.headquarters}</dd></div>}
+    <div><dt>{t('Total projects')}</dt><dd data-count={totalProjects}>{totalProjects}</dd></div>
    </dl>
   </header>
 
@@ -74,9 +82,37 @@ export default async function DeveloperPage({params,locale='en'}){
    <div className="dv-about-text" lang={lang} data-lit>{paragraphs.map((p,i)=><p key={i}><LitWords text={p}/></p>)}</div>
   </section>}
 
+  {history.length>0&&<section className="dv-section dv-history" aria-labelledby="dv-history-title">
+   <div className="dv-section-head"><span className="dv-label">{next()}</span><h2 id="dv-history-title" className="dv-label">{t('COMPANY HISTORY')}</h2>{d.yearEstablished&&<p className="dv-label">{t('Since {year}.',{year:d.yearEstablished})}</p>}</div>
+   <div className="dv-history-text" lang={historyLang}>
+    <p className="dv-history-lead" data-dv-reveal>{history[0]}</p>
+    {history.length>1&&<div className="dv-history-rest">{history.slice(1).map((p,i)=><p key={i} data-dv-reveal>{p}</p>)}</div>}
+   </div>
+  </section>}
+
+  {d.keyPeople.length>0&&<section className="dv-section dv-people" aria-labelledby="dv-people-title">
+   <div className="dv-section-head"><span className="dv-label">{next()}</span><h2 id="dv-people-title" className="dv-label">{t('FOUNDERS & KEY MANAGEMENT')}</h2><p className="dv-label">{t('The people behind {name}.',{name:d.name})}</p></div>
+   <span className="dv-people-word" aria-hidden="true">{t('THE TEAM')}</span>
+   <ul className="dv-people-grid">{d.keyPeople.map((p,i)=><li key={i} data-dv-reveal>
+    <span className="dv-label dv-people-index">/{indexLabel(i+1)}</span>
+    <strong className="dv-people-name">{p.name}</strong>
+    {p.role&&<span className="dv-label dv-people-role">{p.role}</span>}
+   </li>)}</ul>
+  </section>}
+
   {d.awards.length>0&&<section className="dv-section dv-awards" aria-labelledby="dv-awards-title">
    <div className="dv-section-head"><span className="dv-label">{next()}</span><h2 id="dv-awards-title" className="dv-label">{t('RECOGNITIONS')}</h2><p className="dv-label">{t('Listed newest first.')}</p></div>
    <ol className="dv-award-list">{d.awards.map((a,i)=><li key={i} data-dv-reveal><span className="dv-award-year">{a.year||'—'}</span><span className="dv-award-title">{a.title}</span><span className="dv-label dv-award-organiser">{a.organiser}</span></li>)}</ol>
+  </section>}
+
+  {d.previousProjects.length>0&&<section className="dv-section dv-track" aria-labelledby="dv-track-title">
+   <div className="dv-section-head"><span className="dv-label">{next()}</span><h2 id="dv-track-title" className="dv-label">{t('TRACK RECORD')}</h2><p className="dv-label">{t('Earlier developments by {name} that are not listed on Hauszy.',{name:d.name})}</p></div>
+   <ol className="dv-track-grid">{d.previousProjects.map((p,i)=><li key={i} className="dv-track-item" data-dv-reveal>
+    <figure>
+     <span className="dv-track-photo">{safeUrl(p.image)?<img src={p.image} alt={p.name} loading="lazy" decoding="async"/>:<span className="dv-track-blank" aria-hidden="true">{p.year||'—'}</span>}</span>
+     <figcaption><span className="dv-label dv-track-year">{p.year||'—'}</span><strong className="dv-track-name">{p.name}</strong>{p.location&&<span className="dv-label dv-track-place">{translated?placeLabel(p.location,locale):p.location}</span>}</figcaption>
+    </figure>
+   </li>)}</ol>
   </section>}
 
   <section className="dv-section dv-projects" aria-labelledby="dv-projects-title">
@@ -100,16 +136,6 @@ export default async function DeveloperPage({params,locale='en'}){
      </li>;
     })}</ol>}
   </section>
-
-  {d.previousProjects.length>0&&<section className="dv-section dv-track" aria-labelledby="dv-track-title">
-   <div className="dv-section-head"><span className="dv-label">{next()}</span><h2 id="dv-track-title" className="dv-label">{t('TRACK RECORD')}</h2><p className="dv-label">{t('Earlier developments by {name} that are not listed on Hauszy.',{name:d.name})}</p></div>
-   <ol className="dv-track-grid">{d.previousProjects.map((p,i)=><li key={i} className="dv-track-item" data-dv-reveal>
-    <figure>
-     <span className="dv-track-photo">{safeUrl(p.image)?<img src={p.image} alt={p.name} loading="lazy" decoding="async"/>:<span className="dv-track-blank" aria-hidden="true">{p.year||'—'}</span>}</span>
-     <figcaption><span className="dv-label dv-track-year">{p.year||'—'}</span><strong className="dv-track-name">{p.name}</strong>{p.location&&<span className="dv-label dv-track-place">{translated?placeLabel(p.location,locale):p.location}</span>}</figcaption>
-    </figure>
-   </li>)}</ol>
-  </section>}
 
   <section className="dv-outro" aria-labelledby="dv-outro-title">
    <span className="dv-label">{t('NEXT STEP')}</span>
