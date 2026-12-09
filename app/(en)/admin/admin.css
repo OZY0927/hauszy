@@ -529,13 +529,19 @@ body:has(.studio){background:var(--surface-soft)}
 .st-dev-back{margin-bottom:14px;background:none;border:0;padding:0;cursor:pointer;font:inherit}
 .st-dev-awards{display:grid;gap:12px;align-content:start;justify-items:start}
 .st-dev-award{display:grid;grid-template-columns:110px minmax(0,1.4fr) minmax(0,1fr) auto;gap:10px;align-items:end;width:100%}
+.st-dev-award.st-dev-previous{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 110px auto}
+.st-dev-award.st-dev-person{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+/* Numbered group headings in the developer form: 1 Company profile, 2 Company background, 3 Development track record. */
+.st-dev-group{display:flex;align-items:center;gap:12px;margin:18px 0 -8px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--st-muted)}.st-dev-group:first-child{margin-top:0}
+.st-dev-group>span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--st-accent-soft);color:var(--st-ink);font-size:12px;letter-spacing:0}
+.st-dev-previous-item{display:grid;gap:12px;width:100%;padding:12px;border:1px solid var(--st-line);border-radius:10px;box-sizing:border-box}
 .st-dev-projects{display:grid;gap:8px;margin:0;padding:0;list-style:none;align-content:start}
 .st-dev-projects li{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border:1px solid var(--st-line);border-radius:10px}
 .st-dev-projects li>div{flex:1;min-width:0;display:grid;gap:2px}
 .st-dev-projects small{display:flex;align-items:center;gap:.35em;font-size:var(--text-small);color:var(--st-muted)}
 .st-dev-projects .st-thumb{width:44px;height:44px}
 @media(max-width:1100px){.st-dev-head{display:none}.st-dev-row{grid-template-columns:auto minmax(0,1fr) auto;gap:10px 14px}.st-dev-row .st-row-main{grid-area:auto;grid-column:1/-1}.st-dev-row .st-row-actions{grid-area:auto}}
-@media(max-width:640px){.st-dev-award{grid-template-columns:minmax(0,1fr) auto}.st-dev-award .st-field{grid-column:1}.st-dev-award .st-btn{grid-column:2;grid-row:1}}
+@media(max-width:640px){.st-dev-award,.st-dev-award.st-dev-previous,.st-dev-award.st-dev-person{grid-template-columns:minmax(0,1fr) auto}.st-dev-award .st-field{grid-column:1}.st-dev-award .st-btn{grid-column:2;grid-row:1}}
 .st-dev-picker{display:grid;gap:8px}
 .st-dev-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .st-dev-chips li{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border-radius:99px;background:var(--st-accent-soft);color:var(--st-ink);font-size:var(--text-small);font-weight:600}

@@ -8,6 +8,7 @@ import {LOCALES,localizedHref,switchLocalePath} from '../lib/i18n';
 import {useLocale} from '../lib/use-locale';
 
 const GUIDE_LINK=['/guides','list','Buyer guides','Compare projects and prepare for a viewing'];
+const DEVELOPERS_LINK=['/developers','building','Developers','See who builds Penang’s new homes'];
 const TOOLS=[
  ['/tools/loan-calculator','calculator','Loan calculator','Plan your monthly repayments'],
  ['/tools/upfront-cash-calculator','wallet','Upfront cash','Understand your starting costs'],
@@ -56,8 +57,8 @@ export default function Header(){
     <Link prefetch={false} className="hz-nav-link" href={href('/projects')} aria-current={active('/projects')?'page':undefined}>{t('Penang projects')}</Link>
     {brand}
     <details className="hz-tools" ref={tools} onPointerEnter={e=>{if(e.pointerType==='mouse'){hoveringTools.current=true;tools.current.open=true}}} onPointerLeave={e=>{if(e.pointerType==='mouse'){hoveringTools.current=false;if(!tools.current.contains(document.activeElement))tools.current.open=false}}}>
-     <summary onClick={e=>{if(hoveringTools.current&&e.detail>0)e.preventDefault()}} className="hz-nav-link" aria-current={here.startsWith('/tools/')||active('/guides')?'true':undefined}>{t('Property tools')} <Icon name="chevronDown"/></summary>
-     <div className="hz-tools-popover"><span className="hz-menu-label">{t('PLAN YOUR NEXT MOVE')}</span>{[...TOOLS,GUIDE_LINK].map(([link,icon,label,description])=><Link prefetch={false} key={link} href={href(link)} aria-current={active(link)?'page':undefined} onClick={()=>tools.current.open=false}><Icon name={icon}/><span><strong>{t(label)}</strong><small>{t(description)}</small></span><Icon name="arrowUpRight"/></Link>)}</div>
+     <summary onClick={e=>{if(hoveringTools.current&&e.detail>0)e.preventDefault()}} className="hz-nav-link" aria-current={here.startsWith('/tools/')||active('/developers')||active('/guides')?'true':undefined}>{t('Property tools')} <Icon name="chevronDown"/></summary>
+     <div className="hz-tools-popover"><span className="hz-menu-label">{t('PLAN YOUR NEXT MOVE')}</span>{[...TOOLS,DEVELOPERS_LINK,GUIDE_LINK].map(([link,icon,label,description])=><Link prefetch={false} key={link} href={href(link)} aria-current={active(link)?'page':undefined} onClick={()=>tools.current.open=false}><Icon name={icon}/><span><strong>{t(label)}</strong><small>{t(description)}</small></span><Icon name="arrowUpRight"/></Link>)}</div>
     </details>
     <Link prefetch={false} className="hz-nav-link" href={href('/about')} aria-current={active('/about')?'page':undefined}>{t('About me')}</Link>
    </nav>
@@ -71,7 +72,7 @@ export default function Header(){
    <div className="hz-drawer-top"><button type="button" className="hz-menu-button hz-close" aria-label={t('Close navigation menu')} onClick={close}><Icon name="x"/></button><Link prefetch={false} className="logo" href={href('/')} onClick={close} aria-label={t('Hauszy home')}>hauszy</Link></div>
    <nav className="hz-drawer-languages" aria-label={t('Language')}>{languageLinks(close)}</nav>
    <nav className="hz-drawer-pages" aria-label={t('All pages')}>{PAGES.map(([link,label])=><Link prefetch={false} key={link} href={href(link)} onClick={close} aria-current={active(link)?'page':undefined}>{t(label)}<span><Icon name="chevronRight"/></span></Link>)}</nav>
-   <div className="hz-drawer-tools"><span className="hz-menu-label">{t('PROPERTY TOOLS')}</span><nav aria-label={t('Property tools and guides')}>{[...TOOLS,GUIDE_LINK].map(([link,icon,label])=><Link prefetch={false} key={link} href={href(link)} onClick={close} aria-current={active(link)?'page':undefined}><Icon name={icon}/>{t(label)}<Icon name="arrowUpRight"/></Link>)}</nav></div>
+   <div className="hz-drawer-tools"><span className="hz-menu-label">{t('PROPERTY TOOLS')}</span><nav aria-label={t('Property tools and guides')}>{[...TOOLS,DEVELOPERS_LINK,GUIDE_LINK].map(([link,icon,label])=><Link prefetch={false} key={link} href={href(link)} onClick={close} aria-current={active(link)?'page':undefined}><Icon name={icon}/>{t(label)}<Icon name="arrowUpRight"/></Link>)}</nav></div>
    <div className="hz-drawer-bottom"><span className="hz-menu-label">{t('PENANG ISLAND & MAINLAND')}</span><p>{t('Your next move.')}<br/><em>{t('A little closer.')}</em></p><Link prefetch={false} href={href('/about')} onClick={close}>{t('Meet your property contact')} <Icon name="arrowUpRight"/></Link></div>
   </dialog>
  </>;

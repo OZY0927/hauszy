@@ -1,4 +1,5 @@
-import {getPublishedGuides,getPublishedProjects} from '../lib/firestore-server';
+import {getDeveloperDirectory,getPublishedGuides,getPublishedProjects} from '../lib/firestore-server';
+import {developerPath} from '../lib/developers';
 import {absoluteUrl,publicPaths} from '../lib/seo';
 import {guidePath} from '../lib/guides';
 import {projectHref} from '../lib/project-links';
@@ -10,10 +11,11 @@ const entries=(path,extra={})=>{const languages=languageAlternates(path,absolute
 export default async function sitemap(){
  if(!absoluteUrl('/'))return [];
  // Let a transient database error fail and retry rather than caching an incomplete project sitemap.
- const [projects,guides]=await Promise.all([getPublishedProjects(),getPublishedGuides()]);
+ const [projects,guides,developers]=await Promise.all([getPublishedProjects(),getPublishedGuides(),getDeveloperDirectory()]);
  return [
   ...publicPaths.flatMap(path=>entries(path)),
   ...projects.flatMap(p=>entries(projectHref(p),typeof p.updatedAt==='string'&&Number.isFinite(Date.parse(p.updatedAt))?{lastModified:p.updatedAt}: {})),
+  ...developers.flatMap(d=>entries(developerPath(d))),
   // Guide articles are written in English: only the English URL is listed (translated copies name it as canonical).
   ...guides.map(guide=>({url:absoluteUrl(guidePath(guide.slug)),lastModified:guide.updatedAt})),
  ];
