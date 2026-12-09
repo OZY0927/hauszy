@@ -4,6 +4,7 @@ import {localeInfo,localize,localizedHref,translator} from '../../lib/i18n';
 import {rich} from '../../lib/rich';
 import {pageMetadata} from '../../lib/seo';
 import {getProfile} from '../../lib/firestore-server';
+import {GOOGLE_ADS_ID} from '../../lib/analytics';
 
 // Shared by app/(en)/privacy/page.js (English) and each language's copy (app/zh/..., app/ko/...). Every heading and
 // paragraph is a whole dictionary entry (links are {placeholders}), so each language translates full paragraphs.
@@ -29,6 +30,10 @@ const SECTIONS=[
  ['Questions and requests',['For questions, corrections or requests relating to information you sent, contact {contact}. Information you send directly to the agent is handled outside this website. Ask the recipient about retention or deletion; separate provider policies apply to provider-held data.']],
 ];
 
+// With Google Ads measurement switched on (NEXT_PUBLIC_GOOGLE_ADS_ID), the Google Analytics section describes it too.
+export const ADS_HEADING='Optional Google Analytics and Google Ads measurement';
+export const ADS_PARAGRAPH='Google Analytics and Google Ads measurement load only after you accept. They measure page visits, and whether a visit that started from one of our Google ads led to an enquiry, using cookies and technical information such as browser, device and network information. Our page-view events use page paths without query strings or fragments and generic page titles. When you send an enquiry form or tap a WhatsApp button, we record only that it happened, never your name, number or message. We disable Google signals and advertising personalization, and we do not use remarketing or enhanced conversions.';
+const sections=ads=>ads?SECTIONS.map(([heading,paragraphs])=>heading==='Optional Google Analytics'?[ADS_HEADING,['cookies',ADS_PARAGRAPH,...paragraphs.slice(2)]]:[heading,paragraphs]):SECTIONS;
 export function privacyMetadata(locale='en'){const [title,description]=localize(COPY.en,locale);return pageMetadata(title,description,'/privacy/',[],{locale})}
 export default async function PrivacyPage({locale='en'}){
  const t=translator(locale),profile=await getProfile().catch(()=>null);
@@ -40,9 +45,9 @@ export default async function PrivacyPage({locale='en'}){
   overpass:external('https://overpass.private.coffee/#privacy-policy',t('Private.coffee\'s service and privacy information')),
   contact:email?<a href={`mailto:${email}`}>{email}</a>:about('the website contact listed on About Me'),
  };
- return <main className="policy-page"><div className="eyebrow">{t('YOUR INFORMATION')}</div><h1>{t('Privacy notice')}</h1><p>{t('Updated 12 November 2026')}</p>
+ return <main className="policy-page"><div className="eyebrow">{t('YOUR INFORMATION')}</div><h1>{t('Privacy notice')}</h1><p>{t(GOOGLE_ADS_ID?'Updated 9 December 2026':'Updated 12 November 2026')}</p>
   {locale!=='en'&&<p>{t(TRANSLATION_NOTICE)}</p>}
   <p>{t('Hauszy is a property information and enquiry website.')+localeInfo(locale).space}{profile?.name?t('Your website contact is {name}.',{name:profile.name}):rich(t('Find the website contact on our {about}.'),{about:about('About Me page')})}</p>
-  {SECTIONS.map(([heading,paragraphs])=>[<h2 key={heading}>{t(heading)}</h2>,...paragraphs.map(text=>text==='cookies'?<CookiePreferences key={text}/>:<p key={text}>{rich(t(text),links)}</p>)])}
+  {sections(GOOGLE_ADS_ID).map(([heading,paragraphs])=>[<h2 key={heading}>{t(heading)}</h2>,...paragraphs.map(text=>text==='cookies'?<CookiePreferences key={text}/>:<p key={text}>{rich(t(text),links)}</p>)])}
  </main>;
 }

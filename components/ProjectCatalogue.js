@@ -21,7 +21,8 @@ export default function ProjectCatalogue({projects,page=1,error=false,locale='en
    <GradientBackground colors={LISTING_GRADIENT}/>
   </div></div>
   <section className="all-projects-heading">
-   <h1 id="project-listing-title" tabIndex={-1}><span className="listing-title-lead">{t('YOUR NEXT MOVE')}</span><span className="listing-title-place">{t('IN PENANG')}</span></h1>
+   <h1 id="project-listing-title" className="eyebrow" tabIndex={-1}>{page>1?t('Penang Property Listings – Page {page}',{page}):t('Penang Property Listings & New Launches')}</h1>
+   <div className="listing-slogan page-slogan"><span className="listing-title-lead">{t('YOUR NEXT MOVE')}</span><span className="listing-title-place">{t('IN PENANG')}</span></div>
   </section>
   <ProjectBrowser key={page} projects={projects} error={error} initialPage={page}/>
   <BackToTop/>

@@ -64,7 +64,10 @@
 }
 .root .head h2 {
   margin: 14px 0 0;
-  font-size: var(--text-section, clamp(2rem, 4cqi, 3rem));
+  font-size: var(--project-type-heading, var(--text-section, clamp(2rem, 4cqi, 3rem)));
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .root .head > p:not(:first-child),

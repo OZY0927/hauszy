@@ -12,7 +12,8 @@ export async function GET(request,{params}){
  // with the next larger image instead of a 404, so pages don't log a broken image and fetch twice. Cached for a day
  // only, so a preview generated later takes over.
  const PREVIEW=/-preview(-\d+)?\.webp$/;
- if(upstream.status===404&&PREVIEW.test(source)){
+ // Supabase Storage answers a missing object with 400 or 404, depending on its version.
+ if((upstream.status===404||upstream.status===400)&&PREVIEW.test(source)){
   const standIns=[...(PREVIEW.exec(source)[1]?[source.replace(PREVIEW,'-preview.webp')]:[]),...['webp','jpg','jpeg','png'].map(ext=>source.replace(PREVIEW,'.'+ext))];
   for(const candidate of standIns){
    let full;try{full=await fetch(candidate,{signal:AbortSignal.timeout(15000)})}catch{continue}

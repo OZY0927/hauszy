@@ -23,7 +23,7 @@ export async function GET(){
  const out=[
   '# Hauszy',
   '',
-  '> Hauszy compares new launches and developer-direct property projects in Penang, Malaysia, across Penang Island and Seberang Perai (the mainland). Each project page lists area, property type, tenure, unit sizes, listed price range, floor plans, facilities, maintenance fees and answers to common questions. Hauszy also publishes buyer guides and free purchase calculators.',
+  '> Hauszy compares new launches and developer property projects in Penang, Malaysia, across Penang Island and Seberang Perai (the mainland). Each project page lists area, property type, tenure, unit sizes, listed price range, floor plans, facilities, maintenance fees and answers to common questions. Hauszy also publishes buyer guides and free purchase calculators.',
   '',
   `- Coverage: Penang, Malaysia only. Prices are developer list prices in Malaysian ringgit (RM) and can change; confirm before relying on them.`,
   agent?`- Agent: ${line(agent)}${profile?.agency?`, ${line(profile.agency)}`:''}${profile?.ren?` (${/^ren/i.test(String(profile.ren))?line(profile.ren):'REN '+line(profile.ren)})`:''}. Profile: ${absoluteUrl('/about/')}`:null,

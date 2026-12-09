@@ -42,6 +42,11 @@ test('computers, crawlers and moves inside the site keep the home page',()=>{
  assert.equal(visit('/',{},{method:'HEAD'}),null);
  assert.equal(visit('/projects/'),null);assert.equal(visit('/about/'),null);
 });
+test('Google Ads clicks keep the home page the ad review saw',()=>{
+ for(const search of ['?gclid=abc','?utm_source=google&gclid=abc','?gbraid=x','?wbraid=x','?gad_source=1','?GCLID=abc'])assert.equal(visit('/',{referer:'https://www.google.com/'},{search}),null,search);
+ assert.equal(visit('/zh/',{},{search:'?gad_campaignid=123'}),null);
+ assert.equal(visit('/',{},{search:'?utm_source=ig&gclidx=1'}),'/projects/?utm_source=ig&gclidx=1');
+});
 
 test('search descriptions stop at a full sentence within the limit',()=>{
  const short='Buying in Penang takes about three months.';
@@ -51,4 +56,15 @@ test('search descriptions stop at a full sentence within the limit',()=>{
  assert.ok(cut.length<=SNIPPET_LENGTH);assert.equal(cut,'First-time buyers in Penang can get stamp duty relief on homes up to RM500,000. Most also qualify for a 90% loan.');
  const run=searchSnippet('word '.repeat(60));
  assert.ok(run.length<=SNIPPET_LENGTH);assert.ok(run.endsWith('word…'));
+});
+
+test('an ad visit is remembered for the tab so later pages stay quiet',async()=>{
+ const {isAdVisit,isAdClickSearch}=await import('../lib/ad-visit.js');
+ const store=new Map();globalThis.sessionStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v))};
+ try{
+  globalThis.location={search:''};assert.equal(isAdVisit(),false);
+  globalThis.location={search:'?gclid=abc'};assert.equal(isAdVisit(),true);
+  globalThis.location={search:''};assert.equal(isAdVisit(),true);
+  assert.equal(isAdClickSearch('?utm_source=ig'),false);assert.equal(isAdClickSearch('?x=1&gad_source=1'),true);
+ }finally{delete globalThis.sessionStorage;delete globalThis.location}
 });

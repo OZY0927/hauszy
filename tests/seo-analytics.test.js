@@ -7,6 +7,7 @@ import {buildProject} from '../lib/project-editor.js';
 import {applyFieldVisibility,projectSections} from '../lib/project-visibility.js';
 import {normaliseProject} from '../lib/project.js';
 import {projectEditorial,projectEditorialFields} from '../lib/project-editorial.js';
+import {projectDeveloper} from '../lib/developers.js';
 test('canonical metadata uses the configured origin and project paths, structured data matches visible facts',()=>{
  const previous=process.env.NEXT_PUBLIC_SITE_URL;process.env.NEXT_PUBLIC_SITE_URL='https://hauszy.example';
  try{assert.equal(getSiteUrl(),'https://hauszy.example');assert.equal(pageMetadata('Test','Description','/about/').alternates.canonical,'https://hauszy.example/about/');const data=projectStructuredData({id:'id',name:'Project',location:'Penang',latitude:5,longitude:100});assert.equal(data['@graph'][0].mainEntity.geo.latitude,5);assert.equal(data['@graph'][1].itemListElement[2].item,'https://hauszy.example/projects/id/');assert.ok(!serializeJsonLd({name:'</script><script>alert(1)</script>'}).includes('<'));process.env.NEXT_PUBLIC_SITE_URL='https://hauszy.example/path';assert.throws(getSiteUrl,/origin/);}finally{if(previous===undefined)delete process.env.NEXT_PUBLIC_SITE_URL;else process.env.NEXT_PUBLIC_SITE_URL=previous;}
@@ -45,7 +46,7 @@ test('home, profile and tool markup share the site identity and only use supplie
   assert.equal(specialist.description,'Helps Penang buyers compare projects.');
   assert.deepEqual(specialist.areaServed.map(p=>p.name),['Penang Island, Malaysia','Seberang Perai, Penang, Malaysia']);
   assert.ok(specialist.areaServed.every(p=>p['@type']==='Place'));
-  assert.ok(specialist.knowsAbout.includes('Penang property')&&specialist.knowsAbout.includes('Developer-direct projects'));
+  assert.ok(specialist.knowsAbout.includes('Penang property')&&specialist.knowsAbout.includes('Developer projects'));
   assert.equal(aboutStructuredData({name:'Public agent',jobTitle:'Negotiator'}).mainEntity.jobTitle,'Negotiator');
   assert.equal(specialist.description===undefined,false);
   assert.equal(aboutStructuredData({name:'Public agent'}).mainEntity.description,undefined);
@@ -117,11 +118,62 @@ test('project markup is a listing with a price range, photos and a typed place',
  try{
   const [page]=projectStructuredData({id:'id',name:'Suites',type:'Serviced Apartment',location:'Gelugor',price:820100,priceMax:956400,images:['/media/p/a.webp']})['@graph'];
   assert.equal(page['@type'],'RealEstateListing');
-  assert.deepEqual(page.offers,{'@type':'AggregateOffer',priceCurrency:'MYR',lowPrice:820100,highPrice:956400,url:'https://hauszy.example/projects/id/'});
+  assert.deepEqual(page.offers,{'@type':'AggregateOffer',priceCurrency:'MYR',lowPrice:820100,highPrice:956400,seller:{'@id':'https://hauszy.example/#organization'},url:'https://hauszy.example/projects/id/'});
   assert.equal(page.mainEntity['@type'],'ApartmentComplex');
   assert.equal(page.mainEntity.address.addressLocality,'Gelugor');
   assert.deepEqual(page.mainEntity.image,['https://hauszy.example/media/p/a.webp']);
   const hidden=projectStructuredData({id:'id',name:'Terrace',type:'Terrace',images:['/media/p/a.webp'],sectionVisibility:{photos:false}})['@graph'][0];
+  const from=projectStructuredData({id:'f',name:'From',type:'Condominium',price:500000,developer:'Dev Sdn Bhd',tenure:'Freehold',totalUnits:148,units:[{name:'A',size:950,bedrooms:'3',bathrooms:'2',price:500000},{name:'B',size:'1050',bedrooms:'3+1'}]})['@graph'][0];
+  assert.equal(from.offers.highPrice,undefined);assert.equal(from.offers.lowPrice,500000);assert.equal(from.offers.offerCount,1);
+  assert.deepEqual(from.mainEntity.accommodationFloorPlan[0],{'@type':'FloorPlan',name:'A',floorSize:{'@type':'QuantitativeValue',value:950,unitCode:'FTK',unitText:'sq ft'},numberOfBedrooms:3,numberOfBathroomsTotal:2});
+  assert.equal(from.mainEntity.accommodationFloorPlan[1].numberOfBedrooms,3);assert.equal(from.mainEntity.numberOfAccommodationUnits,148);
+  assert.deepEqual(from.mainEntity.additionalProperty.map(p=>p.name+'='+p.value),['Developer=Dev Sdn Bhd','Tenure=Freehold','Property type=Condominium']);
   assert.equal(hidden.offers,undefined);assert.equal(hidden.mainEntity.image,undefined);assert.equal(hidden.mainEntity['@type'],'Residence');
+  // Developers: one organisation per company, linked from the listing, with the profile's logo and awards.
+  const profiles=[{name:'Eco World',logo:'/media/d/eco.webp',intro:'Builds townships.',awards:[{year:'2023',title:'Best Developer',organiser:'The Edge'},{title:'Green Award'}]}];
+  const jv={id:'j',name:'JV',type:'Condominium',developer:'Eco World & Other Co'};
+  const graph=projectStructuredData(jv,null,[],'en',projectDeveloper(jv.developer,profiles,[]))['@graph'];
+  const orgs=graph.filter(n=>n['@type']==='Organization');
+  assert.deepEqual(orgs.map(o=>o.name),['Eco World','Other Co']);
+  assert.deepEqual(graph[0].mentions,orgs.map(o=>({'@id':o['@id']})));
+  assert.equal(orgs[0]['@id'],'https://hauszy.example/#developer-eco-world');
+  assert.equal(orgs[0].logo,'https://hauszy.example/media/d/eco.webp');assert.equal(orgs[0].description,'Builds townships.');
+  assert.deepEqual(orgs[0].award,['Best Developer (The Edge, 2023)','Green Award']);
+  assert.equal(orgs[1].award,undefined);
+  assert.equal(projectStructuredData(jv,null,[],'zh',projectDeveloper(jv.developer,profiles,[]))['@graph'].find(n=>n.name==='Eco World').description,undefined);
+  assert.deepEqual(projectStructuredData({...jv,developer:''},null,[],'en',null)['@graph'].filter(n=>n['@type']==='Organization'),[]);
+  assert.deepEqual(from.mentions,[{'@id':'https://hauszy.example/#developer-dev-sdn-bhd'}]);
  }finally{if(previous===undefined)delete process.env.NEXT_PUBLIC_SITE_URL;else process.env.NEXT_PUBLIC_SITE_URL=previous}
+});
+
+test('the agency node carries the contact number, a WhatsApp contact point and a valid email',()=>{
+ const previous=process.env.NEXT_PUBLIC_SITE_URL;process.env.NEXT_PUBLIC_SITE_URL='https://hauszy.example';
+ try{
+  const org=homeStructuredData('Home','Desc','en',{name:'Agent',email:'sales@hauszy.example',whatsapp:'+60 129846080'})['@graph'][1];
+  assert.equal(org.email,'sales@hauszy.example');assert.equal(org.telephone,'+60129846080');
+  assert.equal(org.contactPoint.url,'https://wa.me/60129846080');assert.equal(org.contactPoint.contactType,'sales');
+  assert.ok(org.knowsLanguage.includes('ms-MY'));
+  const bare=homeStructuredData('Home','Desc','en',{email:'not an email'})['@graph'][1];
+  assert.equal(bare.email,undefined);assert.equal(bare.telephone,undefined);assert.equal(bare.contactPoint,undefined);
+ }finally{if(previous===undefined)delete process.env.NEXT_PUBLIC_SITE_URL;else process.env.NEXT_PUBLIC_SITE_URL=previous}
+});
+
+test('Google Ads endpoints are allowed only when an Ads ID is configured, and never on admin pages',async()=>{
+ const {securityHeaders}=await import('../lib/security-headers.js');
+ const csp=(nonce)=>securityHeaders(true,nonce).find(h=>h.key==='Content-Security-Policy').value;
+ const previous=process.env.NEXT_PUBLIC_GOOGLE_ADS_ID,url=process.env.NEXT_PUBLIC_SUPABASE_URL;
+ process.env.NEXT_PUBLIC_SUPABASE_URL=url||'https://example.supabase.co';
+ try{
+  delete process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;assert.ok(!csp(null).includes('googleadservices'));
+  process.env.NEXT_PUBLIC_GOOGLE_ADS_ID='AW-1234567890';
+  assert.ok(csp(null).includes('https://www.googleadservices.com'));assert.ok(csp(null).includes('frame-src https://hauszy.firebaseapp.com https://www.youtube-nocookie.com https://player.vimeo.com https://td.doubleclick.net'));
+  assert.ok(!csp('abc').includes('googleadservices'));
+  process.env.NEXT_PUBLIC_GOOGLE_ADS_ID='AW-1 https://evil.example';assert.ok(!csp(null).includes('evil'));
+ }finally{if(previous===undefined)delete process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;else process.env.NEXT_PUBLIC_GOOGLE_ADS_ID=previous;if(url===undefined)delete process.env.NEXT_PUBLIC_SUPABASE_URL}
+});
+
+test('WhatsApp chat links are recognised for lead counting',async()=>{
+ const {isWhatsAppHref}=await import('../lib/analytics.js');
+ for(const href of ['https://api.whatsapp.com/send?phone=60129846080&text=hi','https://wa.me/60129846080'])assert.ok(isWhatsAppHref(href),href);
+ for(const href of ['https://www.hauszy.com/projects/','https://evil.example/?u=https://wa.me/1','http://wa.me/1',null])assert.equal(isWhatsAppHref(href),false,String(href));
 });

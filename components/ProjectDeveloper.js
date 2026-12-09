@@ -11,7 +11,8 @@ import SandBackground from './SandBackground';
 // name and introduction share the row. Scroll reveals for this section are in useProjectScrollEffects.
 // Profiles come from the admin Developers tab; introductions and awards are shown as entered.
 
-// The full archive, folded under the TV for anyone who wants to read every award at once.
+// The full archive, folded under the TV for anyone who wants to read every award at once (only with two or more:
+// a single award is already on the TV).
 function AwardList({awards,t}){
  return <details className="developer-awards-more">
   <summary><span className="developer-awards-open">{t('Show all {count} awards',{count:awards.length})}</span><span className="developer-awards-close">{t('Show fewer awards')}</span></summary>
@@ -44,7 +45,7 @@ export default function ProjectDeveloper({developer:d,projectName,locale='en'}){
   </div>
   <article className={'developer-profile'+(hasAwards?' has-awards':'')} aria-labelledby="developer-name">
    <div className="developer-profile-intro">
-    {hasAwards&&<div className="developer-profile-awards"><DeveloperAwardsTV awards={d.awards} label={t('Awards & recognition')}/><AwardList awards={d.awards} t={t}/></div>}
+    {hasAwards&&<div className="developer-profile-awards"><DeveloperAwardsTV awards={d.awards} label={t('Awards & recognition')}/>{d.awards.length>1&&<AwardList awards={d.awards} t={t}/>}</div>}
     <div className="developer-profile-copy">
      <div className="developer-profile-name">
       {logos.length>0&&<div className="developer-logos">{logos.map(logo=><span className="developer-logo" key={logo}><img src={logo} alt="" loading="lazy" decoding="async"/></span>)}</div>}

@@ -38,7 +38,7 @@ body:has(.hh-home)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-li
  animation:hh-bob calc(5s + var(--d)*.7s) ease-in-out calc(var(--d)*-.9s) infinite alternate}
 .hh-float-front{z-index:3}
 @keyframes hh-bob{from{translate:0 -10px}to{translate:0 12px}}
-.hh-hero .hh-hero-tagline{position:absolute;left:50%;bottom:9%;z-index:4;translate:-50% 0;width:min(90%,30ch);margin:0;text-align:center;opacity:calc(1 - var(--hh-hero-p)*3);filter:blur(calc(var(--hh-hero-p)*10px));font-weight:600;font-size:clamp(1rem,1.35vw,1.25rem);line-height:1.45;color:var(--paper);text-shadow:0 2px 16px color-mix(in srgb,var(--ink) 45%,transparent)}
+.hh-hero .hh-hero-tagline{position:absolute;left:50%;bottom:9%;z-index:4;translate:-50% 0;width:min(90%,42ch);margin:0;text-align:center;opacity:calc(1 - var(--hh-hero-p)*3);filter:blur(calc(var(--hh-hero-p)*10px));font-weight:600;font-size:clamp(1rem,1.35vw,1.25rem);line-height:1.45;color:var(--paper);text-shadow:0 2px 16px color-mix(in srgb,var(--ink) 45%,transparent)}
 .hh-hero-scroll{position:absolute;right:clamp(16px,4vw,48px);bottom:clamp(20px,4vh,40px);z-index:4;display:inline-flex;align-items:center;gap:10px;color:var(--paper);font-size:var(--text-caption);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;opacity:calc(1 - var(--hh-hero-p)*3)}
 .hh-hero-scroll .icon{width:34px;height:34px;padding:9px;border:1.5px solid currentColor;border-radius:50%}
 

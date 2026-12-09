@@ -19,7 +19,7 @@
 .project-story .journey-motion .project-story-intro-main>h2{font-size:var(--project-type-statement);font-weight:600;line-height:1.04;letter-spacing:-.045em}
 .project-story .layout-scroll-studio .layout-studio-detail-heading h3,
 .project-story .location-atlas-fallback h3{font-size:var(--project-type-subheading);font-weight:500;line-height:1.2;letter-spacing:-.025em}
-.project-story .facility-vision-heading{font-size:var(--project-type-side);font-weight:400;line-height:1.2;letter-spacing:-.035em}
+.project-story .facility-vision-heading{font-size:var(--project-type-side);font-weight:500;line-height:1.2;letter-spacing:-.035em}
 .project-story .facility-vision-word strong{font-size:var(--project-type-facility);font-weight:800;line-height:1.08;letter-spacing:-.04em}
 .project-story :is(.project-story-intro-main,.project-story-contact-copy)>p,
 .project-story .journey-motion .project-story-intro-main>p{font-size:var(--project-type-body);font-weight:400;line-height:1.75;letter-spacing:normal}

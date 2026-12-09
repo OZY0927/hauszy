@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {usePathname} from 'next/navigation';
 import {createBackgroundMusic,MUSIC_VOLUME,backgroundMusicUrl} from '../lib/background-music';
 import {observeVideoAudioFocus} from '../lib/video-audio-focus';
+import {isAdVisit} from '../lib/ad-visit';
 import Icon from './Icon';
 import {useLocale} from '../lib/use-locale';
 
@@ -17,7 +18,7 @@ export default function BackgroundMusic({url=''}){
   const audio=audioRef.current,engine=createBackgroundMusic(audio);
   setFailed(false);
   let desired=true,loudness=MUSIC_VOLUME,video=false;
-  try{desired=localStorage.getItem(KEY)!=='off';const saved=localStorage.getItem(VOLUME_KEY);if(saved!==null&&Number.isFinite(Number(saved)))loudness=Math.min(.6,Math.max(0,Number(saved)))}catch{}
+  try{const choice=localStorage.getItem(KEY);desired=choice?choice!=='off':!isAdVisit();const saved=localStorage.getItem(VOLUME_KEY);if(saved!==null&&Number.isFinite(Number(saved)))loudness=Math.min(.6,Math.max(0,Number(saved)))}catch{}
   setEnabled(desired);setVolume(loudness);
   const state=()=>setPlaying(!audio.paused&&desired&&!video&&document.visibilityState!=='hidden');
   function sync(){

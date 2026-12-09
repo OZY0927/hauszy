@@ -9,7 +9,7 @@ import {getProfile,getPublicDevelopers,getPublishedProjectForRoute,getPublishedP
 import {projectHref,projectUrlSegment} from '../../lib/project-links';
 import {whatsappNumber,whatsappLink,projectMessage} from '../../lib/whatsapp';
 import {hasProjectInfo,visibleFacts,projectSections,applyFieldVisibility} from '../../lib/project-visibility';
-import {sinkingFundText,maintenanceText,unitCountRange,safeUrl,startingPrice,priceText,wholeMoney,cardProject,listingName,publicImages} from '../../lib/project';
+import {sinkingFundText,maintenanceText,unitCountRange,safeUrl,startingPrice,launchPriceText,priceText,wholeMoney,cardProject,listingName,publicImages} from '../../lib/project';
 import ProjectGallery from '../ProjectGallery';
 import ProjectSectionNav,{ProjectStory} from '../ProjectSectionNav';
 import ShowroomGallery from '../ShowroomGallery';
@@ -88,8 +88,8 @@ export default async function ProjectPage({params,locale='en'}){
   : p.titleType==='Residential'?[localizedHref('/tools/loan-calculator/',locale),t('Estimate monthly loan repayments')]:null;
  const sections=[...(visibility.overview||visibility.photos?[['overview','The project']]:[]),...(visibility.photos&&p.images.length?[['project-photos','Gallery']]:[]),...(visibility.details?[['details','Details']]:[]),...(visibility.location?[['location','Neighbourhood']]:[]),...(visibility.units.length?[['units','Layouts']]:[]),...(visibility.facilities.length?[['amenities','Facilities']]:[]),...(visibility.maintenance?[['maintenance','Charges']]:[]),...(visibility.showroom.length?[['showroom','Showroom']]:[]),...(developer?[['developer','Developer']]:[]),...(faqs.length?[['faq','FAQs']]:[])].map(([section,label])=>[section,t(label)]);
  return <ProjectStory key={id} previewImages={[...(visibility.photos?p.images:[]),...visibility.units.flatMap(unit=>unit.floorPlanUrls),...visibility.showroom]}>
-  <JsonLd data={projectStructuredData(p,projectDescription(p,t,locale),translated?generatedFaqs:visibility.faqs,locale)}/>
-  <ProjectGallery photos={visibility.photos?p.images:[]} name={p.name} hero={{id:p.id,location:hasProjectInfo(p.location)?p.location:null,type:p.type,mode:p.mode,price:startingPrice(p,wholeMoney,t),target:sections[0]?.[0]||(visibility.enquiry?'enquiry':null)}}/>
+  <JsonLd data={projectStructuredData(p,projectDescription(p,t,locale),translated?generatedFaqs:visibility.faqs,locale,developer)}/>
+  <ProjectGallery photos={visibility.photos?p.images:[]} name={p.name} hero={{id:p.id,location:hasProjectInfo(p.location)?p.location:null,type:p.type,mode:p.mode,price:startingPrice(p,wholeMoney,t),launch:launchPriceText(p,wholeMoney,t),target:sections[0]?.[0]||(visibility.enquiry?'enquiry':null)}}/>
   <ProjectSectionNav sections={sections} enquiry={visibility.enquiry}/>
 
   {(visibility.overview||visibility.photos)&&<ProjectScrollIntroduction photos={visibility.photos?p.images:[]}>

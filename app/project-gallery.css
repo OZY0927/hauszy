@@ -1,7 +1,7 @@
 /* Expanding photo gallery, scoped to the project photography section. */
 .project-story #project-photos{color:var(--paper);background:radial-gradient(ellipse at 12% 70%,color-mix(in srgb,var(--primary) 27.1%,transparent),transparent 55%),var(--ink);padding-block:clamp(36px,5vw,72px);overflow:hidden}
 .project-story #project-photos>.project-story-section-heading{max-width:1320px;margin:0 auto 32px;align-items:end}
-.project-story #project-photos .project-story-section-heading h2{font-size:clamp(28px,3.2vw,48px);line-height:1.12;max-width:650px}
+.project-story #project-photos .project-story-section-heading h2{max-width:650px}
 .project-story #project-photos .eyebrow{color:var(--secondary)}
 .project-story #project-photos .project-story-section-note{color:color-mix(in srgb,var(--paper) 65%,transparent)}
 .project-story #project-photos>.project-story-fine-print{max-width:1320px;margin:24px auto 0;color:color-mix(in srgb,var(--paper) 55%,transparent);text-align:center}

@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {videoSource} from '../lib/video';
+import {isAdVisit} from '../lib/ad-visit';
 import Icon from './Icon';
 import {useLocale} from '../lib/use-locale';
 
@@ -30,6 +31,8 @@ export default function FloatingVideo({url,name}){
   // Start with sound. If the browser refuses, play muted and unmute at the first interaction outside the player (unless the visitor muted it themselves).
   useEffect(()=>{
     if(!source)return;
+    // Visitors from an ad start muted and choose sound themselves.
+    if(isAdVisit()){const v=video.current;if(v){v.muted=true;v.play().catch(()=>{})}setMuted(true);return}
     const v=video.current;if(v){v.muted=false;v.play().catch(()=>{v.muted=true;setMuted(true);v.play().catch(()=>{})})}else setMuted(true);
     const first=e=>{if(chosen.current||panel.current?.contains(e.target))return;sound(true);stop()};
     const stop=()=>['pointerdown','keydown'].forEach(type=>document.removeEventListener(type,first,true));
@@ -39,7 +42,7 @@ export default function FloatingVideo({url,name}){
   useEffect(()=>{const v=video.current;if(!v)return;if(minimised)v.pause();else v.play().catch(()=>{})},[minimised]);
   if(!source||hidden)return null;
   // Embedded players load muted (so autoplay is allowed); unmute them once loaded if the visitor has already interacted with the site.
-  function loaded(){const active=navigator.userActivation?.hasBeenActive;if(!chosen.current&&active)setTimeout(()=>sound(true),400);else if(chosen.current)sound(!muted)}
+  function loaded(){const active=navigator.userActivation?.hasBeenActive;if(!chosen.current&&active&&!isAdVisit())setTimeout(()=>sound(true),400);else if(chosen.current)sound(!muted)}
   function toggleMute(){chosen.current=true;sound(muted)}
   function down(e){if(e.button>0||e.target.closest('button'))return;const box=panel.current.getBoundingClientRect();drag.current={dx:e.clientX-box.left,dy:e.clientY-box.top};e.currentTarget.setPointerCapture(e.pointerId);setDragging(true)}
   function move(e){if(!drag.current)return;setPos(clampTo(panel.current.getBoundingClientRect(),e.clientX-drag.current.dx,e.clientY-drag.current.dy))}

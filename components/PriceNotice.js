@@ -3,6 +3,7 @@ import {useEffect,useId,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import styles from './PriceNotice.module.css';
 import {useLocale} from '../lib/use-locale';
+import {isAdVisit} from '../lib/ad-visit';
 
 const DISMISSED_KEY='hauszy:spa-price-notice-dismissed';
 const NOTICE='The prices shown are {spa} For the {promotions} and {packages}, please {contact} to find out more.';
@@ -29,7 +30,8 @@ export default function PriceNotice({children}){
   let arrival;
   const showWhenReady=()=>{
    if(window.__hauszyPriceNoticePath!==path)return;
-   try{if(localStorage.getItem(DISMISSED_KEY)==='true'){window.__hauszyPriceNoticePath=null;return}}catch{}
+   // Visitors from an ad see the price labels inline instead of a pop-up over the page they came for.
+   try{if(isAdVisit()||localStorage.getItem(DISMISSED_KEY)==='true'){window.__hauszyPriceNoticePath=null;return}}catch{}
    if(document.querySelector('[data-project-navigation-loading],[data-project-route-fallback],dialog[open]')){arrival=setTimeout(showWhenReady,200);return}
    window.__hauszyPriceNoticePath=null;open();
   };

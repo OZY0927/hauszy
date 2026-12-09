@@ -253,9 +253,9 @@ export default function PenangHome({featuredProjects=[]}){
    <img className="hh-hero-photo" src="/penang/skyline.jpg" alt={t('Penang’s skyline, green hills and the Penang Bridge at sunrise')} fetchPriority="high" width="2200" height="1467"/>
    <div className="hh-hero-shade" aria-hidden="true"/>
    {HERO_LANDMARKS.filter(l=>!l.front).map((l,i)=><img key={l.src} className="hh-float" src={l.src} alt="" aria-hidden="true" width="1254" height="1254" style={floatStyle(l,i)}/>)}
-   <h1 id="hh-hero-title" className="hh-hero-title"><span className="hh-hero-kicker">{t('Find your rhythm. In')}</span>{' '}<span className="hh-wordmark" lang={locale==='en'?undefined:LOCALES[locale].htmlLang}>{t('Penang')}</span></h1>
+   <div className="hh-hero-title page-slogan"><span className="hh-hero-kicker">{t('Find your rhythm. In')}</span>{' '}<span className="hh-wordmark" lang={locale==='en'?undefined:LOCALES[locale].htmlLang}>{t('Penang')}</span></div>
    {HERO_LANDMARKS.filter(l=>l.front).map((l,i)=><img key={l.src} className="hh-float hh-float-front" src={l.src} alt="" aria-hidden="true" width="1254" height="1254" style={floatStyle(l,i+2)}/>)}
-   <p className="hh-hero-tagline">{t('Explore Penang projects.')}<br/>{t('Compare prices and floor plans.')}</p>
+   <div className="hh-hero-tagline"><h1 id="hh-hero-title" className="hh-hero-h1">{t('Penang Property Projects & New Launches')}</h1>{t('Compare prices and floor plans.')}</div>
    <a className="hh-hero-scroll" href="#hh-places"><Icon name="arrowDown"/><span>{t('Scroll to discover')}</span></a>
    </div>
   </section>

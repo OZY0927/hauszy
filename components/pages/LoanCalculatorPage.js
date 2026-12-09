@@ -19,7 +19,7 @@ export default async function LoanCalculatorPage({searchParams,locale='en'}){
  if(typeof params.project==='string')initial.project=params.project;
  for(const [param,key] of [['price','price'],['dp','downPct'],['da','downAmount'],['rate','rate'],['years','years']])if(number(params[param]))initial[key]=params[param];
  return <><JsonLd data={toolStructuredData(metadata,locale)}/><main className="calculator-shell">
-  <div className="tools-intro"><div className="eyebrow">{t('PLAN YOUR NEXT CHAPTER')}</div>{translated?<h1>{t('A clearer view of')}<br/><em>{t('your next move.')}</em></h1>:<h1>A clearer view of<br/>your <em>next move.</em></h1>}<p>{t('Work out your monthly instalment and what the loan really costs over time.')}</p></div>
+  <div className="tools-intro"><h1 className="eyebrow">{t('Malaysia Housing Loan Calculator')}</h1><div className="tools-slogan page-slogan">{translated?<>{t('A clearer view of')}<br/><em>{t('your next move.')}</em></>:<>A clearer view of<br/>your <em>next move.</em></>}</div><p>{t('Work out your monthly instalment and what the loan really costs over time.')}</p></div>
   <div className="tools-workbench">
    <LoanCalculator key={JSON.stringify(initial)} initial={initial}/>
    <details className="calculator-sources">

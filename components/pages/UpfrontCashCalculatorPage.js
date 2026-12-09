@@ -35,8 +35,8 @@ export default async function UpfrontCashCalculatorPage({locale='en'}){
  const guide=await getPublishedGuide('first-home-buyer-penang').catch(()=>null);
  return <><JsonLd data={toolStructuredData(metadata,locale)}/><main className="calculator-shell upfront-shell">
   <div className="tools-intro">
-   <div className="eyebrow">{t('PLAN YOUR PURCHASE')}</div>
-   {translated?<h1>{t('Your new home.')}<br/><em>{t('Your upfront costs.')}</em></h1>:<h1>Your new home.<br/>Your <em>upfront costs.</em></h1>}
+   <h1 className="eyebrow">{t('Malaysia Property Upfront Cash Calculator')}</h1>
+   <div className="tools-slogan page-slogan">{translated?<>{t('Your new home.')}<br/><em>{t('Your upfront costs.')}</em></>:<>Your new home.<br/>Your <em>upfront costs.</em></>}</div>
    <p>{t('Choose your buyer and payment type, then adjust the fees your developer covers.')}</p>
   </div>
   <div className="tools-workbench">
