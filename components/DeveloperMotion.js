@@ -2,6 +2,7 @@
 import {useEffect} from 'react';
 import {usePathname} from 'next/navigation';
 import {stillScroll} from '../lib/scroll-motion';
+import {logoPreview} from './developer-preview';
 
 // Motion for the developer pages (components/pages/DevelopersPage.js and DeveloperPage.js), in the spirit of
 // editorial studio sites:
@@ -9,7 +10,7 @@ import {stillScroll} from '../lib/scroll-motion';
 //  [data-count]      headline figures count up from zero the first time they come into view.
 //  [data-dv-reveal]  rows rise and fade in as they scroll into view.
 //  [data-lit]        the introduction lights up word by word as it scrolls through the screen.
-//  [data-preview]    on a pointer device, the directory shows the hovered developer's logo fixed in the middle of the screen.
+//  [data-preview]    on a pointer device, the directory reveals the hovered developer's logo in the middle of the screen.
 // Everything is already in its final state without JS. Reduced motion and narrow screens (stillScroll) skip the
 // scroll-driven parts; the title and counters then simply show their final text.
 const GLYPHS='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/&*+';
@@ -64,63 +65,10 @@ export default function DeveloperMotion(){
    cleanups.push(()=>{cancelAnimationFrame(frame);removeEventListener('scroll',schedule);removeEventListener('resize',schedule);lit.classList.remove('is-lighting')});
   }
 
-  // Logo preview over the directory rows (fine pointers only): fixed in the middle of the screen. The first hover opens it
-  // with an upward wipe; moving to another developer wipes the new logo in from below as the old one wipes out above, on two
-  // stacked layers. Scrolling under a still pointer changes the preview to whichever row is now beneath it.
-  const preview=root.querySelector('.dv-cursor-preview'),layers=preview?[...preview.querySelectorAll('img')]:[];
-  if(preview&&layers.length===2&&!still&&matchMedia('(hover: hover) and (pointer: fine)').matches){
-   let active=null,front=0,shown='',token=0,px=-1,py=-1;
-   // The -80px insets leave room for the logo's drop shadow, which clip-path would otherwise cut off.
-   const SHOW='inset(-80px)',BELOW='inset(calc(100% + 80px) -80px -80px)',ABOVE='inset(-80px -80px calc(100% + 80px))';
-   const timing={duration:750,easing:'cubic-bezier(.19,1,.22,1)',fill:'forwards'};
-   const settle=(el,on)=>{for(const a of el.getAnimations())a.cancel();el.style.opacity=on?'1':'0'};
-   // A logo with a see-through background sits on a coloured card (data-plate) so it doesn't float over the list: sand for
-   // dark or colourful logos, brand red for light ones. Read from a small copy loaded with CORS (the shown image is not, so
-   // it loads either way); if the pixels can't be read, the logo simply shows without a card.
-   const plates=new Map();
-   const plateFor=src=>{
-    if(!plates.has(src))plates.set(src,new Promise(resolve=>{
-     const probe=new Image();probe.crossOrigin='anonymous';
-     probe.onerror=()=>resolve('');
-     probe.onload=()=>{try{
-      const n=48,c=document.createElement('canvas');c.width=c.height=n;
-      const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(probe,0,0,n,n);
-      const px=ctx.getImageData(0,0,n,n).data;let edge=0,clear=0,lum=0,solid=0;
-      for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-       const i=(y*n+x)*4,a=px[i+3];
-       if(x===0||y===0||x===n-1||y===n-1){edge++;if(a<128)clear++}
-       if(a>=128){solid++;lum+=(.2126*px[i]+.7152*px[i+1]+.0722*px[i+2])/255}
-      }
-      resolve(clear/edge<.05?'':solid&&lum/solid>.7?'dark':'light');
-     }catch{resolve('')}};
-     probe.src=src;
-    }));
-    return plates.get(src);
-   };
-   const show=src=>{
-    const t=++token,on=preview.classList.contains('is-on'),next=layers[1-front],prev=layers[front];
-    if(on&&src===shown)return;
-    if(!on&&src===shown){preview.classList.add('is-on');return}
-    if(next.getAttribute('src')!==src)next.src=src;
-    Promise.all([next.decode().catch(()=>{}),plateFor(src)]).then(([,plate])=>{
-     if(t!==token)return;
-     if(plate)next.dataset.plate=plate;else delete next.dataset.plate;
-     shown=src;front=1-front;next.style.zIndex='2';prev.style.zIndex='1';settle(next,true);
-     if(on){
-      next.animate([{clipPath:BELOW,transform:'translateY(14%)'},{clipPath:SHOW,transform:'none'}],timing);
-      prev.animate([{clipPath:SHOW,transform:'none'},{clipPath:ABOVE,transform:'translateY(-14%)'}],timing).finished.then(()=>{if(layers[front]!==prev)settle(prev,false)},()=>{});
-     }else{settle(prev,false);preview.classList.add('is-on')}
-    });
-   };
-   const hide=()=>{token++;preview.classList.remove('is-on')};
-   const pick=link=>{if(link===active)return;active=link;if(link)show(link.dataset.preview);else hide()};
-   const over=e=>pick(e.target.closest?.('[data-preview]')??null);
-   const move=e=>{px=e.clientX;py=e.clientY};
-   const leave=()=>{px=py=-1;pick(null)};
-   const scrolled=()=>{if(px<0)return;const link=document.elementFromPoint(px,py)?.closest?.('[data-preview]');pick(link&&root.contains(link)?link:null)};
-   root.addEventListener('pointerover',over);root.addEventListener('pointermove',move);root.addEventListener('pointerleave',leave);addEventListener('scroll',scrolled,{passive:true});
-   cleanups.push(()=>{token++;root.removeEventListener('pointerover',over);root.removeEventListener('pointermove',move);root.removeEventListener('pointerleave',leave);removeEventListener('scroll',scrolled);for(const l of layers)settle(l,false);preview.classList.remove('is-on')});
-  }
+  // Logo preview over the directory rows (fine pointers only): an ink-blot reveal on WebGL, or a plain fade for reduced
+  // motion (components/developer-preview.js).
+  const preview=root.querySelector('.dv-cursor-preview');
+  if(preview&&matchMedia('(hover: hover) and (pointer: fine)').matches)cleanups.push(logoPreview(root,preview,{reduced}));
   return()=>{for(const fn of cleanups)fn();root.classList.remove('dv-motion')};
  },[path]);
  return null;

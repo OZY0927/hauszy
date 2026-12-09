@@ -84,6 +84,6 @@ export default async function DevelopersPage({locale='en'}){
      })}
     </ol>}
   </section>
-  <div className="dv-cursor-preview" aria-hidden="true"><img alt=""/><img alt=""/></div>
+  <div className="dv-cursor-preview" aria-hidden="true"><canvas/><img alt=""/></div>
  </main>;
 }
