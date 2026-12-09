@@ -50,7 +50,7 @@
 .dv-section-head p{color:var(--dv-dim);max-width:44ch}
 .dv-empty{padding:60px 0;font-size:var(--text-body);color:var(--dv-dim)}
 
-/* Directory rows: index, oversized name that rolls to a copy on hover, figures, and a strip of project photos. */
+/* Directory rows: index, oversized name that rolls to a copy on hover, and an arrow. */
 .dv-list{margin:0;padding:0;list-style:none;border-bottom:1px solid var(--dv-line)}
 .dv-row{border-top:1px solid var(--dv-line)}
 .dv-row-link{position:relative;display:grid;grid-template-columns:1fr 4fr auto;gap:20px;align-items:center;padding:clamp(18px,2.2vw,30px) 0;isolation:isolate}
@@ -60,29 +60,22 @@
 .dv-row-name-text{display:block;transition:transform .6s var(--dv-ease)}
 .dv-row-name-ghost{position:absolute;inset:0;transform:translateY(105%);color:var(--primary)}
 .dv-row-meta{display:flex;align-items:center;gap:clamp(16px,2.5vw,40px);transition:color .3s}
-.dv-row-meta>span:not(.dv-row-arrow){display:grid;gap:4px;text-align:right}
-.dv-row-meta .dv-label{color:var(--dv-dim);transition:color .3s}
-.dv-row-meta strong{font-size:clamp(1.25rem,1rem + 1vw,2rem);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .dv-row-arrow{display:grid;place-items:center;width:52px;height:52px;border:1px solid var(--dv-line);border-radius:50%;transition:transform .5s var(--dv-ease),background .3s,border-color .3s,color .3s}
 .dv-row-arrow .icon{width:20px;height:20px}
-.dv-row-strip{position:absolute;right:calc(52px + clamp(16px,2.5vw,40px)*3 + 9rem);top:50%;display:flex;gap:8px;pointer-events:none;transform:translateY(-50%)}
-.dv-row-strip img{width:clamp(56px,5vw,84px);aspect-ratio:4/3;object-fit:cover;border-radius:3px;opacity:0;transform:translateY(14px) scale(.9);transition:opacity .35s,transform .5s var(--dv-ease)}
-.dv-row-strip img:nth-child(2){transition-delay:.05s}.dv-row-strip img:nth-child(3){transition-delay:.1s}.dv-row-strip img:nth-child(4){transition-delay:.15s}
 @media(hover:hover){
  .dv-row-link:hover:before,.dv-row-link:focus-visible:before{transform:scaleY(1)}
  .dv-row-link:hover,.dv-row-link:focus-visible{color:var(--dv-bg)}
- .dv-row-link:hover .dv-row-index,.dv-row-link:hover .dv-row-meta .dv-label{color:color-mix(in srgb,var(--dv-bg) 60%,var(--dv-ink))}
+ .dv-row-link:hover .dv-row-index{color:color-mix(in srgb,var(--dv-bg) 60%,var(--dv-ink))}
  .dv-row-link:hover .dv-row-name-text{transform:translateY(-105%)}
  .dv-row-link:hover .dv-row-name-ghost{transform:none}
  .dv-row-link:hover .dv-row-arrow{background:var(--primary);border-color:var(--primary);color:#fff;transform:rotate(45deg)}
- .dv-row-link:hover .dv-row-strip img{opacity:1;transform:none}
 }
 /* The photo that trails the cursor over the list. */
-.dv-cursor-preview{position:fixed;left:0;top:0;z-index:4;width:clamp(200px,18vw,300px);aspect-ratio:3/4;pointer-events:none;opacity:0;transition:opacity .3s}
-.dv-cursor-preview img{width:100%;height:100%;object-fit:cover;border-radius:4px;transform:scale(.6);transition:transform .5s var(--dv-ease);box-shadow:0 30px 80px rgb(0 0 0/.45)}
+.dv-cursor-preview{position:fixed;left:0;top:0;z-index:4;width:clamp(180px,16vw,260px);aspect-ratio:1;pointer-events:none;opacity:0;transition:opacity .3s}
+/* The preview is the developer's logo: contained on a light card so any logo shape or colour reads. */
+.dv-cursor-preview img{width:100%;height:100%;object-fit:contain;padding:14%;background:var(--dv-ink);border:1px solid color-mix(in srgb,var(--dv-bg) 18%,transparent);box-sizing:border-box;border-radius:4px;transform:scale(.6);transition:transform .5s var(--dv-ease);box-shadow:0 30px 80px rgb(0 0 0/.45)}
 .dv-cursor-preview.is-on{opacity:1}.dv-cursor-preview.is-on img{transform:none}
 .dv-cursor-preview img:not([src]){display:none}
-.dv-index-page:has(.dv-cursor-preview.is-on) .dv-row-strip{display:none}
 
 /* Scroll reveals (only for rows that start below the fold; see DeveloperMotion). */
 .dv-pending{opacity:0;transform:translateY(40px);transition:opacity .8s var(--dv-ease) var(--dv-delay,0ms),transform 1s var(--dv-ease) var(--dv-delay,0ms)}
@@ -196,7 +189,6 @@
  .dv-row-name{grid-column:1/-1;grid-row:2}
  .dv-row-meta{grid-column:2;grid-row:1;justify-content:flex-end}
  .dv-row-arrow{width:40px;height:40px}
- .dv-row-strip{display:none}
  .dv-about-text{margin-left:0}
  .dv-history-text{margin-left:0}
  .dv-people-grid{grid-template-columns:1fr 1fr}
@@ -209,5 +201,5 @@
 }
 @media(prefers-reduced-motion:reduce){
  .dv-grain,.dv-hero:before,.dv-scroll-cue,.dv-display,.dv-profile-logo{animation:none}
- .dv-row-link:before,.dv-row-name-text,.dv-row-strip img,.dv-award-list li:before,.dv-panel-image,.dv-track-photo img{transition:none}
+ .dv-row-link:before,.dv-row-name-text,.dv-award-list li:before,.dv-panel-image,.dv-track-photo img{transition:none}
 }

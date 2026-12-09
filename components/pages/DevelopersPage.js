@@ -3,7 +3,7 @@ import DeveloperMotion from '../DeveloperMotion';
 import JsonLd from '../JsonLd';
 import Icon from '../Icon';
 import {getDeveloperDirectory} from '../../lib/firestore-server';
-import {developerFacts,developerPath} from '../../lib/developers';
+import {developerPath} from '../../lib/developers';
 import {safeUrl} from '../../lib/project';
 import {LOCALES,localizedHref,translate,translator} from '../../lib/i18n';
 import {absoluteUrl,pageMetadata} from '../../lib/seo';
@@ -12,7 +12,7 @@ import {absoluteUrl,pageMetadata} from '../../lib/seo';
 // Built from the public developer profiles (admin Developers tab) and the Developer field of published projects (see
 // developerDirectory in lib/developers). Names, introductions and awards are shown as entered.
 // The look borrows from editorial studio sites: a dark, grainy canvas, oversized uppercase names, small indexed labels
-// and image previews that follow the pointer. Motion lives in components/DeveloperMotion.js and app/developers.css.
+// and the developer's logo as a preview that follows the pointer. Motion lives in components/DeveloperMotion.js and app/developers.css.
 const DESCRIPTION='Meet the developers behind Penang’s new homes: their background, awards and every project you can view on Hauszy, in one place.';
 
 export function developersMetadata(locale='en'){
@@ -71,17 +71,14 @@ export default async function DevelopersPage({locale='en'}){
     :developers.length===0?<p className="dv-empty">{t('No developers are listed at the moment.')}</p>
     :<ol className="dv-list">
      {developers.map((d,i)=>{
-      const facts=developerFacts(d),photos=d.projects.map(p=>p.images?.[0]).filter(safeUrl).slice(0,4);
+      const logo=safeUrl(d.logo)?d.logo:undefined;
       return <li key={d.slug} className="dv-row" data-dv-reveal>
-       <Link href={localizedHref(developerPath(d),locale)} className="dv-row-link" data-preview={photos[0]||undefined}>
+       <Link href={localizedHref(developerPath(d),locale)} className="dv-row-link" data-preview={logo}>
         <span className="dv-label dv-row-index">/{indexLabel(i+1)}</span>
         <span className="dv-row-name"><span className="dv-row-name-text">{d.name}</span><span className="dv-row-name-text dv-row-name-ghost" aria-hidden="true">{d.name}</span></span>
         <span className="dv-row-meta">
-         <span><span className="dv-label">{t('Projects')}</span><strong>{indexLabel(facts.projects)}</strong></span>
-         <span><span className="dv-label">{t('Awards')}</span><strong>{facts.awards?indexLabel(facts.awards):'—'}</strong></span>
          <span className="dv-row-arrow"><Icon name="arrowUpRight"/></span>
         </span>
-        {photos.length>0&&<span className="dv-row-strip" aria-hidden="true">{photos.map(src=><img key={src} src={src} alt="" loading="lazy" decoding="async"/>)}</span>}
        </Link>
       </li>;
      })}
