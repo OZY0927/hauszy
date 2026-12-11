@@ -103,13 +103,13 @@ html:lang(ta) .project-story .project-developer .developer-section-title{font-si
 .crt-flat-controls{display:flex;justify-content:center;gap:10px;margin-top:-20px}
 .crt-flat-controls button{position:static;translate:none;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line-strong);border-radius:50%;background:var(--paper);color:var(--ink)}
 
-/* A link to the developer's own page, under the figures: an outlined pill that fills on hover. */
+/* A link to the developer's own page, under the figures: a solid rust pill (it must stand out on the rings), deepening to ink on hover. */
 .developer-page-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(22px,3svh,32px)}
-.developer-page-link{display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border:1px solid var(--line-strong);border-radius:999px;font-size:var(--text-caption);color:var(--ink);transition:background .25s,color .25s,border-color .25s}
+.developer-page-link{display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border:1px solid var(--primary);border-radius:999px;background:var(--primary);font-size:var(--text-caption);font-weight:600;color:var(--paper);box-shadow:0 6px 18px color-mix(in srgb,var(--primary) 22%,transparent);transition:background .25s,color .25s,border-color .25s}
 .developer-page-link .icon{width:15px;height:15px;transition:translate .25s}
 .developer-page-link:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .developer-page-link:hover .icon{translate:3px 0}
-.developer-page-link:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.developer-page-link:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
 /* Other projects by the developer: three to a row, the row scrolling sideways when there are more. */
 .developer-projects{margin-top:clamp(22px,2.6svh,36px)}

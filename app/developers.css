@@ -137,13 +137,6 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-l
 .dv-people-grid li:hover .dv-people-name{color:var(--dv-accent)}
 
 /* Awards: ruled rows; each one fills with the light colour on hover. */
-.dv-award-list{margin:0;padding:0;list-style:none;border-bottom:1px solid var(--dv-line)}
-.dv-award-list li{position:relative;display:grid;grid-template-columns:1fr 3fr 2fr;gap:20px;align-items:baseline;padding:22px 0;border-top:1px solid var(--dv-line);isolation:isolate;transition:color .3s}
-.dv-award-list li:before{content:'';position:absolute;inset:0 calc(var(--dv-pad)*-1);z-index:-1;background:var(--dv-accent);clip-path:inset(0 100% 0 0);transition:clip-path .55s var(--dv-ease)}
-.dv-award-year{font-size:clamp(1.25rem,1rem + 1vw,2rem);font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.dv-award-title{font-size:clamp(1.1rem,.95rem + .7vw,1.6rem);font-weight:600;line-height:1.25;letter-spacing:-.02em}
-.dv-award-organiser{color:var(--dv-dim);text-align:right;transition:color .3s}
-@media(hover:hover){.dv-award-list li:hover{color:var(--dv-bg)}.dv-award-list li:hover:before{clip-path:inset(0)}.dv-award-list li:hover .dv-award-organiser{color:color-mix(in srgb,var(--dv-bg) 70%,var(--dv-accent))}}
 
 /* Projects: full-width panels that pin under the header and stack as the next one scrolls over them. */
 .dv-panels{margin:0 calc(var(--dv-pad)*-1);padding:0;list-style:none}
@@ -207,8 +200,6 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-l
  .dv-about-text{margin-left:0}
  .dv-history-text{margin-left:0}
  .dv-people-grid{grid-template-columns:1fr 1fr}
- .dv-award-list li{grid-template-columns:auto 1fr;gap:4px 16px}
- .dv-award-organiser{grid-column:2;text-align:left}
  .dv-panel{position:relative;top:auto;height:auto;min-height:78svh}
  .dv-panel-meta{grid-template-columns:1fr 1fr}
  .dv-panel-cta{grid-column:1/-1;justify-self:start}
@@ -216,7 +207,7 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-l
 }
 @media(prefers-reduced-motion:reduce){
  .dv-grain,.dv-hero:before,.dv-scroll-cue,.dv-display,.dv-profile-logo{animation:none}
- .dv-row-link:before,.dv-row-name-text,.dv-award-list li:before,.dv-panel-image,.dv-track-photo img{transition:none}
+ .dv-row-link:before,.dv-row-name-text,.dv-panel-image,.dv-track-photo img{transition:none}
 }
 
 /* Developer page: scroll-driven transitions between sections, in the manner of award-winning studio sites. Each runs on
@@ -241,7 +232,7 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-l
   .dv-profile-page .dv-section-head>:nth-child(3){animation-range:entry 60% cover 40%}
   @keyframes dv-head-in{from{clip-path:inset(0 0 100% 0);transform:translateY(110%)}to{clip-path:inset(0 0 -20% 0);transform:none}}
 
-  .dv-profile-page :is(.dv-about-text,.dv-history-text,.dv-people-grid,.dv-award-list,.dv-track-grid){
+  .dv-profile-page :is(.dv-about-text,.dv-history-text,.dv-people-grid,.dv-track-grid){
    animation:dv-curtain linear both,dv-dim linear both;animation-timeline:view(),view();animation-range:entry 0% cover 30%,exit 30% exit 100%}
   @keyframes dv-curtain{from{clip-path:inset(10% 7% 0 7% round 28px);transform:translateY(80px)}to{clip-path:inset(-200px -100vw round 0px);transform:none}}
   @keyframes dv-dim{to{opacity:.25}}

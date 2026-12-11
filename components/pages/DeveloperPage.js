@@ -11,12 +11,14 @@ import {projectHref} from '../../lib/project-links';
 import {placeLabel} from '../../lib/place-names';
 import {LOCALES,isInLocale,localizedHref,textLang,translator} from '../../lib/i18n';
 import {absoluteUrl,organizationId,pageMetadata,searchSnippet} from '../../lib/seo';
+import ScrollTimeline from '../ui/scroll-timeline';
 
 // One developer's page (/developers/<slug>/), shared by app/(en)/developers/[slug]/page.js and each language's copy.
 // The layout follows editorial studio sites (see app/developers.css): small indexed labels, oversized type, ruled lists.
 // 1 Company profile: the name as an oversized title with the logo, year established and headquarters in the label grid,
 //   headline figures, and the introduction lit word by word as it scrolls past.
-// 2 Company background: the history as a large statement, founders and key management as a team grid, the awards.
+// 2 Company background: the history as a large statement, founders and key management as a team grid, the awards as a
+//   timeline whose line draws itself as you scroll (components/ui/scroll-timeline).
 // 3 Development track record: previous projects, then the projects on Hauszy as full-width panels that stack.
 // Everything the admin types (introduction, history, people, awards) is shown as entered.
 const findDeveloper=async slug=>isDeveloperSlug(slug)?(await getDeveloperDirectory()).find(d=>d.slug===slug)||null:null;
@@ -102,7 +104,7 @@ export default async function DeveloperPage({params,locale='en'}){
 
   {d.awards.length>0&&<section className="dv-section dv-awards" aria-labelledby="dv-awards-title">
    <div className="dv-section-head"><span className="dv-label">{next()}</span><h2 id="dv-awards-title" className="dv-label">{t('RECOGNITIONS')}</h2><p className="dv-label">{t('Listed newest first.')}</p></div>
-   <ol className="dv-award-list">{d.awards.map((a,i)=><li key={i} data-dv-reveal><span className="dv-award-year">{a.year||'—'}</span><span className="dv-award-title">{a.title}</span><span className="dv-label dv-award-organiser">{a.organiser}</span></li>)}</ol>
+   <ScrollTimeline milestones={d.awards.map((a,i)=>({id:String(i),date:a.year?String(a.year):undefined,title:a.title,description:a.organiser||undefined}))}/>
   </section>}
 
   {d.previousProjects.length>0&&<section className="dv-section dv-track" aria-labelledby="dv-track-title">
