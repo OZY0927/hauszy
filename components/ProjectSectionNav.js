@@ -42,7 +42,8 @@ export default function ProjectSectionNav({sections,enquiry}){
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.update();
   for(const trigger of ScrollTrigger.getAll()){
-   trigger.getTween()?.progress(1);
+   // getTween() gives 0 (not null) when a trigger has no smoothing tween, so check it before use.
+   const tween=trigger.getTween();if(tween)tween.progress(1);
    if(!trigger.vars.scrub&&trigger.trigger&&target.contains(trigger.trigger)&&trigger.isActive)trigger.animation?.progress(1);
   }
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)arrival.current=target.animate([{opacity:.65,translate:'0 20px'},{opacity:1,translate:'0 0'}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'});

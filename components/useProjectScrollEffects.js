@@ -35,17 +35,15 @@ export default function useProjectScrollEffects(root,ready){
    const categories=page.querySelector('.location-atlas-categories');
    if(categories&&categories.getBoundingClientRect().top>=innerHeight*.94)gsap.from(categories.children,{x:-22,opacity:0,duration:.65,stagger:.07,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:categories,start:'top 90%',once:true}});
    page.querySelectorAll('.showroom-grid>button').forEach((el,index)=>reveal(el,{rotation:desktop?(index%2?2:-2):0,scale:.96,delay:Math.min(index,4)*.06}));
-   // Developer section: the TV swings up into place as it scrolls in (scrubbed), the name rises word by word,
+   // Developer section without awards (with awards, DeveloperShowcase owns the whole scene): the name rises word by word,
    // then the logo, introduction, figures and other projects follow.
-   page.querySelectorAll('.developer-profile-text>p,.developer-awards-more').forEach(el=>reveal(el,{y:22}));
-   page.querySelectorAll('.crt-set').forEach(set=>gsap.fromTo(set,{y:110,rotation:-5,scale:.86,transformOrigin:'50% 100%'},{y:0,rotation:0,scale:1,ease:'none',scrollTrigger:{trigger:set,start:'top bottom',end:'top 45%',scrub:.6}}));
-   page.querySelectorAll('.crt-caption').forEach(el=>reveal(el,{x:-24,y:0}));
-   page.querySelectorAll('.developer-profile-name h3').forEach(title=>{
+   page.querySelectorAll('.developer-profile:not(.has-awards) .developer-profile-text>p').forEach(el=>reveal(el,{y:22}));
+   page.querySelectorAll('.developer-profile:not(.has-awards) .developer-profile-name h3').forEach(title=>{
     if(title.getBoundingClientRect().top<innerHeight*.94)return;
     gsap.from(title.querySelectorAll('.developer-name-word>span'),{yPercent:115,rotation:4,duration:.9,stagger:.07,ease:'power4.out',clearProps:'transform',scrollTrigger:{trigger:title,start:'top 88%',once:true}});
    });
-   page.querySelectorAll('.developer-logo').forEach(el=>reveal(el,{y:0,scale:.6,rotation:-10,duration:.9,ease:'back.out(1.8)'}));
-   page.querySelectorAll('.developer-stats').forEach(list=>{
+   page.querySelectorAll('.developer-profile:not(.has-awards) .developer-logo').forEach(el=>reveal(el,{y:0,scale:.6,rotation:-10,duration:.9,ease:'back.out(1.8)'}));
+   page.querySelectorAll('.developer-profile:not(.has-awards) .developer-stats').forEach(list=>{
     if(list.getBoundingClientRect().top<innerHeight*.94)return;
     gsap.from(list.children,{y:26,opacity:0,stagger:.09,duration:.7,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:list,start:'top 92%',once:true}});
     // Count each figure up (a year counts up from a few decades before it); the final text is always the real value.

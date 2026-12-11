@@ -14,186 +14,131 @@
 @media(max-width:700px){.project-story .project-details{padding:32px 20px 64px}.project-story .project-details-intro{display:block}.project-details-intro-note{text-align:left;margin-top:18px}.project-details-aura{inset:20% 10% 20%}}
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){.project-details-aura{display:none}}
 
-/* "About the developer" (components/ProjectDeveloper): the awards play on an old-style TV (DeveloperAwardsTV) on the
-   left, the logo, name and introduction sit on the right, and the developer's other projects follow in a sideways rail.
-   Joint-venture developers stack, each with its own top rule. Scroll reveals are in useProjectScrollEffects. */
-.developer-profile{padding-top:clamp(8px,2svh,20px)}
-.developer-profile+.developer-profile{margin-top:clamp(40px,7svh,72px);border-top:1px solid var(--line-strong)}
-.developer-profile-intro{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,6vw,110px);align-items:start}
-.developer-profile.has-awards .developer-profile-intro{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(36px,6vw,104px)}
+/* "About the developer" (components/ProjectDeveloper). With awards (DeveloperShowcase): the eyebrow and title above a
+   wooden TV playing the awards (DeveloperAwardsTV), a 3D scene with its stone slab, sand arch and palm frond; beside it
+   the logo card, the name, a short rule, the introduction and the figures. On desktop with motion the scene fills the
+   screen and pins while the camera pulls back from the TV's screen (.is-scrolled). The developer's other projects follow,
+   three to a row. Without awards, the reveals in useProjectScrollEffects apply. */
+.project-story .project-developer{position:relative;padding-block:clamp(56px,9svh,104px)}
+.project-story .project-developer{overflow-x:clip}
+/* Its own backdrop: echo rings in the theme colours, drawn and animated by DeveloperBackdrop. The rings layer is a
+   screen tall and sticks in view across the whole section (so the rings stay centred while the TV scene is pinned); a
+   soft ink vignette and a fine grain sit over it. The TV canvas is transparent, so the rings show through the scene. */
+.project-story .project-story-section.project-developer{isolation:isolate;background:#e8d2b7}
+.developer-backdrop{position:absolute;inset:0;z-index:-1;overflow:clip;pointer-events:none}
+.developer-backdrop-rings{position:sticky;top:0;height:100vh;background-color:#fcf8f2}
+.developer-backdrop-rings::before,.developer-backdrop-rings::after{content:"";position:absolute;inset:0}
+.developer-backdrop-rings::before{background:radial-gradient(circle at 50% 50%,rgba(53,42,37,0) 52%,rgba(53,42,37,.05) 100%)}
+.developer-backdrop-rings::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E") 0 0/120px 120px;mix-blend-mode:overlay}
+.developer-profile+.developer-profile{margin-top:clamp(40px,7svh,72px);padding-top:clamp(40px,7svh,72px);border-top:1px solid var(--line-strong)}
+.developer-profile-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(36px,7.5vw,122px);align-items:start}
+.developer-profile-intro>.developer-heading{grid-column:1/-1}
 .developer-profile:not(.has-awards) .developer-profile-copy{display:contents}
-.developer-profile-name{display:grid;gap:22px;justify-items:start}
-.developer-logo{display:grid;place-items:center;width:clamp(76px,7vw,104px);aspect-ratio:1;padding:12px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 14px 30px -18px color-mix(in srgb,var(--ink) 45%,transparent)}
+.developer-scene{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,44fr);grid-template-rows:auto 1fr;column-gap:clamp(36px,7.5vw,122px)}
+.developer-scene>.developer-heading{grid-column:1;grid-row:1}
+.developer-scene>.developer-profile-awards{grid-column:1;grid-row:2}
+.developer-scene>.developer-profile-copy{grid-column:2;grid-row:1/span 2;align-self:start;padding-top:clamp(36px,3.6vw,58px)}
+/* Pinned: the canvas spans the screen's full width and height behind both columns; the copy sits centred on the right. */
+.developer-scene.is-scrolled{height:100svh;grid-template-rows:auto 1fr;padding-top:clamp(28px,6svh,64px)}
+.developer-scene.is-scrolled>.developer-profile-awards{grid-column:1/-1;grid-row:1/-1;position:relative;z-index:0;margin-inline:calc(50% - 50vw);margin-top:calc(-1 * clamp(28px,6svh,64px))}
+.developer-scene.is-scrolled .crt{margin:0;width:100%;height:100%}
+.developer-scene.is-scrolled .crt-set,.developer-scene.is-scrolled .crt-stage{height:100%}
+.developer-scene.is-scrolled .crt-stage{aspect-ratio:auto}
+.developer-scene.is-scrolled>.developer-heading,.developer-scene.is-scrolled>.developer-profile-copy{position:relative;z-index:1;pointer-events:none}
+.developer-scene.is-scrolled>.developer-profile-copy{grid-row:1/-1;align-self:center;padding-top:0}
+.developer-scene.is-scrolled>.developer-profile-copy :is(a,summary,details){pointer-events:auto}
+
+/* Section heading: rust eyebrow with a thin rule after it, then the title. */
+.project-story .project-developer .developer-heading{display:block;margin:0}
+.project-story .project-developer .developer-heading .eyebrow{display:flex;align-items:center;gap:14px;color:var(--primary);letter-spacing:.2em}
+.project-developer .developer-heading .eyebrow::after{content:'';width:clamp(48px,5.5vw,86px);height:1px;background:color-mix(in srgb,var(--primary) 45%,transparent)}
+.project-story .project-developer .developer-section-title{max-width:none;margin:6px 0 0;font-weight:500;letter-spacing:-.035em;line-height:1.08;text-wrap:pretty}
+html:lang(ta) .project-story .project-developer .developer-section-title{font-size:min(var(--project-type-heading,2.25rem),4.6vw)}
+.developer-profile:not(.has-awards) .developer-heading{margin-bottom:clamp(28px,4svh,44px)}
+
+/* Right column: logo card, name, short rule, introduction, figures. */
+/* The logo card sits to the left of the name, centred on it. */
+.developer-profile-name{display:flex;align-items:center;gap:clamp(16px,1.6vw,26px)}
+.developer-logos{display:flex;flex:none;gap:12px}
+.developer-logo{display:grid;place-items:center;width:clamp(80px,6.5vw,104px);aspect-ratio:104/90;padding:14px;border-radius:10px;background:#fff;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 10px 26px -14px color-mix(in srgb,var(--ink) 40%,transparent),0 2px 6px -2px color-mix(in srgb,var(--ink) 18%,transparent)}
 .developer-logo img{display:block;max-width:100%;max-height:100%;object-fit:contain}
-.project-story .developer-profile-name h3{margin:0;font-size:clamp(2.25rem,4.2vw,4rem);font-weight:500;line-height:1.02;letter-spacing:-.05em;text-wrap:balance}
+.project-story .developer-profile-name h3{min-width:0;margin:0;font-size:clamp(2.5rem,4.3vw,4.25rem);font-weight:500;line-height:1;letter-spacing:-.045em;text-wrap:balance}
 .developer-name-word{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
 .developer-name-word>span{display:inline-block}
-.developer-profile-text{max-width:640px;margin-top:clamp(22px,3svh,34px);padding-top:clamp(18px,2.5svh,28px);border-top:1px solid var(--line-strong)}
-.project-story .developer-profile-text p{margin:0 0 1.1em;font-size:clamp(1rem,1.15vw,1.1875rem);line-height:1.75;color:var(--ink)}
-.project-story .developer-profile-text p:first-child::first-line{font-weight:500}
+.developer-profile-text{max-width:640px;margin-top:clamp(16px,2svh,24px);padding-top:clamp(22px,3svh,30px);position:relative}
+.developer-profile-text::before{content:"";position:absolute;top:0;left:0;width:54px;height:1.5px;background:var(--primary);transform:scaleX(var(--rule,1));transform-origin:left}
+.project-story .developer-profile-text p{margin:0 0 1em;font-size:clamp(1rem,1.08vw,1.0625rem);line-height:1.62;color:var(--ink)}
 .project-story .developer-profile-text p:last-child{margin-bottom:0}
-.developer-profile:not(.has-awards) .developer-profile-text{margin-top:0;padding-top:6px;border-top:0}
-.developer-stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin:clamp(24px,3.5svh,36px) 0 0;padding:0}
-.developer-stats>div{display:grid;gap:4px;justify-items:start;text-align:left}
-.developer-stats dt{order:2;font-size:var(--text-caption);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.developer-stats dd{margin:0;font-size:clamp(1.75rem,2.6vw,2.5rem);font-weight:500;letter-spacing:-.04em;line-height:1;color:var(--primary);font-variant-numeric:tabular-nums}
-.developer-awards-count{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 6px;border-radius:999px;background:var(--surface-soft);color:var(--ink);font-size:var(--text-caption);letter-spacing:0;font-variant-numeric:tabular-nums}
+.developer-profile:not(.has-awards) .developer-profile-text{margin-top:0;padding-top:0}
+.developer-profile:not(.has-awards) .developer-profile-text::before{display:none}
+.developer-stats{display:flex;flex-wrap:wrap;gap:12px 0;margin:clamp(20px,3svh,30px) 0 0;padding:0}
+.developer-stats>div{display:grid;gap:8px;justify-items:start;text-align:left;padding-inline:clamp(24px,2.6vw,40px);border-left:1px solid color-mix(in srgb,var(--primary) 45%,transparent)}
+.developer-stats>div:first-child{padding-left:0;border-left:0}
+.developer-stats dt{order:2;font-size:var(--text-caption);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.developer-stats dd{margin:0;font-size:clamp(1.875rem,2.4vw,2.375rem);font-weight:400;letter-spacing:-.02em;line-height:1;color:var(--primary);font-variant-numeric:tabular-nums}
+.developer-profile:not(.has-awards) .developer-stats{grid-column:2}
 
-/* The television. Cabinet in warm wood, a curved dark screen with scanlines, a rolling bar and glass glare; a side panel
-   with a channel read-out, two knobs (previous / next) that turn with the channel, a speaker grille and the pause button. */
-.crt{margin:0;max-width:600px;width:100%}
-.crt-caption{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;font-size:var(--text-label);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.crt-set{position:relative;padding-top:clamp(52px,6vw,72px);will-change:transform}
-.crt-set::after{content:'';position:absolute;left:8%;right:8%;bottom:-14px;height:26px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 30%,transparent),transparent);z-index:-1}
-.crt-antenna{position:absolute;top:0;left:50%;width:160px;height:100%;translate:-50% 0;pointer-events:none}
-.crt-antenna>span{position:absolute;left:50%;top:6px;width:3px;height:clamp(56px,6.5vw,78px);margin-left:-1.5px;border-radius:3px;background:linear-gradient(#efe6dc,#8d7f74);transform-origin:50% 100%}
-.crt-antenna>span::before{content:'';position:absolute;top:-5px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#a99b8f)}
-.crt-antenna>span:first-child{rotate:-30deg}
-.crt-antenna>span:nth-child(2){rotate:24deg}
-.crt-antenna>i{position:absolute;left:50%;top:clamp(52px,6vw,72px);width:52px;height:20px;translate:-50% -100%;border-radius:52px 52px 6px 6px;background:linear-gradient(#4a3a30,#22170f)}
-.crt-cabinet{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(70px,7vw,96px);gap:clamp(12px,1.4vw,18px);padding:clamp(14px,1.6vw,22px);border-radius:clamp(20px,2.2vw,30px);
- background:repeating-linear-gradient(93deg,rgba(255,255,255,.035) 0 2px,transparent 2px 11px),repeating-linear-gradient(87deg,rgba(0,0,0,.09) 0 1px,transparent 1px 27px),linear-gradient(160deg,color-mix(in srgb,var(--primary) 62%,#4a2a17),#5a2c18 55%,#3b1d0e);
- box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -8px 18px rgba(0,0,0,.35),0 40px 70px -30px color-mix(in srgb,var(--ink) 70%,transparent)}
-.crt-bezel{padding:clamp(10px,1.2vw,16px);border-radius:clamp(18px,2vw,26px);background:linear-gradient(145deg,#33271f,#110c09);box-shadow:inset 0 0 0 2px rgba(255,255,255,.05),inset 0 8px 18px rgba(0,0,0,.65),0 1px 0 rgba(255,255,255,.15)}
-.crt-screen{position:relative;aspect-ratio:4/3;overflow:hidden;isolation:isolate;border-radius:12% / 15%;background:radial-gradient(ellipse at 50% 45%,#3c2b21,#1b130e 58%,#090605);box-shadow:inset 0 0 70px rgba(0,0,0,.85),inset 0 0 16px rgba(0,0,0,.9);color:#ffeed6}
-.crt-picture{position:absolute;inset:0;display:flex;flex-direction:column;padding:7% 8% 17%;text-shadow:0 0 10px rgba(255,196,140,.45);transition:filter .2s,transform .2s}
-.crt-osd{display:flex;justify-content:space-between;gap:12px;font:600 clamp(10px,1vw,13px)/1.2 ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#a6f7b8;text-shadow:0 0 8px rgba(120,255,150,.65)}
-.crt-osd-count{opacity:.75;text-align:right}
-.crt-program{display:grid;gap:clamp(6px,.8vw,10px);margin:auto 0;animation:crt-tune-in .7s cubic-bezier(.2,.8,.2,1) both}
-.crt-year{font-size:clamp(2.5rem,5.6vw,4.75rem);font-weight:600;line-height:.95;letter-spacing:-.05em;color:var(--secondary);text-shadow:0 0 18px color-mix(in srgb,var(--secondary) 70%,transparent),0 0 2px #fff6e5}
-.project-story .crt-title{margin:0;font-size:clamp(1rem,1.65vw,1.5rem);line-height:1.25;letter-spacing:-.015em;color:#fff4e4;text-wrap:balance}
-.project-story .crt-organiser{margin:0;font-size:clamp(10px,.95vw,13px);line-height:1.4;letter-spacing:.16em;text-transform:uppercase;color:#dcc1a0}
-.crt-progress{position:absolute;left:8%;right:8%;bottom:calc(13% + 10px);height:2px;background:rgba(255,238,214,.14);overflow:hidden}
-.crt-progress>span{display:block;height:100%;background:#ffeed6;box-shadow:0 0 8px #ffeed6;transform:scaleX(0);transform-origin:left}
-.crt.is-playing .crt-progress>span{animation:crt-progress var(--hold) linear forwards}
-.crt-crawl{position:absolute;left:0;right:0;bottom:0;height:13%;display:flex;align-items:center;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--primary) 92%,#000),color-mix(in srgb,var(--primary) 70%,#000));color:#fff1dc;font:600 clamp(9px,.9vw,12px)/1 ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
-.crt-crawl>div{display:flex;width:max-content;animation:crt-crawl 32s linear infinite}
-.crt-crawl>div>span{display:flex;gap:44px;padding-right:44px}
-.crt-static,.crt-scanlines,.crt-roll,.crt-glare{position:absolute;pointer-events:none}
-.crt-static{inset:-40%;z-index:2;opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .9 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/160px;transition:opacity .12s}
-.crt-scanlines{inset:0;z-index:3;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.3) 0 1px,transparent 1px 3px)}
-.crt-roll{left:0;right:0;top:-30%;height:24%;z-index:3;background:linear-gradient(transparent,rgba(255,240,220,.07),transparent)}
-.crt-glare{inset:0;z-index:4;background:radial-gradient(ellipse 55% 38% at 28% 16%,rgba(255,255,255,.16),transparent 70%),radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.6) 100%)}
-.crt-panel{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.2vw,16px);padding:clamp(10px,1vw,14px) 6px;border-radius:16px;background:linear-gradient(#2c211b,#15100c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 6px 12px rgba(0,0,0,.5)}
-.crt-badge{padding:7px 9px;border-radius:6px;background:#0c0806;font:600 clamp(15px,1.6vw,22px)/1 ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;letter-spacing:.04em;color:#ff9d6c;text-shadow:0 0 8px rgba(255,120,70,.85);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
-.crt-badge small{font-size:.55em;opacity:.6}
-.crt-knobs{display:grid;gap:clamp(8px,1vw,14px)}
-.crt-knob{position:relative;display:grid;place-items:center;width:clamp(42px,4.4vw,58px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3e9dc,#ad9e8f 55%,#5d5148);box-shadow:0 5px 10px rgba(0,0,0,.55),inset 0 -3px 5px rgba(0,0,0,.35),inset 0 2px 2px rgba(255,255,255,.6);color:#2a201b;transition:transform .15s,box-shadow .15s}
-.crt-knob>span{position:absolute;inset:5px;border-radius:50%;background:repeating-conic-gradient(rgba(0,0,0,.13) 0 4deg,transparent 4deg 12deg);transform:rotate(var(--turn,0deg));transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
-.crt-knob>span::after{content:'';position:absolute;top:3px;left:50%;width:3px;height:22%;margin-left:-1.5px;border-radius:2px;background:var(--primary)}
-.crt-knob:nth-child(2)>span{transform:rotate(calc(var(--turn,0deg) * -1))}
-.crt-knob .icon{position:relative;width:15px;height:15px;opacity:.75}
-.crt-knob:hover{transform:translateY(-1px)}
-.crt-knob:active{transform:scale(.94);box-shadow:0 2px 5px rgba(0,0,0,.55),inset 0 -2px 4px rgba(0,0,0,.35)}
-.crt-knob:focus-visible,.crt-power:focus-visible{outline:2px solid var(--secondary);outline-offset:3px}
-.crt-speaker{flex:1;width:100%;min-height:36px;border-radius:8px;background:radial-gradient(circle,rgba(0,0,0,.7) 1.4px,transparent 1.7px) 0 0/8px 8px,#3c2d24}
-.crt-power{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:36px;padding:6px 8px;border:0;border-radius:999px;background:#0c0806;color:#ead9c3;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-.crt-power svg{width:12px;height:12px}
-.crt-led{width:8px;height:8px;border-radius:50%;background:#e8a23a;box-shadow:0 0 6px #e8a23a}
-.crt.is-playing .crt-led{background:#ff5b36;box-shadow:0 0 9px #ff5b36}
-.crt-feet{display:flex;justify-content:space-between;padding:0 12%}
-.crt-feet>span{width:clamp(34px,4vw,52px);height:clamp(12px,1.4vw,18px);background:linear-gradient(#3b2a20,#1a120d);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+/* Read by screen readers only: the TV's caption, its award count and the projects heading. */
+.crt-caption,.crt-count,.developer-projects-title,.crt:not(.is-flat) .crt-text{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 
-/* Power on (first time the set scrolls into view) and the change of channel. */
-.crt.is-off .crt-picture,.crt.is-off .crt-crawl{opacity:0}
-.crt.is-off .crt-screen{background:radial-gradient(ellipse at 50% 45%,#211813,#0e0a08 60%,#060403)}
-.crt.is-tuning .crt-static{opacity:.9}
-.crt.is-tuning .crt-picture{filter:blur(1.5px) brightness(1.7) contrast(1.3);transform:skewX(-5deg) scaleY(1.05)}
-@media(prefers-reduced-motion:no-preference){
- .crt.is-booting .crt-picture,.crt.is-booting .crt-crawl{animation:crt-boot 1.1s cubic-bezier(.2,.8,.2,1) both}
- .crt.is-booting .crt-screen{animation:crt-boot-glow 1.1s ease-out both}
- .crt.is-tuning .crt-static{animation:crt-noise .14s steps(3) infinite}
- .crt.is-tuning .crt-cabinet{animation:crt-jolt .3s ease-out}
- .crt.is-on .crt-picture{animation:crt-flicker 5s steps(1) infinite}
- .crt-roll{animation:crt-roll 7s linear infinite}
- .crt-antenna>span:first-child{animation:crt-sway 6s ease-in-out infinite}
- .crt-antenna>span:nth-child(2){animation:crt-sway 7s ease-in-out -2s infinite reverse}
- .crt.is-tuning .crt-antenna>span{animation-duration:.5s}
-}
-@keyframes crt-boot{0%{transform:scale(.02,.006);filter:brightness(5);opacity:1}30%{transform:scale(1,.006);filter:brightness(5)}62%{transform:scale(1,1.06);filter:brightness(1.8)}100%{transform:none;filter:none}}
-@keyframes crt-boot-glow{0%,30%{box-shadow:inset 0 0 70px rgba(0,0,0,.85),0 0 0 rgba(255,220,180,0)}55%{box-shadow:inset 0 0 20px rgba(0,0,0,.5),0 0 40px rgba(255,220,180,.35)}100%{box-shadow:inset 0 0 70px rgba(0,0,0,.85),inset 0 0 16px rgba(0,0,0,.9)}}
-@keyframes crt-tune-in{0%{opacity:0;transform:scaleY(1.35) skewX(12deg);filter:blur(6px)}55%{opacity:1;transform:scaleY(.96) skewX(-2deg);filter:blur(.5px)}100%{opacity:1;transform:none;filter:none}}
-@keyframes crt-noise{0%{transform:translate(0,0)}33%{transform:translate(-9%,6%)}66%{transform:translate(7%,-8%)}100%{transform:translate(-4%,9%)}}
-@keyframes crt-jolt{0%,100%{transform:none}30%{transform:translate(-2px,1px) rotate(-.4deg)}60%{transform:translate(2px,-1px) rotate(.3deg)}}
-@keyframes crt-flicker{0%,100%{opacity:1}48%{opacity:.94}49%{opacity:1}82%{opacity:.97}83%{opacity:1}}
-@keyframes crt-roll{to{top:110%}}
-@keyframes crt-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-@keyframes crt-progress{to{transform:scaleX(1)}}
-@keyframes crt-crawl{to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.crt-crawl>div{animation:none}.crt-program{animation:none}.crt.is-tuning .crt-picture{filter:none;transform:none}.crt.is-tuning .crt-static{opacity:0}}
+/* The television (DeveloperAwardsTV): a Three.js scene (set, slab, arch and palm) on a transparent canvas. Its two dials
+   are real buttons placed over the 3D ones (moved there each frame); they light up on hover or focus. */
+.crt{position:relative;margin:0 0 0 1%;width:98%}
+.crt-set{position:relative;will-change:transform}
+.crt-stage{position:relative;width:100%;aspect-ratio:16/9;touch-action:pan-y}
+.crt-stage>canvas{display:block;width:100%!important;height:100%!important}
+/* Previous / next: real buttons over the two dials on the side panel; they glow and show an arrow on hover or focus. */
+.crt-knob{position:absolute;left:0;top:0;display:grid;place-items:center;width:clamp(24px,5.2%,38px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:transparent;color:transparent;cursor:pointer;transition:box-shadow .2s,color .2s,background .2s,scale .15s}
+.crt-knob .icon{width:14px;height:14px}
+.crt-knob[hidden]{display:none}
+.crt-knob:hover,.crt-knob:focus-visible{color:#2a1a10;background:rgba(255,240,215,.45);box-shadow:0 0 0 2px rgba(255,226,180,.9),0 0 20px rgba(255,200,140,.75)}
+.crt-knob:focus-visible{outline:2px solid var(--secondary);outline-offset:3px}
+.crt-knob:active{scale:.9}
+/* Without WebGL: the award on a plain dark card with simple controls. */
+.crt.is-flat .crt-stage{display:none}
+.crt.is-flat .crt-text{display:grid;gap:10px;margin:0 6% 40px;padding:28px 30px;border-radius:18px;background:#24170f;color:#f6ebdb;box-shadow:0 0 0 10px #9a4d22}
+.crt-text-year{color:#e9b86a;font-weight:600;font-size:1.5rem}
+.project-story .crt-text-title{margin:0;font-size:1.125rem;line-height:1.35}
+.project-story .crt-text-organiser{margin:0;font-size:var(--text-caption);letter-spacing:.16em;text-transform:uppercase;color:#d8c2a2}
+.crt-flat-controls{display:flex;justify-content:center;gap:10px;margin-top:-20px}
+.crt-flat-controls button{position:static;translate:none;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line-strong);border-radius:50%;background:var(--paper);color:var(--ink)}
 
-/* The full award list, folded under the TV. */
-.developer-awards-more{margin-top:clamp(22px,3svh,32px)}
-.developer-awards-more summary{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--line-strong);border-radius:999px;font-size:var(--text-caption);list-style:none;cursor:pointer;transition:background .25s,color .25s}
-.developer-awards-more summary::-webkit-details-marker{display:none}
-.developer-awards-more summary:hover{background:var(--ink);color:var(--paper)}
-.developer-awards-more .developer-awards-close,.developer-awards-more[open] .developer-awards-open{display:none}
-.developer-awards-more[open] .developer-awards-close{display:inline}
-.developer-award-list{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--ink)}
-.developer-award-list li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 18px;align-items:baseline;padding:14px 4px;border-bottom:1px solid var(--line-strong);transition:background .25s,padding .35s cubic-bezier(.22,1,.36,1)}
-.developer-award-list li:hover{background:color-mix(in srgb,var(--secondary) 12%,transparent);padding-inline:12px}
-.developer-award-year{color:var(--primary);font-variant-numeric:tabular-nums;font-size:var(--text-small)}
-.developer-award-title{font-size:clamp(1rem,1.2vw,1.125rem);letter-spacing:-.01em;line-height:1.35}
-.developer-award-organiser{grid-column:2;color:var(--muted);font-size:var(--text-caption)}
+/* A link to the developer's own page, under the figures: an outlined pill that fills on hover. */
+.developer-page-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(22px,3svh,32px)}
+.developer-page-link{display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border:1px solid var(--line-strong);border-radius:999px;font-size:var(--text-caption);color:var(--ink);transition:background .25s,color .25s,border-color .25s}
+.developer-page-link .icon{width:15px;height:15px;transition:translate .25s}
+.developer-page-link:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.developer-page-link:hover .icon{translate:3px 0}
+.developer-page-link:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 
-/* Other projects by the developer. */
-.developer-projects{margin-top:clamp(40px,7svh,72px)}
-.project-story .developer-projects-head>h3{display:flex;align-items:baseline;gap:12px;margin:0;font-size:var(--text-label);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.developer-projects-head{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:18px}
-.developer-projects-arrows{display:flex;gap:8px}
-.developer-projects-arrows button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:none;color:var(--ink);transition:background .25s,color .25s,opacity .25s}
-.developer-projects-arrows button:not(:disabled):hover{background:var(--ink);color:var(--paper)}
-.developer-projects-arrows button:disabled{opacity:.35;cursor:default}
-.developer-projects-rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(260px,26vw,360px);gap:16px;margin:0 calc(var(--project-gutter,20px) * -1);padding:0 var(--project-gutter,20px) 8px;list-style:none;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--project-gutter,20px);scrollbar-width:none}
+/* Other projects by the developer: three to a row, the row scrolling sideways when there are more. */
+.developer-projects{margin-top:clamp(22px,2.6svh,36px)}
+/* After the pinned scene: pulled up into the empty strip under the settled TV (--scene-slack, set by DeveloperShowcase),
+   and drawn above the scene's transparent canvas. */
+.developer-profile.has-awards .developer-projects{position:relative;z-index:1;margin-top:calc(clamp(22px,2.6svh,36px) - var(--scene-slack,0px))}
+.developer-projects-rail{--gap:clamp(16px,1.6vw,24px);display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 2 * var(--gap)) / 3);gap:var(--gap);margin:0;padding:0 0 6px;list-style:none;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .developer-projects-rail::-webkit-scrollbar{display:none}
 .developer-projects-rail>li{scroll-snap-align:start;min-width:0}
+.developer-project{display:grid;justify-items:start;color:var(--ink);text-decoration:none}
+.developer-project-photo{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:color-mix(in srgb,var(--secondary) 30%,var(--paper))}
+.developer-project-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.developer-project:hover .developer-project-photo img{transform:scale(1.04)}
+.developer-project-type{margin-top:clamp(16px,2.2svh,24px);padding-left:2px;font-size:var(--text-caption);font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--primary)}
+.developer-project-name{margin-top:6px;padding-left:2px;font-size:clamp(1.375rem,1.9vw,1.875rem);font-weight:400;line-height:1.15;letter-spacing:-.02em;transition:color .25s}
+.developer-project:hover .developer-project-name{color:var(--primary)}
+.developer-project-place{display:flex;align-items:center;gap:8px;margin-top:8px;padding-left:2px;font-size:var(--text-small);color:color-mix(in srgb,var(--ink) 82%,transparent)}
+.developer-project-place .icon{width:16px;height:16px;flex:none;color:var(--primary);fill:currentColor;stroke:var(--paper);stroke-width:1.6}
+.developer-project:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:6px}
+
 @media(max-width:900px){
- .developer-profile.has-awards .developer-profile-intro{grid-template-columns:1fr;gap:40px}
- .developer-profile.has-awards .developer-profile-copy{order:-1}
- .crt{margin-inline:auto}
+ .developer-scene{grid-template-columns:1fr;grid-template-rows:none;row-gap:28px}
+ .developer-scene>:is(.developer-heading,.developer-profile-awards,.developer-profile-copy){grid-column:1;grid-row:auto}
+ .developer-scene>.developer-profile-copy{padding-top:0}
+ .developer-scene>.developer-profile-awards{max-width:640px;margin-inline:auto;width:100%}
 }
 @media(max-width:800px){
- .developer-profile-intro{grid-template-columns:1fr;gap:24px}
+ .developer-profile-intro{grid-template-columns:1fr;row-gap:24px}
+ .developer-profile:not(.has-awards) .developer-stats{grid-column:auto}
  .developer-projects-rail{grid-auto-columns:78%}
- .developer-projects-arrows{display:none}
 }
-@media(max-width:480px){
- .crt-cabinet{grid-template-columns:minmax(0,1fr) 58px;gap:10px;padding:12px}
- .crt-badge{font-size:13px;padding:5px 6px}
- .crt-knob{width:38px}
- .crt-osd-count{display:none}
-}
-@media(prefers-reduced-motion:reduce){.developer-award-list li{transition:none}}
-
-/* Moving sand behind the developer section (components/SandBackground): a warm sand wash, two layers of dune ridges
-   drifting at different speeds, and a canvas of blowing grains. The edges fade into the page. */
-.project-story .project-developer{position:relative;isolation:isolate;overflow:hidden;padding-block:clamp(64px,11svh,128px)}
-.sand-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:radial-gradient(ellipse 70% 55% at 18% 30%,color-mix(in srgb,var(--secondary) 22%,transparent),transparent 70%),radial-gradient(ellipse 60% 50% at 85% 70%,color-mix(in srgb,var(--primary) 7%,transparent),transparent 70%),linear-gradient(180deg,var(--paper),color-mix(in srgb,var(--secondary) 20%,var(--paper)) 35%,color-mix(in srgb,var(--secondary) 30%,var(--paper)));
- -webkit-mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
-.sand-bg>canvas{position:absolute;inset:0;width:100%;height:100%}
-.sand-dunes{position:absolute;left:0;right:0;bottom:0;height:min(46%,420px);opacity:.75;
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='400' viewBox='0 0 1600 400' preserveAspectRatio='none'%3E%3Cpath d='M0 260 C 200 170 360 170 560 230 S 900 320 1100 240 S 1450 150 1600 260 V400 H0Z' fill='%23d9b88c' fill-opacity='.30'/%3E%3Cpath d='M0 320 C 260 250 420 270 640 310 S 1000 370 1240 300 S 1500 260 1600 320 V400 H0Z' fill='%23c4a07a' fill-opacity='.28'/%3E%3C/svg%3E") 0 100%/1600px 100% repeat-x}
-.sand-dunes-far{height:min(62%,560px);opacity:.5;background-size:2200px 100%;filter:blur(1px);transform:scaleY(.8);transform-origin:bottom}
-/* Wind ripples on the dunes: fine diagonal lines, masked to the lower part. */
-.sand-dunes::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(172deg,transparent 0 9px,rgba(150,110,70,.07) 9px 10px);-webkit-mask-image:linear-gradient(transparent 30%,#000);mask-image:linear-gradient(transparent 30%,#000)}
-@media(prefers-reduced-motion:no-preference){
- .sand-dunes{animation:sand-drift 70s linear infinite}
- .sand-dunes-far{animation:sand-drift-far 120s linear infinite}
- .sand-dunes::after{animation:sand-ripple 9s linear infinite}
-}
-@keyframes sand-drift{to{background-position:-1600px 100%}}
-@keyframes sand-drift-far{to{background-position:2200px 100%}}
-@keyframes sand-ripple{to{background-position:0 20px}}
-@media(prefers-reduced-transparency:reduce),(forced-colors:active){.sand-bg{display:none}}
-/* "Meet the developer." on one row in every language: the title may use the full width (not balanced over two lines).
-   If space runs out it still wraps rather than overflowing. */
-.project-story .project-developer .developer-section-title{max-width:none;text-wrap:pretty}
-.project-developer .project-story-section-heading>div:first-child{min-width:0}
-/* When the title and its note do not fit side by side, the note moves under the title instead of squeezing it.
-   The Tamil title is the longest, so its size is also capped to the screen width. */
-.project-developer .project-story-section-heading{flex-wrap:wrap}
-.project-developer .project-story-section-heading>div:first-child{flex:0 1 auto}
-html:lang(ta) .project-story .project-developer .developer-section-title{font-size:min(var(--project-type-heading,2.25rem),4.6vw)}
-/* Joint ventures show every developer's logo side by side. */
-.developer-logos{display:flex;flex-wrap:wrap;gap:12px}
+@media(prefers-reduced-motion:reduce){.developer-page-link,.developer-page-link .icon,.developer-project-photo img{transition:none}}
