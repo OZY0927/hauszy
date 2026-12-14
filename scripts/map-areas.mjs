@@ -51,10 +51,14 @@ function fill(grid,polys,set){
 }
 const polyArea=polys=>polys.reduce((sum,[outer,...holes])=>sum+[outer,...holes].reduce((a,r,n)=>{let s=0;for(let k=1;k<r.length;k++)s+=r[k-1][0]*r[k][1]-r[k][0]*r[k-1][1];return a+(n?-1:1)*Math.abs(s/2)},0),0);
 
-// Breadth-first growth from labelled cells into unlabelled ones, only between cells for which `joins` holds.
-function grow(grid,label,frontier,joins){
+// About 1 km in grid cells.
+const HEAD_START=40;
+
+// Breadth-first growth from labelled cells into unlabelled ones, only between cells for which `joins` holds, for at most
+// `steps` cells outwards.
+function grow(grid,label,frontier,joins,steps=Infinity){
  let queue=frontier;
- while(queue.length){
+ while(queue.length&&steps-->0){
   const next=[];
   for(const c of queue){
    const i=c%grid.w,j=(c-i)/grid.w;
@@ -102,15 +106,20 @@ function trace(grid,label,value){
  return outers;
 }
 
-// districts: [{id, polygons}], relations: [{name, polygons}] (real boundaries), townships: [{name, point}].
+// districts: [{id, polygons, coastFromLand?}] (`coastFromLand`: keep only the part inside `land`, whose coastline is newer), relations: [{name, polygons, last?}] (real boundaries; `last` ones go over the rest), townships: [{name, point}], land: a
+// list of polygons for land drawn beyond the district shapes (newer coastline and reclaimed land; optional).
 // Returns [{name, district, polygons, point}] with one entry per area.
-export function buildAreas({districts,relations,townships}){
- const all=[...districts.flatMap(d=>d.polygons),...relations.flatMap(r=>r.polygons)].flat(2);
+export function buildAreas({districts,relations,townships,land=[]}){
+ const all=[...districts.flatMap(d=>d.polygons),...relations.flatMap(r=>r.polygons),...land.flat()].flat(2);
  const grid=makeGrid([Math.min(...all.map(p=>p[0])),Math.min(...all.map(p=>p[1])),Math.max(...all.map(p=>p[0])),Math.max(...all.map(p=>p[1]))]);
  const size=grid.w*grid.h,district=new Int16Array(size).fill(-1),zone=new Int32Array(size).fill(-1),label=new Int32Array(size).fill(-1);
- districts.forEach((d,n)=>fill(grid,d.polygons,c=>{district[c]=n}));
- // Real boundaries, largest first, so a smaller one inside a larger one keeps its own cells.
- const zones=[...relations].sort((a,b)=>polyArea(b.polygons)-polyArea(a.polygons));
+ const onLand=new Uint8Array(size);for(const polys of land)fill(grid,polys,c=>{onLand[c]=1});
+ districts.forEach((d,n)=>fill(grid,d.polygons,c=>{if(!d.coastFromLand||onLand[c])district[c]=n}));
+ // Land outside every district shape joins the district it touches, spreading cell by cell over that land only.
+ const extra=new Uint8Array(size);for(const polys of land)fill(grid,polys,c=>{if(district[c]<0)extra[c]=1});
+ {const d=Int32Array.from(district),start=[];for(let c=0;c<size;c++)if(d[c]>=0)start.push(c);grow(grid,d,start,(a,b)=>extra[b]===1);for(let c=0;c<size;c++)district[c]=d[c]}
+ // Real boundaries, largest first, so a smaller one inside a larger one keeps its own cells; `last` ones go on top.
+ const zones=[...relations].sort((a,b)=>Boolean(a.last)-Boolean(b.last)||polyArea(b.polygons)-polyArea(a.polygons));
  zones.forEach((z,n)=>fill(grid,z.polygons,c=>{if(district[c]>=0)zone[c]=n}));
  const cellOf=([x,y])=>{const i=grid.col(x),j=grid.row(y);return i>=0&&j>=0&&i<grid.w&&j<grid.h?j*grid.w+i:-1};
  // Sources: every township point, plus each real boundary's own township (its listed point if inside it, else a cell
@@ -135,13 +144,20 @@ export function buildAreas({districts,relations,townships}){
   const mid=cells.reduce((best,c)=>{const d=(c%grid.w-mx)**2+(Math.floor(c/grid.w)-my)**2;return d<best[1]?[c,d]:best},[cells[0],Infinity])[0];
   source(z.name,mid,[grid.x(mid%grid.w),grid.y(Math.floor(mid/grid.w))]);
  });
- for(const t of townships)if(!zones.some(z=>z.name===t.name))source(t.name,cellOf(t.point),t.point);
- // First grow inside each real boundary and each district, then let what is left join any neighbour in its district.
- grow(grid,label,sources,(a,b)=>district[a]===district[b]&&zone[a]===zone[b]);
+ // A township whose point lies outside its own boundary grows from both.
+ for(const t of townships)source(t.name,cellOf(t.point),t.point);
+ // First fill each real boundary from the townships inside it. Townships on land no boundary covers then get a head start
+ // of about 1 km around them, so one beside a mapped boundary is not squeezed out. After that, the rest of that land goes
+ // to whichever township reaches it first over land in the same district.
+ grow(grid,label,sources,(a,b)=>district[a]===district[b]&&zone[a]>=0&&zone[a]===zone[b]);
+ grow(grid,label,sources.filter(c=>zone[c]<0),(a,b)=>district[a]===district[b]&&zone[b]<0,HEAD_START);
  const edge=[];for(let c=0;c<size;c++)if(label[c]>=0)edge.push(c);
  grow(grid,label,edge,(a,b)=>district[a]===district[b]);
+ // Land still unreached is cut off by sea (Andaman Island, Silicon Island): it joins the nearest township across the water.
+ {const reach=Int32Array.from(label),start=[];for(let c=0;c<size;c++)if(label[c]>=0)start.push(c);grow(grid,reach,start,()=>true);
+  for(let c=0;c<size;c++)if(label[c]<0&&(district[c]>=0||extra[c]))label[c]=reach[c]}
  return areas.map((a,n)=>{
-  const counts=new Map();for(let c=0;c<size;c++)if(label[c]===n)counts.set(district[c],(counts.get(district[c])||0)+1);
+  const counts=new Map();for(let c=0;c<size;c++)if(label[c]===n&&district[c]>=0)counts.set(district[c],(counts.get(district[c])||0)+1);
   const d=[...counts].sort((x,y)=>y[1]-x[1])[0];
   return {...a,district:d?districts[d[0]].id:null,polygons:trace(grid,label,n)};
  }).filter(a=>a.polygons.length);

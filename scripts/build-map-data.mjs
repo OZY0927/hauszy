@@ -5,7 +5,7 @@
 //  - suburbs.json: Overpass `(rel["boundary"="administrative"]["admin_level"~"^(7|8|9|10)$"](5.10,100.15,5.60,100.60);rel["place"~"^(suburb|quarter|town|city|village)$"](…);rel["boundary"="place"](…););out geom;`
 //  - mutiara.json: Overpass `rel["name"~"^LRT Laluan Mutiara \("];out body;>;out geom tags;`
 //  - rail.json: Overpass `way["railway"~"^(rail|construction|...)$"](5.10,100.15,5.60,100.60);out geom tags;`
-//  - osm/rel-<id>.json for each id in OSM below: https://api.openstreetmap.org/api/0.6/relation/<id>/full.json
+//  - osm/rel-<id>.json for each id in OSM below, and for 17461058 (The Light Waterfront): https://api.openstreetmap.org/api/0.6/relation/<id>/full.json
 // Output goes to public/map/. See public/map/CREDITS.md for sources and licences.
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
@@ -61,47 +61,6 @@ const DISTRICT_REGION={'Timur Laut':'island','Barat Daya':'island','Seberang Per
 const districts=read('malaysia.district.min.geojson').features.filter(f=>f.properties.state_code==='PNG').map(f=>{const geometry=simplifyGeometry(f.geometry),name=f.properties.name;return {type:'Feature',properties:{id:slug(name),name,kind:'district',region:DISTRICT_REGION[name],label:labelPoint(geometry)},geometry}});
 write('penang-districts.geojson',{type:'FeatureCollection',features:districts});
 
-// Areas: townships. Real boundaries come from OpenStreetMap suburb and township relations (suburbs.json); townships
-// without one (scripts/map-townships.mjs) share the land around them. See scripts/map-areas.mjs for how.
-// Relations left out: mukims named only by number, places outside Penang, Silicon Island (added below from its own
-// relation), and housing estates (place=quarter/hamlet), which are too small to be map areas.
-// Bukit Dumbar is a hill inside Jelutong, which takes its land.
-const SKIP_RELATIONS=new Set(['Mukim 16','Mukim 17','Mukim 18','Mukim Parit Buntar','Beriah','Pulau Silikon','Bukit Dumbar']);
-// OpenStreetMap spellings → the spellings used in Penang listings (and in scripts/map-townships.mjs).
-const RELATION_NAMES={'Tanjong Bungah':'Tanjung Bungah','Batu Feringgi':'Batu Ferringhi','Tanjong Tokong':'Tanjung Tokong','Ayer Itam':'Air Itam','Batu Lanchang':'Batu Lancang','Central George Town':'George Town','Teluk Air Tawar':'Telok Ayer Tawar','Tanjong Pinang':'Tanjung Pinang','Bandar Butterworth':'Butterworth','Bukit Ayer Itam':'Bukit Air Itam','Sungai Pinang':'Sungai Pinang (Balik Pulau)','Permatang Pasir':'Permatang Pasir (Balik Pulau)'};
-const relationsByName=new Map();
-for(const r of read('suburbs.json').elements){
- const t=r.tags,kind=t.place||(t.boundary==='administrative'?'admin':t.boundary);
- if(SKIP_RELATIONS.has(t.name)||['quarter','hamlet','neighbourhood'].includes(kind))continue;
- const name=RELATION_NAMES[t.name]||t.name,polys=relationPolygons(r);
- if(!polys.length)continue;
- relationsByName.set(name,[...(relationsByName.get(name)||[]),...polys]);
-}
-// Some towns are mapped only as their small centre (Balik Pulau, Sungai Bakap): a relation under 1 km² marks where the
-// township is, and its area grows from there like a township without a boundary.
-const km2=polys=>polys.reduce((sum,[outer,...holes])=>sum+[outer,...holes].reduce((a,r,n)=>{let t=0;for(let k=1;k<r.length;k++)t+=r[k-1][0]*r[k][1]-r[k][0]*r[k-1][1];return a+(n?-1:1)*Math.abs(t/2)},0),0)*111.3*110.6;
-const townshipPoints=new Map(TOWNSHIPS.map(([name,lon,lat])=>[name,[lon,lat]]));
-for(const [name,polys] of relationsByName)if(km2(polys)<1){
- relationsByName.delete(name);
- if(!townshipPoints.has(name)){const g={type:'MultiPolygon',coordinates:polys};townshipPoints.set(name,labelPoint(g))}
-}
-const rawDistrictShapes=read('malaysia.district.min.geojson').features.filter(f=>f.properties.state_code==='PNG');
-const built=buildAreas({
- districts:rawDistrictShapes.map(f=>({id:slug(f.properties.name),polygons:polygons(f.geometry)})),
- relations:[...relationsByName].map(([name,polys])=>({name,polygons:polys})),
- townships:[...townshipPoints].map(([name,point])=>({name,point})),
-});
-// Simplified to about 33 m, which also removes the grid's stair steps.
-const areaShape=a=>({type:'MultiPolygon',coordinates:a.polygons.map(p=>p.map(r=>simplify(r,0.0003)).filter(r=>r.length>=4)).filter(p=>p.length)});
-// An area too small to survive simplification (a sliver of a few cells) is dropped.
-const kept=built.filter(a=>{const ok=areaShape(a).coordinates.length>0;if(!ok)console.log('  too small, left out: '+a.name);return ok});
-const rawAreaShapes=kept.map(a=>({properties:{name:a.name},geometry:areaShape(a)}));
-const areas=kept.map((a,n)=>{
- const geometry=rawAreaShapes[n].geometry,label=contains(geometry,a.point)?a.point.map(round):labelPoint(geometry);
- return {type:'Feature',properties:{id:slug(a.name),name:a.name,kind:'area',district:a.district,label},geometry};
-});
-if(new Set(areas.map(a=>a.properties.id)).size!==areas.length)throw Error('Two areas share an id: give one a distinct name.');
-
 // Current coastline and new land, from OpenStreetMap multipolygon relations (osm/rel-<id>.json, fetched from
 // https://api.openstreetmap.org/api/0.6/relation/<id>/full.json). The boundary files above predate the reclamations.
 function relationRings(id){
@@ -131,8 +90,7 @@ const OSM={island:12272811,andaman:13639411,silicon:20262807,gurneyBay:11785958,
 const islandShape=multiPolygon(relationRings(OSM.island).filter(([outer])=>outer.length>40));// the main island, without stray islets
 const land=[{type:'Feature',properties:{id:'penang-island',kind:'coast'},geometry:islandShape}];
 
-// Newer land missing from the boundary files, drawn as ordinary land with its name. Silicon Island and Andaman Island
-// are separate islands, so they also become map areas of their own; the other two join the island and are only named.
+// Newer land missing from the boundary files, drawn as ordinary land with its name; each joins its nearest township.
 const NAMED_LAND=[
  [OSM.silicon,'silicon-island','Silicon Island','barat-daya',true],
  [OSM.andaman,'andaman-island','Andaman Island','timur-laut',true],
@@ -142,9 +100,60 @@ const NAMED_LAND=[
 for(const [id,slugId,name,district,island] of NAMED_LAND){
  const geometry=multiPolygon(relationRings(id),0.00005),label=labelPoint(geometry);
  land.push({type:'Feature',properties:{id:slugId,kind:'named',name,district,island,label},geometry});
- // First in the list, so a point on the island is never matched to an old area that overlaps it.
- if(island)areas.unshift({type:'Feature',properties:{id:slugId,name,kind:'area',island:true,district,label},geometry});
+ }
+// Areas: townships. Real boundaries come from OpenStreetMap suburb and township relations (suburbs.json); townships
+// without one (scripts/map-townships.mjs) share the land around them. See scripts/map-areas.mjs for how.
+// Relations left out: mukims named only by number, places outside Penang, Silicon Island (added below from its own
+// relation), and housing estates (place=quarter/hamlet), which are too small to be map areas.
+// Central George Town is a wide administrative area holding several townships (Sungai Pinang, Jelutong …), so the
+// townships inside it share its land instead.
+const SKIP_RELATIONS=new Set(['Mukim 16','Mukim 17','Mukim 18','Mukim Parit Buntar','Beriah','Pulau Silikon','Central George Town']);
+// OpenStreetMap spellings → the spellings used in Penang listings (and in scripts/map-townships.mjs).
+const RELATION_NAMES={'Tanjong Bungah':'Tanjung Bungah','Batu Feringgi':'Batu Ferringhi','Tanjong Tokong':'Tanjung Tokong','Ayer Itam':'Air Itam','Tanjong Pinang':'Tanjung Pinang','Bandar Butterworth':'Butterworth','Bukit Ayer Itam':'Bukit Air Itam','Sungai Pinang':'Sungai Pinang (Balik Pulau)','Permatang Pasir':'Permatang Pasir (Balik Pulau)'};
+const relationsByName=new Map();
+for(const r of read('suburbs.json').elements){
+ const t=r.tags,kind=t.place||(t.boundary==='administrative'?'admin':t.boundary);
+ if(SKIP_RELATIONS.has(t.name)||['quarter','hamlet','neighbourhood'].includes(kind))continue;
+ const name=RELATION_NAMES[t.name]||t.name,polys=relationPolygons(r);
+ if(!polys.length)continue;
+ relationsByName.set(name,[...(relationsByName.get(name)||[]),...polys]);
 }
+// Only the listed townships keep a boundary; other places' land is shared out among the listed ones.
+const listedNames=new Set(TOWNSHIPS.map(([name])=>name));
+for(const name of [...relationsByName.keys()])if(!listedNames.has(name))relationsByName.delete(name);
+// The Light Waterfront (The Light City, OSM relation 17461058) is reclaimed land off Gelugor, and part of it.
+// It overlaps Batu Uban's mapped boundary, so it is laid over the other boundaries last.
+const lightWaterfront={name:'Gelugor',polygons:relationRings(17461058),last:true};
+// Some towns are mapped only as their small centre (Balik Pulau, Sungai Bakap): a relation under 1 km² marks where the
+// township is, and its area grows from there like a township without a boundary.
+const km2=polys=>polys.reduce((sum,[outer,...holes])=>sum+[outer,...holes].reduce((a,r,n)=>{let t=0;for(let k=1;k<r.length;k++)t+=r[k-1][0]*r[k][1]-r[k][0]*r[k-1][1];return a+(n?-1:1)*Math.abs(t/2)},0),0)*111.3*110.6;
+const townshipPoints=new Map(TOWNSHIPS.map(([name,lon,lat])=>[name,[lon,lat]]));
+for(const [name,polys] of relationsByName)if(km2(polys)<1){
+ relationsByName.delete(name);
+ if(!townshipPoints.has(name)){const g={type:'MultiPolygon',coordinates:polys};townshipPoints.set(name,labelPoint(g))}
+}
+const rawDistrictShapes=read('malaysia.district.min.geojson').features.filter(f=>f.properties.state_code==='PNG');
+const built=buildAreas({
+ // On the island the coastline comes from OpenStreetMap (land, below), so areas there follow it rather than the
+ // district file's older coast.
+ districts:rawDistrictShapes.map(f=>({id:slug(f.properties.name),polygons:polygons(f.geometry),coastFromLand:DISTRICT_REGION[f.properties.name]==='island'})),
+ relations:[...[...relationsByName].map(([name,polys])=>({name,polygons:polys})),lightWaterfront],
+ townships:[...townshipPoints].map(([name,point])=>({name,point})),
+ // All the land drawn on the map, so reclaimed land the district shapes predate (The Light City, Gurney Bay, Penang
+ // World City, Seri Tanjung Pinang …) joins its nearest township too, and so do Silicon and Andaman Island.
+ land:land.map(f=>polygons(f.geometry)),
+});
+// Simplified to about 24 m, which also removes the grid's stair steps.
+const areaShape=a=>({type:'MultiPolygon',coordinates:a.polygons.map(p=>p.map(r=>simplify(r,0.00022)).filter(r=>r.length>=4)).filter(p=>p.length)});
+// An area too small to survive simplification (a sliver of a few cells) is dropped.
+const kept=built.filter(a=>{const ok=areaShape(a).coordinates.length>0;if(!ok)console.log('  too small, left out: '+a.name);return ok});
+const rawAreaShapes=kept.map(a=>({properties:{name:a.name},geometry:areaShape(a)}));
+const areas=kept.map((a,n)=>{
+ const geometry=rawAreaShapes[n].geometry,label=contains(geometry,a.point)?a.point.map(round):labelPoint(geometry);
+ return {type:'Feature',properties:{id:slug(a.name),name:a.name,kind:'area',district:a.district,label},geometry};
+});
+if(new Set(areas.map(a=>a.properties.id)).size!==areas.length)throw Error('Two areas share an id: give one a distinct name.');
+
 write('penang-land.geojson',{type:'FeatureCollection',features:land});
 write('penang-areas.geojson',{type:'FeatureCollection',features:areas});
 
