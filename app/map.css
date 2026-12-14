@@ -1,29 +1,27 @@
 /* /map: full-screen drawn map of Penang (components/ProjectMapExplorer.js). */
-/* Night-mode ("cyberpunk") map in the site's own colours. The colour variables are redefined inside .pmap, so the
-   panel, legend, pins and tooltips switch to the dark palette without their own rules: ink deepened for the
-   background, paper for text, sand for the HUD lines and readouts, and the brand terracotta brightened to glow. Patterns borrowed from award-winning map sites: a
-   quiet dark basemap so the data carries the colour, a lat/long graticule, monospace HUD readouts, framed glass
-   panels and one bright accent for whatever is selected. */
-body:has(.pmap-page){padding-top:0;--pmap-top:100px;background:#1A1310}
-/* Like the home page, the map runs under a see-through header with light text until the page is scrolled. */
-body:has(.pmap-page)>header.hz-header:not(.is-scrolled){background:linear-gradient(rgb(26 19 16 / .85),rgb(26 19 16 / .35) 70%,transparent) border-box no-repeat;border-color:transparent;box-shadow:none;backdrop-filter:none}
-body:has(.pmap-page) .hz-header:not(.is-scrolled) .hz-brand,body:has(.pmap-page) .hz-header:not(.is-scrolled) .hz-nav-link{color:#FCF8F2}
-body:has(.pmap-page) .hz-header:not(.is-scrolled) .hz-menu-button,body:has(.pmap-page) .hz-header:not(.is-scrolled) .hz-lang{color:#FCF8F2;border-color:rgb(219 185 143 / .3);background:rgb(26 19 16 / .35)}
+/* Bright map in the site's own colours. The colour variables are redefined inside .pmap, so the panel, legend, pins
+   and tooltips follow the map palette without their own rules: paper-white land on a soft sand sea, ink text, deep sand
+   for the HUD lines and readouts, and the brand rust for whatever is selected. Patterns borrowed from award-winning map
+   sites: a quiet basemap so the data carries the colour, a lat/long graticule, monospace HUD readouts and framed glass
+   panels with one accent. */
+body:has(.pmap-page){padding-top:0;--pmap-top:100px;background:#EDE3D4}
+/* The map runs under a see-through header that fades from paper until the page is scrolled. */
+body:has(.pmap-page)>header.hz-header:not(.is-scrolled){background:linear-gradient(rgb(252 248 242 / .92),rgb(252 248 242 / .5) 70%,transparent) border-box no-repeat;border-color:transparent;box-shadow:none;backdrop-filter:none}
 main.pmap-page{max-width:none;margin:0;padding:0;min-height:0;animation:none}
-.pmap{--paper:#281F1B;--ink:#FCF8F2;--muted:#B3A293;--line:rgb(219 185 143 / .16);--surface-soft:rgb(219 185 143 / .07);--primary:#D65C38;--neon:#DBB98F;--overlay-rgb:0,0,0;--hud-font:ui-monospace,'SFMono-Regular','Cascadia Mono',Consolas,'Liberation Mono',monospace;
- position:relative;height:100dvh;min-height:520px;overflow:hidden;background:#1A1310;color:var(--ink);font-family:var(--font-site);color-scheme:dark}
+.pmap{--paper:#FFFCF7;--ink:#352A25;--muted:#77665B;--line:rgb(168 135 107 / .3);--surface-soft:rgb(219 185 143 / .2);--primary:#96351E;--neon:#9C6B3E;--overlay-rgb:53,42,37;--hud-font:ui-monospace,'SFMono-Regular','Cascadia Mono',Consolas,'Liberation Mono',monospace;
+ position:relative;height:100dvh;min-height:520px;overflow:hidden;background:#EDE3D4;color:var(--ink);font-family:var(--font-site);color-scheme:light}
 .pmap-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* Sea: near-black ink with a faint sand dot matrix, kept well below the land (LAND in ProjectMapExplorer) so the two read apart. */
-.pmap-canvas,.pmap-canvas.leaflet-container{position:absolute;inset:0;outline:none;font-family:var(--font-site);background-color:#0E0A08;background-image:radial-gradient(rgb(219 185 143 / .07) 1px,transparent 1.4px),radial-gradient(ellipse at 45% 45%,#1C1411,#0E0A08 75%);background-size:22px 22px,100% 100%}
+/* Sea: soft sand with a faint dot matrix, a few steps darker than the paper-white land (LAND in ProjectMapExplorer). */
+.pmap-canvas,.pmap-canvas.leaflet-container{position:absolute;inset:0;outline:none;font-family:var(--font-site);background-color:#E6D9C6;background-image:radial-gradient(rgb(138 113 95 / .14) 1px,transparent 1.4px),radial-gradient(ellipse at 45% 45%,#F1E8DB,#E2D3BE 75%);background-size:22px 22px,100% 100%}
 /* Scanlines and a vignette over the map (not the panels); faint enough to leave labels and prices crisp. */
-.pmap-fx{position:absolute;inset:0;z-index:450;pointer-events:none;background:repeating-linear-gradient(to bottom,rgb(252 248 242 / .02) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgb(0 0 0 / .55))}
+.pmap-fx{position:absolute;inset:0;z-index:450;pointer-events:none;background:repeating-linear-gradient(to bottom,rgb(53 42 37 / .018) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgb(138 113 95 / .22))}
 /* Cursor position readout, bottom left like a navigation display. */
-.pmap-hud{position:absolute;z-index:460;left:400px;bottom:12px;padding:5px 9px;border:1px solid var(--line);background:rgb(26 19 16 / .7);color:var(--neon);font:500 .68rem/1 var(--hud-font);letter-spacing:.08em;pointer-events:none;white-space:pre}
+.pmap-hud{position:absolute;z-index:460;left:400px;bottom:12px;padding:5px 9px;border:1px solid var(--line);background:rgb(255 252 247 / .8);color:var(--neon);font:500 .68rem/1 var(--hud-font);letter-spacing:.08em;pointer-events:none;white-space:pre}
 .pmap-hud:empty{display:none}
 .pmap-defs{position:absolute;width:0;height:0;overflow:hidden}
-/* Neon glow under the transit lines; it breathes slowly unless motion is reduced. */
-.pmap path.pmap-glow{filter:url(#pmap-neon);mix-blend-mode:screen}
-.pmap path.pmap-coast{filter:drop-shadow(0 0 3px rgb(219 185 143 / .55))}
+/* Soft glow under the transit lines; it breathes slowly unless motion is reduced. */
+.pmap path.pmap-glow{filter:url(#pmap-neon);mix-blend-mode:multiply;opacity:.45}
+.pmap path.pmap-coast{filter:drop-shadow(0 1px 3px rgb(138 113 95 / .35))}
 /* The walking radius turns slowly like a radar sweep; the station ring pings. */
 .pmap path.pmap-radar{animation:pmap-radar 14s linear infinite}
 .pmap path.pmap-ping{animation:pmap-ping 1.8s ease-out infinite}
@@ -36,29 +34,29 @@ main.pmap-page{max-width:none;margin:0;padding:0;min-height:0;animation:none}
 
 /* Names on the map */
 .pmap-label{pointer-events:none;white-space:nowrap}
-.pmap-label>span{display:block;transform:translate(-50%,-50%);color:rgb(252 248 242 / .62);font-family:var(--hud-font);text-shadow:0 0 4px #1A1310,0 0 8px #1A1310}
-.pmap-label-district>span{font-size:.68rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:rgb(219 185 143 / .7)}
-.pmap-label-area>span{font-size:.66rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:rgb(252 248 242 / .5)}
+.pmap-label>span{display:block;transform:translate(-50%,-50%);color:rgb(53 42 37 / .7);font-family:var(--hud-font);text-shadow:0 0 3px #FFFCF7,0 0 6px #FFFCF7}
+.pmap-label-district>span{font-size:.68rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:rgb(156 107 62 / .9)}
+.pmap-label-area>span{font-size:.66rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:rgb(53 42 37 / .55)}
 .pmap-canvas[data-level="district"] .pmap-border-area,.pmap-canvas[data-level="district"] .pmap-label-named.is-minor,.pmap-canvas[data-level="district"] .pmap-label-area,.pmap-canvas[data-level="area"] .pmap-label-district{display:none}
-.leaflet-tooltip.pmap-station-label{display:none;padding:0;border:0;background:none;box-shadow:none;color:#F3E6D3;font:600 .64rem/1 var(--hud-font);letter-spacing:.04em;text-shadow:0 0 4px #1A1310,0 0 6px #1A1310}
+.leaflet-tooltip.pmap-station-label{display:none;padding:0;border:0;background:none;box-shadow:none;color:#4A3A30;font:600 .64rem/1 var(--hud-font);letter-spacing:.04em;text-shadow:0 0 3px #FFFCF7,0 0 6px #FFFCF7}
 .leaflet-tooltip.pmap-station-label:before{display:none}
 .pmap-canvas[data-stations] .leaflet-tooltip.pmap-station-label{display:block}
-.leaflet-tooltip.pmap-tip{display:grid;gap:2px;padding:8px 11px;border:1px solid rgb(219 185 143 / .35);border-radius:2px;background:rgb(40 31 27 / .92);color:var(--ink);font:500 .78rem/1.35 var(--font-site);box-shadow:0 6px 20px rgb(var(--overlay-rgb) / .14)}
+.leaflet-tooltip.pmap-tip{display:grid;gap:2px;padding:8px 11px;border:1px solid rgb(168 135 107 / .45);border-radius:2px;background:rgb(255 252 247 / .96);color:var(--ink);font:500 .78rem/1.35 var(--font-site);box-shadow:0 6px 20px rgb(var(--overlay-rgb) / .14)}
 .pmap-tip span{color:var(--muted);font-family:var(--hud-font);font-size:.7rem;letter-spacing:.04em}
 .leaflet-tooltip.pmap-tip:before{display:none}
 
 /* Project pins */
 .pmap-pin-wrap{background:none;border:0}
 .pmap-pin,.pmap-cluster{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:block;white-space:nowrap;cursor:pointer;font:700 .74rem/1 var(--font-site);transition:transform .15s,background .15s}
-.pmap-pin{padding:6px 9px;border-radius:3px;background:rgb(40 31 27 / .92);color:var(--ink);border:1px solid var(--primary);font-family:var(--hud-font);letter-spacing:.03em;box-shadow:0 0 0 1px rgb(214 92 56 / .15),0 0 14px rgb(214 92 56 / .35)}
+.pmap-pin{padding:6px 9px;border-radius:3px;background:rgb(255 252 247 / .97);color:var(--ink);border:1px solid var(--primary);font-family:var(--hud-font);letter-spacing:.03em;box-shadow:0 4px 12px rgb(150 53 30 / .18)}
 .pmap-pin:after{content:'';position:absolute;left:50%;bottom:-5px;width:7px;height:7px;background:inherit;border:inherit;border-top:0;border-left:0;transform:translateX(-50%) rotate(45deg)}
-.pmap-pin:hover,.pmap-pin.is-active{background:var(--primary);color:#1A1310;box-shadow:0 0 22px rgb(214 92 56 / .75);transform:translate(-50%,-100%) scale(1.06)}
-.pmap-cluster{transform:translate(-50%,-50%);display:grid;place-items:center;min-width:36px;height:36px;padding:0 8px;border-radius:999px;background:rgb(214 92 56 / .9);color:#1A1310;font-family:var(--hud-font);border:2px solid #F6D9C8;box-shadow:0 0 0 6px rgb(214 92 56 / .16),0 0 0 12px rgb(214 92 56 / .06),0 0 22px rgb(214 92 56 / .6)}
+.pmap-pin:hover,.pmap-pin.is-active{background:var(--primary);color:#FFFCF7;box-shadow:0 6px 18px rgb(150 53 30 / .35);transform:translate(-50%,-100%) scale(1.06)}
+.pmap-cluster{transform:translate(-50%,-50%);display:grid;place-items:center;min-width:36px;height:36px;padding:0 8px;border-radius:999px;background:var(--primary);color:#FFFCF7;font-family:var(--hud-font);border:2px solid #FFFCF7;box-shadow:0 0 0 6px rgb(150 53 30 / .14),0 0 0 12px rgb(150 53 30 / .05),0 6px 16px rgb(150 53 30 / .3)}
 .pmap-cluster:hover{transform:translate(-50%,-50%) scale(1.08)}
 .leaflet-marker-icon:focus-visible .pmap-pin,.leaflet-marker-icon:focus-visible .pmap-cluster{outline:3px solid var(--ink);outline-offset:2px}
 
 /* Floating panel: left on wide screens, a bottom sheet on phones */
-.pmap-panel{position:absolute;z-index:800;top:calc(var(--pmap-top) + 20px);left:20px;bottom:20px;width:360px;display:flex;flex-direction:column;max-height:calc(100% - var(--pmap-top) - 40px);height:fit-content;border:1px solid var(--line);border-radius:4px;background:linear-gradient(var(--neon),var(--neon)) top left/16px 2px no-repeat,linear-gradient(var(--neon),var(--neon)) top left/2px 16px no-repeat,linear-gradient(var(--neon),var(--neon)) bottom right/16px 2px no-repeat,linear-gradient(var(--neon),var(--neon)) bottom right/2px 16px no-repeat,rgb(40 31 27 / .78);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 18px 60px rgb(0 0 0 / .5),inset 0 0 40px rgb(219 185 143 / .04);overflow:hidden}
+.pmap-panel{position:absolute;z-index:800;top:calc(var(--pmap-top) + 20px);left:20px;bottom:20px;width:360px;display:flex;flex-direction:column;max-height:calc(100% - var(--pmap-top) - 40px);height:fit-content;border:1px solid var(--line);border-radius:4px;background:linear-gradient(var(--neon),var(--neon)) top left/16px 2px no-repeat,linear-gradient(var(--neon),var(--neon)) top left/2px 16px no-repeat,linear-gradient(var(--neon),var(--neon)) bottom right/16px 2px no-repeat,linear-gradient(var(--neon),var(--neon)) bottom right/2px 16px no-repeat,rgb(255 252 247 / .86);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 18px 50px rgb(53 42 37 / .14);overflow:hidden}
 .pmap-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:22px 22px 16px;border-bottom:1px solid var(--line)}
 .pmap-panel-head h2{margin:4px 0 2px;font-size:1.6rem;line-height:1.15;color:var(--ink)}
 .pmap-panel-head p{margin:0;color:var(--muted);font-size:var(--text-body)}
@@ -80,8 +78,8 @@ main.pmap-page{max-width:none;margin:0;padding:0;min-height:0;animation:none}
 .pmap-list a .icon{grid-row:1/4;grid-column:2;align-self:center;color:var(--muted)}
 .pmap-list a:hover,.pmap-list a:focus-visible,.pmap-list li.is-active a{background:var(--surface-soft);border-left-color:var(--neon)}
 .pmap-lines{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;padding:0}
-.pmap-lines li{--c:var(--ink);display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:2px;background:color-mix(in srgb,var(--c) 12%,transparent);color:color-mix(in srgb,var(--c) 55%,#fff);font:700 .68rem/1.3 var(--hud-font);letter-spacing:.04em}
-.pmap-lines li:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+.pmap-lines li{--c:var(--ink);display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:2px;background:color-mix(in srgb,var(--c) 12%,transparent);color:color-mix(in srgb,var(--c) 70%,#000);font:700 .68rem/1.3 var(--hud-font);letter-spacing:.04em}
+.pmap-lines li:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c);}
 .pmap-note{margin:0;padding:10px 22px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:.72rem;line-height:1.4}
 .pmap .leaflet-interactive.pmap-station-hit{cursor:pointer}
 .pmap-empty{margin:0;padding:20px 22px 24px;color:var(--muted);font-size:var(--text-body)}
@@ -94,7 +92,7 @@ main.pmap-page{max-width:none;margin:0;padding:0;min-height:0;animation:none}
 .pmap-districts button:hover,.pmap-districts button:focus-visible{background:var(--surface-soft);border-left-color:var(--neon)}
 
 /* Legend */
-.pmap-legend{position:absolute;z-index:800;right:20px;bottom:34px;width:270px;padding:4px 16px 12px;border:1px solid var(--line);border-radius:4px;background:linear-gradient(var(--neon),var(--neon)) top left/16px 2px no-repeat,linear-gradient(var(--neon),var(--neon)) top left/2px 16px no-repeat,linear-gradient(var(--neon),var(--neon)) bottom right/16px 2px no-repeat,linear-gradient(var(--neon),var(--neon)) bottom right/2px 16px no-repeat,rgb(40 31 27 / .78);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 12px 40px rgb(0 0 0 / .45);color:var(--ink);font-size:.8rem}
+.pmap-legend{position:absolute;z-index:800;right:20px;bottom:34px;width:270px;padding:4px 16px 12px;border:1px solid var(--line);border-radius:4px;background:linear-gradient(var(--neon),var(--neon)) top left/16px 2px no-repeat,linear-gradient(var(--neon),var(--neon)) top left/2px 16px no-repeat,linear-gradient(var(--neon),var(--neon)) bottom right/16px 2px no-repeat,linear-gradient(var(--neon),var(--neon)) bottom right/2px 16px no-repeat,rgb(255 252 247 / .86);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 12px 36px rgb(53 42 37 / .12);color:var(--ink);font-size:.8rem}
 .pmap-legend summary{display:flex;align-items:center;justify-content:space-between;min-height:40px;list-style:none;cursor:pointer;color:var(--neon);font:700 .72rem/1 var(--hud-font);letter-spacing:.18em;text-transform:uppercase}
 .pmap-legend summary::-webkit-details-marker{display:none}
 .pmap-legend summary .icon{transition:transform .2s}.pmap-legend:not([open]) summary .icon{transform:rotate(180deg)}
@@ -104,18 +102,18 @@ main.pmap-page{max-width:none;margin:0;padding:0;min-height:0;animation:none}
 .pmap-key{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 6px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted)}
 .pmap-key span{display:inline-flex;align-items:center;gap:6px}
 .pmap-legend small{display:block;color:var(--muted);font-size:.72rem;line-height:1.35}
-.pmap-swatch{--c:var(--ink);flex:none;display:inline-block;width:26px;height:0;border-top:4px solid var(--c);border-radius:2px;filter:drop-shadow(0 0 3px var(--c))}
+.pmap-swatch{--c:var(--ink);flex:none;display:inline-block;width:26px;height:0;border-top:4px solid var(--c);border-radius:2px}
 .pmap-key .pmap-swatch,.pmap-swatch.is-existing{filter:none}
 .pmap-key .pmap-swatch{--c:var(--muted);width:18px}
 .pmap-swatch.is-planned{border-top-style:dashed;border-top-width:3px}
 .pmap-swatch.is-proposed{border-top-style:dotted;border-top-width:3px}
-.pmap-swatch.is-existing{--c:#A08E80;height:4px;border:0;background:repeating-linear-gradient(90deg,var(--c) 0 6px,#1A1310 6px 9px);box-shadow:0 0 0 1px var(--c) inset}
+.pmap-swatch.is-existing{--c:#8A7A6E;height:4px;border:0;background:repeating-linear-gradient(90deg,var(--c) 0 6px,#FFFCF7 6px 9px);box-shadow:0 0 0 1px var(--c) inset}
 
 /* Leaflet chrome in the site's style */
 .pmap .leaflet-top .leaflet-control-zoom{margin:calc(var(--pmap-top) + 20px) 20px 0 0;border:1px solid var(--line);border-radius:3px;overflow:hidden;box-shadow:0 8px 24px rgb(var(--overlay-rgb) / .12)}
-.pmap .leaflet-bar.leaflet-control-zoom a{width:40px;height:40px;line-height:40px;background:rgb(40 31 27 / .85);color:var(--neon);border-color:var(--line)}
-.pmap .leaflet-bar.leaflet-control-zoom a:hover{background:rgb(219 185 143 / .14);color:#fff}
-.pmap .leaflet-control-attribution{background:rgb(26 19 16 / .7);color:var(--muted);font:.62rem/1.6 var(--hud-font)}
+.pmap .leaflet-bar.leaflet-control-zoom a{width:40px;height:40px;line-height:40px;background:rgb(255 252 247 / .9);color:var(--neon);border-color:var(--line)}
+.pmap .leaflet-bar.leaflet-control-zoom a:hover{background:rgb(219 185 143 / .25);color:var(--primary)}
+.pmap .leaflet-control-attribution{background:rgb(255 252 247 / .75);color:var(--muted);font:.62rem/1.6 var(--hud-font)}
 .pmap .leaflet-control-attribution a{color:var(--muted)}
 .pmap .leaflet-interactive:focus{outline:none}
 
@@ -140,10 +138,10 @@ main.pmap-page{max-width:none;margin:0;padding:0;min-height:0;animation:none}
 @keyframes pmap-slide{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 @keyframes pmap-boot{0%{opacity:0;clip-path:inset(0 0 100% 0)}60%{opacity:1}100%{opacity:1;clip-path:inset(0 0 0 0)}}
 @keyframes pmap-sweep{from{transform:translateY(-100%)}to{transform:translateY(100vh)}}
-@keyframes pmap-glitch{0%,100%{text-shadow:none;transform:none}20%{text-shadow:-2px 0 rgb(214 92 56 / .8),2px 0 rgb(219 185 143 / .8);transform:translateX(1px)}40%{text-shadow:2px 0 rgb(214 92 56 / .8),-2px 0 rgb(219 185 143 / .8);transform:translateX(-1px)}60%{text-shadow:none;transform:none}}
+@keyframes pmap-glitch{0%,100%{text-shadow:none;transform:none}20%{text-shadow:-2px 0 rgb(150 53 30 / .5),2px 0 rgb(156 107 62 / .5);transform:translateX(1px)}40%{text-shadow:2px 0 rgb(150 53 30 / .5),-2px 0 rgb(156 107 62 / .5);transform:translateX(-1px)}60%{text-shadow:none;transform:none}}
 @keyframes pmap-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes pmap-drop{from{opacity:0;translate:0 -10px}to{opacity:1;translate:0 0}}
-@keyframes pmap-ring{0%{box-shadow:0 0 0 0 rgb(214 92 56 / .55),0 0 22px rgb(214 92 56 / .6)}100%{box-shadow:0 0 0 16px rgb(214 92 56 / 0),0 0 22px rgb(214 92 56 / .6)}}
+@keyframes pmap-ring{0%{box-shadow:0 0 0 0 rgb(150 53 30 / .4),0 6px 16px rgb(150 53 30 / .3)}100%{box-shadow:0 0 0 16px rgb(150 53 30 / 0),0 6px 16px rgb(150 53 30 / .3)}}
 @keyframes pmap-tip{from{opacity:0;translate:0 6px;scale:.96}to{opacity:1;translate:0 0;scale:1}}
 @keyframes pmap-target{from{stroke-dashoffset:0}to{stroke-dashoffset:-20}}
 
@@ -151,7 +149,7 @@ main.pmap-page{max-width:none;margin:0;padding:0;min-height:0;animation:none}
    and the rows slide in one after another. The panel's content remounts per selection, so this replays each time. */
 .pmap-panel{animation:pmap-boot .45s cubic-bezier(.2,.8,.2,1) both}
 .pmap-panel-head{animation:pmap-rise .35s ease-out both}
-.pmap-panel-head:after{content:'';position:absolute;left:0;right:0;top:0;height:40px;pointer-events:none;background:linear-gradient(transparent,rgb(219 185 143 / .16),transparent);animation:pmap-sweep .9s ease-in both}
+.pmap-panel-head:after{content:'';position:absolute;left:0;right:0;top:0;height:40px;pointer-events:none;background:linear-gradient(transparent,rgb(219 185 143 / .3),transparent);animation:pmap-sweep .9s ease-in both}
 .pmap-panel-head{position:relative}
 .pmap-panel-head h2{animation:pmap-glitch .4s steps(2) .12s both}
 .pmap-lines li{animation:pmap-rise .3s ease-out both;animation-delay:calc(var(--n,0) * 50ms)}
@@ -167,14 +165,14 @@ main.pmap-page{max-width:none;margin:0;padding:0;min-height:0;animation:none}
 .pmap-list a .icon,.pmap-districts button .icon{transition:transform .2s,color .2s}
 .pmap-list a:hover .icon{transform:translate(3px,-3px);color:var(--primary)}
 .pmap-districts button:hover .icon{transform:translateX(4px);color:var(--neon)}
-.pmap-list a:hover span{text-shadow:0 0 12px rgb(214 92 56 / .55)}
+.pmap-list a:hover span{text-shadow:none}
 
 /* Buttons: a soft glow press. */
 .pmap-fold,.pmap-close{transition:transform .15s,box-shadow .2s,border-color .2s,color .2s}
-.pmap-fold:hover,.pmap-close:hover{box-shadow:0 0 14px rgb(219 185 143 / .35);border-color:var(--neon);color:var(--neon)}
+.pmap-fold:hover,.pmap-close:hover{box-shadow:0 4px 12px rgb(156 107 62 / .2);border-color:var(--neon);color:var(--neon)}
 .pmap-fold:active,.pmap-close:active{transform:scale(.92)}
 .pmap .leaflet-bar.leaflet-control-zoom a{transition:background .2s,box-shadow .2s,color .2s}
-.pmap .leaflet-bar.leaflet-control-zoom a:hover{box-shadow:inset 0 0 14px rgb(219 185 143 / .3);color:var(--neon)}
+.pmap .leaflet-bar.leaflet-control-zoom a:hover{box-shadow:inset 0 0 12px rgb(219 185 143 / .35);color:var(--primary)}
 
 /* Legend: lines fan in when it opens; hovering a line lights its swatch. */
 .pmap-legend[open] li,.pmap-legend[open] small{animation:pmap-slide .3s ease-out both}
@@ -182,8 +180,8 @@ main.pmap-page{max-width:none;margin:0;padding:0;min-height:0;animation:none}
 .pmap-legend[open] li:nth-child(5){animation-delay:.12s}.pmap-legend[open] li:nth-child(6){animation-delay:.15s}.pmap-legend[open] li:nth-child(7){animation-delay:.18s}
 .pmap-legend[open] li:nth-child(8){animation-delay:.21s}.pmap-legend[open] li:nth-child(9){animation-delay:.24s}.pmap-legend[open] li:nth-child(n+10){animation-delay:.27s}
 .pmap-legend li{transition:color .2s,transform .2s}
-.pmap-legend li:hover{transform:translateX(3px);color:#FCF8F2}
-.pmap-legend li:hover .pmap-swatch{filter:drop-shadow(0 0 5px var(--c,var(--neon))) brightness(1.25)}
+.pmap-legend li:hover{transform:translateX(3px);color:var(--primary)}
+.pmap-legend li:hover .pmap-swatch{filter:drop-shadow(0 0 3px var(--c,var(--neon)))}
 
 /* Map: tooltips pop up, pins drop in, clusters pulse when hovered, a station shows a spinning target ring under the
    cursor, and a selected district or area traces its outline. */
@@ -192,7 +190,7 @@ main.pmap-page{max-width:none;margin:0;padding:0;min-height:0;animation:none}
 .pmap-cluster:hover{animation:pmap-ring 1s ease-out infinite}
 .pmap-pin{transition:transform .18s cubic-bezier(.2,.8,.2,1.4),background .15s,color .15s,box-shadow .2s}
 .pmap path.pmap-station-hit{transition:stroke-opacity .15s,fill-opacity .15s}
-.pmap path.pmap-station-hit:hover{stroke:var(--primary);stroke-width:1.5;stroke-opacity:1;stroke-dasharray:4 6;fill:rgb(214 92 56);fill-opacity:.12;animation:pmap-target 1.2s linear infinite}
+.pmap path.pmap-station-hit:hover{stroke:var(--primary);stroke-width:1.5;stroke-opacity:1;stroke-dasharray:4 6;fill:rgb(150 53 30);fill-opacity:.1;animation:pmap-target 1.2s linear infinite}
 .pmap path.pmap-trace{stroke-dasharray:1;animation:pmap-trace .9s cubic-bezier(.6,0,.2,1) both}
 
 @media(prefers-reduced-motion:reduce){

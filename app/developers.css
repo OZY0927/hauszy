@@ -1,25 +1,24 @@
 /* Developer directory and developer pages (components/pages/DevelopersPage.js, DeveloperPage.js; motion in
-   components/DeveloperMotion.js). An editorial, studio-style treatment in Hauszy's warm palette: a dark grainy canvas,
+   components/DeveloperMotion.js). An editorial, studio-style treatment in Hauszy's warm palette: a bright paper canvas with fine grain,
    oversized uppercase names, small indexed labels in a four-column grid, a drifting sand-coloured light, image strips
    and a logo preview on the list, ruled award rows and full-width project panels that stack as they scroll.
    Content is fully visible without JS; reduced motion and narrow screens keep everything still. */
 .dv-shell{
- --dv-bg:#16110e;--dv-ink:#f6eee3;--dv-dim:color-mix(in srgb,var(--dv-ink) 58%,var(--dv-bg));--dv-line:color-mix(in srgb,var(--dv-ink) 16%,transparent);
- --dv-accent:var(--secondary);--dv-pad:clamp(20px,4vw,56px);--dv-ease:cubic-bezier(.22,1,.36,1);
+ --dv-bg:var(--paper);--dv-ink:var(--ink);--dv-dim:var(--muted);--dv-line:color-mix(in srgb,var(--dv-ink) 14%,transparent);
+ --dv-accent:var(--primary);--dv-pad:clamp(20px,4vw,56px);--dv-ease:cubic-bezier(.22,1,.36,1);
  position:relative;isolation:isolate;overflow:clip;background:var(--dv-bg);color:var(--dv-ink);max-width:none;margin:-100px 0 0;padding:100px 0 0}
-/* Over the dark hero the unscrolled site header is see-through with light links, as on the home page (see
-   app/home-redesign.css for why the blur is .01px rather than none). Once scrolled it returns to the paper pill. */
+/* The unscrolled site header is see-through over the hero (see app/home-redesign.css for why the blur is .01px rather
+   than none). Once scrolled it returns to the paper pill. */
 body:has(.dv-shell)>header.hz-header:not(.is-scrolled){background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:blur(.01px);backdrop-filter:blur(.01px)}
-body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-link,.hz-tools>summary,.hz-menu-button,.hz-brand,.hz-compact-logo,.hz-lang){color:var(--paper);text-shadow:0 1px 10px color-mix(in srgb,var(--ink) 40%,transparent)}
 /* The hero is a <header>: undo the site-wide header element sizing. */
 .dv-shell>header.dv-hero{height:auto;max-width:none;margin:0;border:0;justify-content:normal}
-.dv-shell ::selection{background:var(--dv-accent);color:var(--dv-bg)}
+.dv-shell ::selection{background:var(--secondary);color:var(--ink)}
 .dv-shell p{color:inherit}
 .dv-shell :focus-visible{outline-color:var(--dv-accent)}
 .dv-label{display:block;margin:0;font-size:.75rem;font-weight:700;line-height:1.35;letter-spacing:.06em;text-transform:uppercase;color:inherit}
 
 /* Film grain over the whole page (an SVG noise tile that jitters a few pixels at a time). */
-.dv-grain{position:absolute;inset:-60px;z-index:5;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
+.dv-grain{position:absolute;inset:-60px;z-index:5;pointer-events:none;opacity:.07;mix-blend-mode:multiply;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
  animation:dv-grain 1s steps(6) infinite}
 @keyframes dv-grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-14px,9px)}40%{transform:translate(11px,-17px)}60%{transform:translate(-7px,15px)}80%{transform:translate(16px,4px)}}
@@ -27,7 +26,7 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-l
 /* Hero: labels on a four-column grid, the oversized title, and a soft beam of light drifting behind it. */
 .dv-hero{position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:28px;min-height:calc(100svh - 100px);padding:28px var(--dv-pad) 36px}
 .dv-hero:before{content:'';position:absolute;z-index:-1;inset:-20% -10%;pointer-events:none;
- background:radial-gradient(38% 60% at 30% 40%,color-mix(in srgb,var(--dv-accent) 42%,transparent),transparent 70%),radial-gradient(30% 45% at 75% 70%,color-mix(in srgb,var(--primary) 50%,transparent),transparent 70%);
+ background:radial-gradient(38% 60% at 30% 40%,color-mix(in srgb,var(--secondary) 55%,transparent),transparent 70%),radial-gradient(30% 45% at 75% 70%,color-mix(in srgb,var(--primary) 16%,transparent),transparent 70%);
  filter:blur(30px);opacity:.55;animation:dv-beam 18s ease-in-out infinite alternate}
 @keyframes dv-beam{to{transform:translate3d(6%,-4%,0) rotate(8deg) scale(1.08)}}
 .dv-hero-meta,.dv-section-head{display:grid;grid-template-columns:1fr 1fr 2fr;gap:20px;align-items:start}
@@ -36,7 +35,7 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-l
  font-size:clamp(3rem,calc(128vw / var(--chars,8)),19rem);color:var(--dv-ink);filter:blur(0);
  animation:dv-title-in 1.3s var(--dv-ease) both}
 @keyframes dv-title-in{from{opacity:0;filter:blur(18px);transform:translateY(.12em) scaleY(1.25);transform-origin:bottom}}
-.dv-motion .dv-display:not(.is-settled){text-shadow:.04em 0 color-mix(in srgb,var(--primary) 70%,transparent),-.03em 0 color-mix(in srgb,var(--dv-accent) 60%,transparent)}
+.dv-motion .dv-display:not(.is-settled){text-shadow:.04em 0 color-mix(in srgb,var(--primary) 70%,transparent),-.03em 0 color-mix(in srgb,var(--secondary) 80%,transparent)}
 .dv-hero-foot{display:grid;grid-template-columns:2fr 2fr;gap:20px;align-items:end}
 .dv-hero-foot>p{max-width:46ch;margin:0;font-size:clamp(1.05rem,.9rem + .6vw,1.45rem);line-height:1.35;font-weight:500}
 .dv-counts{display:flex;flex-wrap:wrap;gap:clamp(20px,4vw,64px);margin:0}
@@ -100,7 +99,7 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-l
 .dv-profile-hero>.dv-profile-logo+.dv-profile-name{margin-top:0}
 /* The logo sits in the largest square that fits inside the circle (side = diameter / √2, a 70% square, 15% in from each side), so
    square logos keep their corners inside the curve; anything left over is clipped to the circle. */
-.dv-profile-logo{--dv-logo:clamp(72px,8vw,112px);position:relative;align-self:flex-start;display:block;width:var(--dv-logo);height:var(--dv-logo);flex:none;overflow:hidden;border-radius:50%;background:var(--dv-ink);animation:dv-title-in 1s var(--dv-ease) .1s both}
+.dv-profile-logo{--dv-logo:clamp(72px,8vw,112px);position:relative;align-self:flex-start;display:block;width:var(--dv-logo);height:var(--dv-logo);flex:none;overflow:hidden;border-radius:50%;background:#fff;box-shadow:0 0 0 1px var(--dv-line);animation:dv-title-in 1s var(--dv-ease) .1s both}
 .dv-profile-logo img{position:absolute;inset:calc(var(--dv-logo)*.15);display:block;width:calc(var(--dv-logo)*.7);height:calc(var(--dv-logo)*.7);object-fit:contain}
 .dv-profile-name{margin-top:auto;align-self:stretch;text-wrap:balance}
 .dv-profile-counts{padding-top:20px;border-top:1px solid var(--dv-line)}
@@ -127,7 +126,7 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-l
 /* Founders and key management, laid out like a studio team page: a huge faint word and a drifting light behind a
    three-column grid of names with their roles. */
 .dv-people{isolation:isolate}
-.dv-people:before{content:'';position:absolute;z-index:-1;inset:10% -10% -10%;pointer-events:none;background:radial-gradient(35% 50% at 70% 55%,color-mix(in srgb,var(--dv-accent) 30%,transparent),transparent 70%);filter:blur(40px);opacity:.5}
+.dv-people:before{content:'';position:absolute;z-index:-1;inset:10% -10% -10%;pointer-events:none;background:radial-gradient(35% 50% at 70% 55%,color-mix(in srgb,var(--secondary) 60%,transparent),transparent 70%);filter:blur(40px);opacity:.5}
 .dv-people-word{position:absolute;z-index:-1;left:var(--dv-pad);right:var(--dv-pad);top:calc(clamp(56px,8vw,120px) + 70px);font-size:clamp(4rem,19vw,22rem);font-weight:800;line-height:.8;letter-spacing:-.07em;text-transform:uppercase;white-space:nowrap;overflow:hidden;color:color-mix(in srgb,var(--dv-ink) 5%,transparent);pointer-events:none}
 .dv-people-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(32px,4vw,64px) clamp(16px,2vw,32px);margin:0;padding:clamp(40px,8vw,140px) 0 0;list-style:none}
 .dv-people-grid li{display:grid;gap:10px;align-content:start;padding-top:14px;border-top:1px solid var(--dv-line)}
@@ -150,7 +149,7 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-l
 .dv-panel-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:20px;align-items:end;padding-top:14px;border-top:1px solid rgb(255 255 255/.35);font-size:var(--text-small);font-weight:600}
 .dv-panel-meta>span{display:grid;gap:4px;min-width:0}
 .dv-panel-meta .dv-label{color:rgb(255 255 255/.7)}
-.dv-panel-cta{display:inline-flex!important;grid-auto-flow:column;align-items:center;gap:8px!important;padding:12px 18px;border-radius:99px;background:#fff;color:var(--dv-bg);font-weight:700;white-space:nowrap;transition:background .3s,color .3s}
+.dv-panel-cta{display:inline-flex!important;grid-auto-flow:column;align-items:center;gap:8px!important;padding:12px 18px;border-radius:99px;background:#fff;color:var(--ink);font-weight:700;white-space:nowrap;transition:background .3s,color .3s}
 .dv-panel-cta .icon{width:16px;height:16px;transition:transform .4s var(--dv-ease)}
 .dv-panel-link:hover .dv-panel-cta{background:var(--primary);color:#fff}.dv-panel-link:hover .dv-panel-cta .icon{transform:rotate(45deg)}
 @supports (animation-timeline:view()){

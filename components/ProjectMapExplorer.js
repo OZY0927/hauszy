@@ -10,9 +10,10 @@ import {areaFor,LINE_COLOURS,LINE_STYLES,WALK_RADIUS,clusterPoints,formatDistanc
 // and transit lines all come from our own GeoJSON in public/map/ (see public/map/CREDITS.md). Leaflet only provides
 // pan, zoom and the vector drawing.
 const DATA=['/map/penang-districts.geojson','/map/penang-areas.geojson','/map/penang-transit.geojson','/map/penang-land.geojson','/map/penang-borders.geojson'];
-// Night-mode palette built from the site theme (app/globals.css): the sea is ink deepened (app/map.css), land a step
-// lighter, a glowing sand coastline and graticule, and the brand terracotta brightened into the accent for selections.
-const LAND='#4A3A30',COAST='#DBB98F',DISTRICT_EDGE='#8A715F',AREA_EDGE='#5E4B3F',ACCENT='#D65C38',GRID='#DBB98F',INK_DARK='#1A1310';
+// Bright palette from the site theme (app/globals.css): a soft sand sea (app/map.css), paper-white land, a deep sand
+// coastline and graticule, and the brand rust as the accent for selections. STATION_FILL is the inside of station dots
+// and the light dashes on existing rail.
+const LAND='#FFFCF7',COAST='#B8946C',DISTRICT_EDGE='#A8876B',AREA_EDGE='#C8AE92',ACCENT='#96351E',GRID='#8A715F',STATION_FILL='#FFFCF7';
 const AREA_ZOOM=11.75,STATION_LABEL_ZOOM=13.5;
 const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -70,11 +71,11 @@ export default function ProjectMapExplorer({projects=[],error=false}){
    // Fills only; the coastline is drawn once, from the island outline and the mainland's outer edge.
    L.geoJSON(data.districts,{pane:'land',interactive:false,style:{stroke:false,fillColor:LAND,fillOpacity:1}}).addTo(map);
    // A latitude/longitude graticule every 0.05° (about 5.5 km), stronger every 0.25°, like a navigation display.
-   for(let v=4.95;v<=5.75001;v+=.05){const major=Math.abs(v*4-Math.round(v*4))<1e-6;L.polyline([[v,99.95],[v,100.75]],{pane:'grid',interactive:false,color:GRID,weight:major?1:.6,opacity:major?.16:.07}).addTo(map)}
-   for(let v=99.95;v<=100.75001;v+=.05){const major=Math.abs(v*4-Math.round(v*4))<1e-6;L.polyline([[4.95,v],[5.75,v]],{pane:'grid',interactive:false,color:GRID,weight:major?1:.6,opacity:major?.16:.07}).addTo(map)}
+   for(let v=4.95;v<=5.75001;v+=.05){const major=Math.abs(v*4-Math.round(v*4))<1e-6;L.polyline([[v,99.95],[v,100.75]],{pane:'grid',interactive:false,color:GRID,weight:major?1:.6,opacity:major?.14:.06}).addTo(map)}
+   for(let v=99.95;v<=100.75001;v+=.05){const major=Math.abs(v*4-Math.round(v*4))<1e-6;L.polyline([[4.95,v],[5.75,v]],{pane:'grid',interactive:false,color:GRID,weight:major?1:.6,opacity:major?.14:.06}).addTo(map)}
    const coast=data.land.features.find(f=>f.properties.kind==='coast');
    L.geoJSON(coast,{pane:'land',interactive:false,style:{fillColor:LAND,fillOpacity:1,color:COAST,weight:1.2,opacity:.7,lineJoin:'round',className:'pmap-coast'}}).addTo(map);
-   for(const f of data.borders.features)L.geoJSON(f,{pane:f.properties.kind==='coast'?'land':'borders',interactive:false,style:f.properties.kind==='coast'?{color:COAST,weight:1.2,opacity:.7,lineJoin:'round',className:'pmap-coast'}:{color:f.properties.kind==='district'?DISTRICT_EDGE:AREA_EDGE,weight:f.properties.kind==='district'?1.3:.8,lineJoin:'round',className:'pmap-border-'+f.properties.kind}}).addTo(map);
+   for(const f of data.borders.features)L.geoJSON(f,{pane:f.properties.kind==='coast'?'land':'borders',interactive:false,style:f.properties.kind==='coast'?{color:COAST,weight:1.2,opacity:.7,lineJoin:'round',className:'pmap-coast'}:{color:f.properties.kind==='district'?DISTRICT_EDGE:AREA_EDGE,weight:f.properties.kind==='district'?1.3:1,lineJoin:'round',className:'pmap-border-'+f.properties.kind}}).addTo(map);
    // Newer land (Silicon Island, Andaman Island, …) is drawn like the rest of the land.
    for(const f of data.land.features.filter(f=>f.properties.kind==='named'))L.geoJSON(f,{pane:'land',interactive:false,style:{fillColor:LAND,fillOpacity:1,color:COAST,weight:f.properties.island?1.2:0,opacity:.7,lineJoin:'round',className:'pmap-coast'}}).addTo(map);
 
@@ -110,14 +111,14 @@ export default function ProjectMapExplorer({projects=[],error=false}){
     if(p.status!=='existing')L.geoJSON(f,{pane:'glow',interactive:false,style:{color:colour,weight:style.weight+(p.status==='construction'?9:6),opacity:p.status==='construction'?.75:.5,lineCap:'round',lineJoin:'round',dashArray:style.dashArray,className:'pmap-glow is-'+p.status}}).addTo(map);
     const layer=L.geoJSON(f,{pane:'transit',style:{color:colour,lineCap:'round',lineJoin:'round',...style}}).addTo(map);
     if(p.status==='construction'||p.status==='planned')L.geoJSON(f,{pane:'transit',interactive:false,style:{color:'#FCF8F2',weight:1.6,opacity:.9,lineCap:'round',lineJoin:'round',dashArray:style.dashArray}}).addTo(map);
-    if(p.status==='existing')L.geoJSON(f,{pane:'transit',interactive:false,style:{color:INK_DARK,weight:1.4,dashArray:'5 7',opacity:.9}}).addTo(map);
+    if(p.status==='existing')L.geoJSON(f,{pane:'transit',interactive:false,style:{color:STATION_FILL,weight:1.4,dashArray:'5 7',opacity:.9}}).addTo(map);
     layer.bindTooltip(`<strong>${escapeHtml(p.name)}</strong><span>${escapeHtml(t(p.status==='construction'?'Under construction':p.status==='existing'?'Existing rail':'Planned or proposed'))}${p.opening?' · '+escapeHtml(p.opening):''}</span>`,{sticky:true,className:'pmap-tip',direction:'top',offset:[0,-6]});
    }
    // Stations: every one is clickable and lists the projects within walking distance. Interchanges are larger and
    // ringed in ink. A wider, invisible circle on top makes the small markers easy to tap.
    for(const f of data.transit.features.filter(f=>f.properties.kind==='station')){
     const p=f.properties,[lng,lat]=f.geometry.coordinates,interchange=p.lines.length>1;
-    const marker=L.circleMarker([lat,lng],{pane:'stations',interactive:false,radius:interchange?6:4.5,color:interchange?'#FCF8F2':LINE_COLOURS[p.lines[0]]||'#A08E80',weight:interchange?2.5:2,fillColor:INK_DARK,fillOpacity:1});
+    const marker=L.circleMarker([lat,lng],{pane:'stations',interactive:false,radius:interchange?6:4.5,color:interchange?'#352A25':LINE_COLOURS[p.lines[0]]||'#8A7A6E',weight:interchange?2.5:2,fillColor:STATION_FILL,fillOpacity:1});
     marker.bindTooltip(escapeHtml(p.name),{permanent:true,direction:'right',offset:[7,0],className:'pmap-station-label'});
     marker.addTo(map);
     L.circleMarker([lat,lng],{pane:'stations',radius:11,stroke:false,fillOpacity:0,className:'pmap-station-hit'})
