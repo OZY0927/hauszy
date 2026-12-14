@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {areaFor,clusterPoints,formatDistance,LINE_COLOURS,LINE_STYLES,projectsNear,walkMinutes} from '../lib/project-map.js';
+
+const load=name=>JSON.parse(readFileSync(new URL(`../public/map/${name}`,import.meta.url),'utf8'));
+const districts=load('penang-districts.geojson'),areas=load('penang-areas.geojson'),transit=load('penang-transit.geojson');
+
+test('map data covers the 5 districts, 40 areas and the 2 new islands, each in a known district',()=>{
+ assert.equal(districts.features.length,5);
+ assert.equal(areas.features.length,42);
+ const ids=new Set(districts.features.map(f=>f.properties.id));
+ for(const f of areas.features){assert.ok(ids.has(f.properties.district),f.properties.name);assert.equal(f.properties.label.length,2)}
+});
+
+test('projects fall in the right area and district',()=>{
+ assert.deepEqual(areaFor([100.3296,5.4137],areas),{area:'komtar',district:'timur-laut'});// KOMTAR tower
+ assert.equal(areaFor([100.2930,5.2970],areas).district,'barat-daya');// Penang airport
+ assert.equal(areaFor([100.4470,5.3660],areas).district,'seberang-perai-tengah');// Bukit Mertajam station
+ assert.deepEqual(areaFor([100.0,5.0],areas),{area:null,district:null});// open sea
+ assert.deepEqual(areaFor([100.2600,5.2660],areas),{area:'silicon-island',district:'barat-daya'});
+ assert.deepEqual(areaFor([100.3215,5.4485],areas),{area:'andaman-island',district:'timur-laut'});
+});
+
+test('the current coastline and the newer named land are drawn',()=>{
+ const land=load('penang-land.geojson').features,ids=land.map(f=>f.properties.id);
+ for(const id of ['penang-island','silicon-island','andaman-island','gurney-bay','penang-world-city'])assert.ok(ids.includes(id),id);
+ const kinds=load('penang-borders.geojson').features.map(f=>f.properties.kind);
+ assert.deepEqual(kinds.sort(),['area','coast','district']);
+});
+
+test('every transit line has a colour and a style, and every station a line',()=>{
+ const lines=transit.features.filter(f=>f.properties.kind==='line'),ids=new Set(lines.map(f=>f.properties.id));
+ for(const {properties:p} of lines){assert.ok(LINE_COLOURS[p.id],p.id);assert.ok(LINE_STYLES[p.status],p.status)}
+ const stations=transit.features.filter(f=>f.properties.kind==='station');
+ assert.ok(stations.length>=30);
+ for(const {properties:p} of stations)assert.ok(p.id&&p.lines.length&&p.lines.every(id=>ids.has(id)),p.name);
+ assert.equal(new Set(stations.map(s=>s.properties.id)).size,stations.length,'station ids are unique');
+ assert.deepEqual(stations.find(s=>s.properties.id==='komtar').properties.lines.sort(),['ayer-itam','george-town-tram','mutiara','tanjung-tokong']);
+});
+
+test('pins closer than the radius share a group; the rest stay apart',()=>{
+ const at=(x,y)=>({xy:{x,y}});
+ const groups=clusterPoints([at(0,0),at(10,10),at(200,0),at(30,-20)],56);
+ assert.deepEqual(groups.map(g=>g.length),[3,1]);
+});
+
+test('a station lists projects within walking distance, nearest first',()=>{
+ const komtar=[100.32981,5.41458];
+ const near=projectsNear(komtar,[{id:'far',lng:100.36,lat:5.39},{id:'b',lng:100.334,lat:5.4146},{id:'a',lng:100.3302,lat:5.4148}]);
+ assert.deepEqual(near.map(p=>p.id),['a','b']);
+ assert.ok(near[0].metres<100&&near[1].metres>400&&near[1].metres<500);
+ assert.equal(formatDistance(455),'460 m');assert.equal(formatDistance(1000),'1 km');assert.equal(formatDistance(1250),'1.3 km');
+ assert.equal(walkMinutes(640),10);
+});

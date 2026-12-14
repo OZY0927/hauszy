@@ -41,6 +41,7 @@ export async function GET(){
   '## Projects',
   '',
   `- [All Penang property projects](${absoluteUrl('/projects/')})`,
+  `- [Penang project map](${absoluteUrl('/map/')}): every project on a map of Penang's districts, with the Mutiara Line LRT (under construction, target 2031), the KTM railway and the proposed Penang Transport Master Plan lines; each station lists the projects within 1 km. Proposed lines are not approved and station positions are approximate.`,
   ...projects.map(cardProject).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(p=>{
    const facts=[p.location,p.type,p.tenure,priceText(p,wholeMoney)].map(line).filter(Boolean).join(' · ');
    return `- [${line(p.name)}](${absoluteUrl(projectHref(p))})${facts?': '+facts:''}`;

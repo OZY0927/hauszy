@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {usePathname} from 'next/navigation';
-import {interactionSound,changeSound,navigationHoverTarget,playUISound,SOUND_NAMES,SOUND_REQUEST} from '../lib/ui-sounds';
+import {interactionSound,changeSound,mapHoverTarget,navigationHoverTarget,playUISound,SOUND_NAMES,SOUND_REQUEST} from '../lib/ui-sounds';
 import {observeVideoAudioFocus} from '../lib/video-audio-focus';
 import Icon from './Icon';
 import {useLocale} from '../lib/use-locale';
@@ -34,8 +34,8 @@ export default function SiteSounds({showControl=true}){
   const stopVideoObserver=observeVideoAudioFocus(document,active=>{videoActive.current=active});
   const respond=(event,change=false)=>{
    if(!event.isTrusted||!enabledRef.current||!(event.target instanceof Element))return;
-   const element=change?event.target:event.target.closest('button,a,summary,[role="tab"]');
-   if(!element||element.matches(':disabled,[aria-disabled="true"]'))return;
+   const element=change?event.target:event.target.closest('button,a,summary,[role="tab"],.leaflet-marker-icon,.pmap-station-hit,.pmap-area');
+   if(!element||element.matches(':disabled,[aria-disabled="true"]')||element.closest('[data-dragging]'))return;
    const name=change?changeSound(element):interactionSound(element),now=performance.now();
    if(!name||now-lastPlayed.current<90)return;
    lastPlayed.current=now;play(name);
@@ -45,10 +45,13 @@ export default function SiteSounds({showControl=true}){
   const hover=event=>{
    if(!event.isTrusted||event.pointerType!=='mouse'||!(event.target instanceof Element)||!enabledRef.current||videoActive.current||document.visibilityState==='hidden')return;
    // Hover cannot unlock browser audio. Never queue a tone for a later gesture.
-   if(audio.current?.state!=='running'||!navigationHoverTarget(event.target,event.relatedTarget))return;
+   if(audio.current?.state!=='running')return;
+   // Site navigation gets the soft hover tone; project map markers and lists (/map) a short display blip.
+   const name=navigationHoverTarget(event.target,event.relatedTarget)?'hover':mapHoverTarget(event.target,event.relatedTarget)?'mapHover':null;
+   if(!name)return;
    const now=performance.now();
    if(now-lastHover<160)return;
-   lastHover=now;play('hover');
+   lastHover=now;play(name);
   };
   // Requested cues (requestUISound in lib/ui-sounds), e.g. the awards TV changing channel on its own. Like hover, they
   // play only once the visitor has already unlocked audio, and never closer together than the click cues.

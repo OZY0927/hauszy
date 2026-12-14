@@ -14,6 +14,7 @@ import '../app/project-details.css';
 import '../app/project-dialogs.css';
 import '../app/guides.css';
 import '../app/developers.css';
+import '../app/map.css';
 import Header from './Header';
 import PublicScrollScript from './PublicScrollScript';
 import SiteIntro from './SiteIntro';

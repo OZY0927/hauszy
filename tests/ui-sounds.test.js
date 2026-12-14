@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PAPER_SOUNDS,SOUND_NAMES,SOUND_REQUEST,interactionSound,changeSound,navigationHoverTarget,playUISound,requestUISound} from '../lib/ui-sounds.js';
+import {PAPER_SOUNDS,SOUND_NAMES,SOUND_REQUEST,interactionSound,changeSound,mapHoverTarget,navigationHoverTarget,playUISound,requestUISound} from '../lib/ui-sounds.js';
 
 function element(selectors,attributes={},within=[]){
  return {matches:query=>query.split(',').some(s=>selectors.includes(s)),closest:query=>query.split(',').some(s=>within.includes(s)),getAttribute:name=>attributes[name],parentElement:{open:false}};
@@ -94,4 +94,21 @@ test('the awards TV has a channel-change cue for its knobs and its automatic cha
  globalThis.document={dispatchEvent:event=>sent.push([event.type,event.detail])};
  try{requestUISound('channel')}finally{globalThis.document=previous}
  assert.deepEqual(sent,[[SOUND_REQUEST,{name:'channel'}]]);
+});
+
+test('project map cues: stations ping, areas and pins blip, zoom sweeps, panel and legend open and close',()=>{
+ assert.equal(interactionSound(element(['.pmap-station-hit'])),'mapStation');
+ assert.equal(interactionSound(element(['.pmap-area'])),'mapSelect');
+ assert.equal(interactionSound(element(['.pmap-districts button'])),'mapSelect');
+ assert.equal(interactionSound(element(['.pmap-pin-marker'])),'mapPin');
+ assert.equal(interactionSound(element(['.pmap-cluster-marker'])),'mapZoomIn');
+ assert.equal(interactionSound(element(['.leaflet-control-zoom-in'])),'mapZoomIn');
+ assert.equal(interactionSound(element(['.leaflet-control-zoom-out'])),'mapZoomOut');
+ assert.equal(interactionSound(element(['.pmap-fold'],{'aria-expanded':'true'})),'hudClose');
+ assert.equal(interactionSound(element(['.pmap-fold'],{'aria-expanded':'false'})),'hudOpen');
+ assert.equal(interactionSound(element(['.pmap-close'])),'hudClose');
+ assert.equal(interactionSound(element(['.pmap-legend summary'])),'hudOpen');
+ for(const name of ['mapHover','mapStation','mapSelect','mapPin','mapZoomIn','mapZoomOut','hudOpen','hudClose'])assert.ok(SOUND_NAMES.includes(name));
+ assert.ok(mapHoverTarget({closest:q=>q.includes('.pmap-station-hit')?{contains:()=>false}:null},null));
+ assert.equal(mapHoverTarget({closest:()=>null},null),null);
 });
