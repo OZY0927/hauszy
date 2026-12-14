@@ -4,7 +4,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import Icon from './Icon';
 import {localizedHref} from '../lib/i18n';
 import {useLocale} from '../lib/use-locale';
-import {areaFor,LINE_COLOURS,LINE_STYLES,WALK_RADIUS,clusterPoints,formatDistance,projectsNear,walkMinutes} from '../lib/project-map';
+import {areaFor,LINE_COLOURS,LINE_STYLES,WALK_RADIUS,clusterPoints,formatDistance,projectsNear,smoothFeatures,walkMinutes} from '../lib/project-map';
 
 // Full-screen drawn map of Penang for browsing projects. No map tiles are loaded: the land, district and area borders
 // and transit lines all come from our own GeoJSON in public/map/ (see public/map/CREDITS.md). Leaflet only provides
@@ -45,7 +45,9 @@ export default function ProjectMapExplorer({projects=[],error=false}){
 
  useEffect(()=>{
   let cancelled=false;
-  Promise.all(DATA.map(url=>fetch(url).then(r=>{if(!r.ok)throw Error(url);return r.json()}))).then(([districts,areas,transit,land,borders])=>{if(!cancelled)setData({districts,areas,transit,land,borders})}).catch(()=>{if(!cancelled)setStatus('error')});
+  Promise.all(DATA.map(url=>fetch(url).then(r=>{if(!r.ok)throw Error(url);return r.json()}))).then(([districts,areas,transit,land,borders])=>{if(cancelled)return;
+   // Every line and boundary is drawn as a soft curve through its points (see smoothLine in lib/project-map); station points stay as they are.
+   const soft=c=>smoothFeatures(c);setData({districts:soft(districts),areas:soft(areas),transit:soft(transit),land:soft(land),borders:soft(borders)})}).catch(()=>{if(!cancelled)setStatus('error')});
   return()=>{cancelled=true};
  },[]);
 

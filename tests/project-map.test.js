@@ -53,3 +53,22 @@ test('a station lists projects within walking distance, nearest first',()=>{
  assert.equal(formatDistance(455),'460 m');assert.equal(formatDistance(1000),'1 km');assert.equal(formatDistance(1250),'1.3 km');
  assert.equal(walkMinutes(640),10);
 });
+
+test('transit lines are smoothed into curves that still pass through every station point',async()=>{
+ const {smoothLine}=await import('../lib/project-map.js');
+ const points=[[100.30,5.40],[100.32,5.43],[100.36,5.42],[100.37,5.46]],curve=smoothLine(points);
+ assert.ok(curve.length>points.length*3);
+ for(const p of points)assert.ok(curve.some(c=>c[0]===p[0]&&c[1]===p[1]),`keeps ${p}`);
+ // Stays within the stations' bounding box (no overshoot loops).
+ for(const [x,y] of curve)assert.ok(x>=100.299&&x<=100.371&&y>=5.399&&y<=5.461);
+ assert.deepEqual(smoothLine([[1,2],[3,4]]),[[1,2],[3,4]]);
+});
+
+test('boundary shapes are smoothed as closed rings that keep their corners and stay closed',async()=>{
+ const {smoothGeometry}=await import('../lib/project-map.js');
+ const square=[[0,0],[.01,0],[.01,.01],[0,.01],[0,0]],{coordinates:[ring]}=smoothGeometry({type:'Polygon',coordinates:[square]});
+ assert.deepEqual(ring[0],ring.at(-1));
+ assert.ok(ring.length>square.length*3);
+ for(const p of square)assert.ok(ring.some(c=>c[0]===p[0]&&c[1]===p[1]),`keeps ${p}`);
+ assert.deepEqual(smoothGeometry({type:'Point',coordinates:[1,2]}),{type:'Point',coordinates:[1,2]});
+});
