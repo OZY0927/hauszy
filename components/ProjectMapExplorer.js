@@ -198,7 +198,7 @@ export default function ProjectMapExplorer({projects=[],error=false}){
   <div className="pmap-canvas" ref={container}/>
   <div className="pmap-fx" aria-hidden="true"/>
   <output className="pmap-hud" ref={hud} aria-hidden="true"/>
-  {status!=='ready'&&<p className="pmap-status" role="status">{status==='error'?t('Map could not load. Please refresh to try again.'):t('Loading map…')}</p>}
+  {status!=='ready'&&<p className={'pmap-status'+(status==='error'?' pmap-status-error':'')} role="status">{status==='error'?t('Map could not load. Please refresh to try again.'):t('Loading map…')}</p>}
 
   <aside className={'pmap-panel'+(selection?' is-open':'')+(folded?' is-folded':'')}>
    {selection?<>

@@ -31,6 +31,11 @@ main.pmap-page{max-width:none;margin:0;padding:0;min-height:0;animation:none}
 @keyframes pmap-neon{0%,100%{stroke-opacity:.75}50%{stroke-opacity:.4}}
 @media (prefers-reduced-motion:reduce){.pmap .leaflet-glow-pane path.pmap-glow.is-construction,.pmap path.pmap-radar,.pmap path.pmap-ping{animation:none}}
 .pmap-status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:12px 18px;border:1px solid var(--line);font-family:var(--hud-font)!important;letter-spacing:.08em;background:var(--paper);color:var(--muted);font-size:var(--text-body);box-shadow:0 6px 24px rgb(var(--overlay-rgb) / .12);z-index:900}
+/* A line sweeping under the text while the map loads (not on the error message). */
+.pmap-status:not(.pmap-status-error){overflow:hidden}
+.pmap-status:not(.pmap-status-error)::after{content:"";position:absolute;left:0;bottom:0;width:40%;height:2px;background:var(--primary);animation:pmap-loading 1.1s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes pmap-loading{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media(prefers-reduced-motion:reduce){.pmap-status:not(.pmap-status-error)::after{animation:none;width:100%;opacity:.4}}
 
 /* Names on the map */
 .pmap-label{pointer-events:none;white-space:nowrap}

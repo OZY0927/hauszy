@@ -4,10 +4,11 @@ import {PROJECT_LOADING_IMAGES,PROJECT_LOADING_SIZES} from '../lib/project-loadi
 import {translator} from '../lib/i18n';
 import styles from '../app/(en)/projects/[id]/loading.module.css';
 
+// label: what is loading, in English (translated here); defaults to the project wording.
 // locale: the page language (a key of LOCALES); route loading.js files pass it, client callers can pass useLocale().locale.
-export default function ProjectLoading({revealing=false,listing=false,celebrating=false,icon='tree',navigation=false,locale='en'}){
+export default function ProjectLoading({revealing=false,listing=false,celebrating=false,icon='tree',navigation=false,label:what,locale='en'}){
  const t=translator(locale);
- const selected=PROJECT_LOADING_IMAGES[icon]?icon:'tree',label=celebrating?t('Ready to explore'):listing?t('Loading projects'):t('Loading project details');
+ const selected=PROJECT_LOADING_IMAGES[icon]?icon:'tree',label=celebrating?t('Ready to explore'):listing?t('Loading projects'):what?t(what):t('Loading project details');
  const [width=112,mobileWidth=96]=PROJECT_LOADING_SIZES[selected]||[];
  return <div className={`${styles.loading}${revealing?' '+styles.revealing:''}`} data-project-navigation-loading={navigation?'':undefined} data-project-route-fallback={!navigation?'':undefined} role="status" aria-live="polite" aria-label={label}>
   <div className={styles.content}>
