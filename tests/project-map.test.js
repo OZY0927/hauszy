@@ -1,20 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {TOWNSHIPS} from '../scripts/map-townships.mjs';
 import {areaFor,clusterPoints,formatDistance,LINE_COLOURS,LINE_STYLES,projectsNear,walkMinutes} from '../lib/project-map.js';
 
 const load=name=>JSON.parse(readFileSync(new URL(`../public/map/${name}`,import.meta.url),'utf8'));
 const districts=load('penang-districts.geojson'),areas=load('penang-areas.geojson'),transit=load('penang-transit.geojson');
 
-test('map data covers the 5 districts, 40 areas and the 2 new islands, each in a known district',()=>{
+test('map data covers the 5 districts and an area for every township and the 2 new islands, each in a known district',()=>{
  assert.equal(districts.features.length,5);
- assert.equal(areas.features.length,42);
+ const slug=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ const areaIds=new Set(areas.features.map(f=>f.properties.id));
+ for(const [name] of TOWNSHIPS)assert.ok(areaIds.has(slug(name)),name);
+ for(const id of ['silicon-island','andaman-island'])assert.ok(areaIds.has(id),id);
  const ids=new Set(districts.features.map(f=>f.properties.id));
  for(const f of areas.features){assert.ok(ids.has(f.properties.district),f.properties.name);assert.equal(f.properties.label.length,2)}
 });
 
 test('projects fall in the right area and district',()=>{
- assert.deepEqual(areaFor([100.3296,5.4137],areas),{area:'komtar',district:'timur-laut'});// KOMTAR tower
+ assert.deepEqual(areaFor([100.3296,5.4137],areas),{area:'george-town',district:'timur-laut'});// KOMTAR tower
+ // Township areas: each township's own centre falls in its own area.
+ for(const [name,point] of [['sungai-ara',[100.2682,5.3207]],['relau',[100.2751,5.3388]],['bukit-gambir',[100.2930,5.3585]],['jelutong',[100.3146,5.3873]]])assert.equal(areaFor(point,areas).area,name);
  assert.equal(areaFor([100.2930,5.2970],areas).district,'barat-daya');// Penang airport
  assert.equal(areaFor([100.4470,5.3660],areas).district,'seberang-perai-tengah');// Bukit Mertajam station
  assert.deepEqual(areaFor([100.0,5.0],areas),{area:null,district:null});// open sea
