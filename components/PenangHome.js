@@ -12,6 +12,7 @@ import {placeStep} from '../lib/place-step';
 import {LOCALES,localizedHref} from '../lib/i18n';
 import {placeLabel} from '../lib/place-names';
 import {useLocale} from '../lib/use-locale';
+import {staticSrcSet} from '../lib/static-images';
 
 // Landmark renders that float around the hero wordmark (x/y in % of the hero, w in vw, r = resting rotation).
 const HERO_LANDMARKS=[
@@ -250,11 +251,11 @@ export default function PenangHome({featuredProjects=[]}){
   {/* 1. Hero: giant wordmark with floating landmarks */}
   <section className="hh-hero" aria-labelledby="hh-hero-title">
    <div className="hh-hero-stage">
-   <img className="hh-hero-photo" src="/penang/skyline.jpg" alt={t('Penang’s skyline, green hills and the Penang Bridge at sunrise')} fetchPriority="high" width="2200" height="1467"/>
+   <img className="hh-hero-photo" src="/penang/skyline.jpg" srcSet={staticSrcSet('/penang/skyline.jpg')} sizes="100vw" alt={t('Penang’s skyline, green hills and the Penang Bridge at sunrise')} fetchPriority="high" width="2200" height="1467"/>
    <div className="hh-hero-shade" aria-hidden="true"/>
-   {HERO_LANDMARKS.filter(l=>!l.front).map((l,i)=><img key={l.src} className="hh-float" src={l.src} alt="" aria-hidden="true" width="1254" height="1254" style={floatStyle(l,i)}/>)}
+   {HERO_LANDMARKS.filter(l=>!l.front).map((l,i)=><img key={l.src} className="hh-float" src={l.src} srcSet={staticSrcSet(l.src)} sizes={l.w+"vw"} alt="" aria-hidden="true" width="1254" height="1254" decoding="async" fetchPriority="low" style={floatStyle(l,i)}/>)}
    <div className="hh-hero-title page-slogan"><span className="hh-hero-kicker">{t('Find your rhythm. In')}</span>{' '}<span className="hh-wordmark" lang={locale==='en'?undefined:LOCALES[locale].htmlLang}>{t('Penang')}</span></div>
-   {HERO_LANDMARKS.filter(l=>l.front).map((l,i)=><img key={l.src} className="hh-float hh-float-front" src={l.src} alt="" aria-hidden="true" width="1254" height="1254" style={floatStyle(l,i+2)}/>)}
+   {HERO_LANDMARKS.filter(l=>l.front).map((l,i)=><img key={l.src} className="hh-float hh-float-front" src={l.src} srcSet={staticSrcSet(l.src)} sizes={l.w+"vw"} alt="" aria-hidden="true" width="1254" height="1254" decoding="async" fetchPriority="low" style={floatStyle(l,i+2)}/>)}
    <div className="hh-hero-tagline"><h1 id="hh-hero-title" className="hh-hero-h1">{t('Penang Property Projects & New Launches')}</h1>{t('Compare prices and floor plans.')}</div>
    <a className="hh-hero-scroll" href="#hh-places"><Icon name="arrowDown"/><span>{t('Scroll to discover')}</span></a>
    </div>
@@ -271,12 +272,12 @@ export default function PenangHome({featuredProjects=[]}){
      <p>{t(current.copy)}</p>
      <Link className="hh-pill" href={href('/projects')}>{t('Browse Penang projects')} <Icon name="arrowRight"/></Link>
     </div>
-    <img className="hh-place-hero" src={current.image} alt={t(current.alt)} width="1254" height="1254"/>
+    <img className="hh-place-hero" src={current.image} srcSet={staticSrcSet(current.image)} sizes="(max-width: 800px) 80vw, min(44vw, 620px)" alt={t(current.alt)} width="1254" height="1254" loading="lazy" decoding="async"/>
    </div>
    <div className="hh-place-picker">
     <span id="hh-places-label" className="hh-place-label">{t('Choose your Penang')}</span>
     <div className="hh-place-tabs" role="tablist" aria-labelledby="hh-places-label" ref={placeTabs}>
-     {PLACES.map((p,i)=><button key={p.key} type="button" role="tab" id={`hh-tab-${p.key}`} aria-selected={place===i} aria-controls={`hh-place-${p.key}`} tabIndex={place===i?0:-1} onClick={()=>choosePlace(i)} onKeyDown={e=>{if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){e.preventDefault();choosePlace(e.key==='Home'?0:e.key==='End'?PLACES.length-1:(place+(e.key==='ArrowRight'?1:PLACES.length-1))%PLACES.length,true)}}}><img src={p.image} alt="" width="1254" height="1254"/><span>{t(p.name)}</span></button>)}
+     {PLACES.map((p,i)=><button key={p.key} type="button" role="tab" id={`hh-tab-${p.key}`} aria-selected={place===i} aria-controls={`hh-place-${p.key}`} tabIndex={place===i?0:-1} onClick={()=>choosePlace(i)} onKeyDown={e=>{if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){e.preventDefault();choosePlace(e.key==='Home'?0:e.key==='End'?PLACES.length-1:(place+(e.key==='ArrowRight'?1:PLACES.length-1))%PLACES.length,true)}}}><img src={p.image} srcSet={staticSrcSet(p.image)} sizes="70px" alt="" width="1254" height="1254" loading="lazy" decoding="async"/><span>{t(p.name)}</span></button>)}
     </div>
    </div>
    <div className="hh-place-progress" aria-hidden="true">{PLACES.map((p,i)=><i key={p.key} className={i<place?'is-done':i===place?'is-current':undefined}/>)}</div>
@@ -297,7 +298,7 @@ export default function PenangHome({featuredProjects=[]}){
       <span className="hh-arc-photo"><CardPhoto src={item.images?.[0]} alt={listingName(item)}/></span>
       <span className="hh-arc-name">{listingName(item)}{item.location&&<small>{locale==='en'?item.location:placeLabel(item.location,locale)}</small>}</span>
      </Link>
-    </figure>):ARC_PHOTOS.map(p=><figure key={p.src} className="hh-arc-card"><img src={p.src} alt={t(p.alt)} loading="lazy"/></figure>)}</div>
+    </figure>):ARC_PHOTOS.map(p=><figure key={p.src} className="hh-arc-card"><img src={p.src} srcSet={staticSrcSet(p.src)} sizes="(max-width: 800px) 70vw, 30vw" alt={t(p.alt)} loading="lazy" decoding="async"/></figure>)}</div>
     <div className="hh-arc-foot">
      {hotProjects.length?<>
       <p className="hh-arc-note">{t('Handpicked by Hauszy.')}<span>{t('From the island to the mainland.')}</span></p>
@@ -308,7 +309,7 @@ export default function PenangHome({featuredProjects=[]}){
   </section>
 
   {/* Shared-element copy that carries the centre project card into the first moment card (see the scroll loop). */}
-  <div className="hh-handoff" hidden aria-hidden="true"><img className="hh-handoff-from" alt=""/><img className="hh-handoff-to" src={MOMENTS[0].src} alt=""/></div>
+  <div className="hh-handoff" hidden aria-hidden="true"><img className="hh-handoff-from" alt=""/><img className="hh-handoff-to" src={MOMENTS[0].src} srcSet={staticSrcSet(MOMENTS[0].src)} sizes="100vw" alt="" loading="lazy"/></div>
 
   {/* 4. Moments deck: pinned cards that swipe off one by one with scroll */}
   <section id="penang-film" className="hh-moments" aria-labelledby="hh-moments-title" style={{'--n':MOMENTS.length}}>
@@ -317,7 +318,7 @@ export default function PenangHome({featuredProjects=[]}){
     {/* The section title rides on the first card, which the hot-projects ring hands off into. */}
     {i===0&&<h2 id="hh-moments-title" className="hh-moments-title">{t('Different days.')}<br/><em>{t('Same Penang.')}</em></h2>}
     {m.film&&playing?<div className="hh-moment-film"><iframe src="https://player.vimeo.com/video/100688808?autoplay=1&dnt=1" title="MyPenang: Discover, Indulge, Explore — Penang Global Tourism" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen/><button ref={closeFilm} type="button" className="hh-film-close" onClick={()=>{setPlaying(false);requestAnimationFrame(()=>playButton.current?.focus({preventScroll:true}))}} aria-label={t('Close Penang film')}><Icon name="x"/></button></div>
-    :<><img src={m.src} alt="" loading="lazy"/><div className="hh-moment-copy"><h3>{t(m.title)}</h3><p>{t(m.line)}</p>{m.film&&<button ref={playButton} type="button" className="hh-pill hh-pill-light" onClick={()=>setPlaying(true)}><span aria-hidden="true">▷</span> {t('Watch the Penang film')}</button>}</div></>}
+    :<><img src={m.src} srcSet={staticSrcSet(m.src)} sizes="100vw" alt="" loading="lazy" decoding="async"/><div className="hh-moment-copy"><h3>{t(m.title)}</h3><p>{t(m.line)}</p>{m.film&&<button ref={playButton} type="button" className="hh-pill hh-pill-light" onClick={()=>setPlaying(true)}><span aria-hidden="true">▷</span> {t('Watch the Penang film')}</button>}</div></>}
    </article>)}
    </div>
   </section>
@@ -334,7 +335,7 @@ export default function PenangHome({featuredProjects=[]}){
   {/* 6. Closing call to action: headline sharpens as landmarks fly in */}
   <section className="hh-final" aria-labelledby="hh-final-title">
    <span className="hh-final-mark" aria-hidden="true">hauszy</span>
-   {FINAL_LANDMARKS.map((src,i)=><img key={src} className="hh-final-float" src={src} alt="" aria-hidden="true" width="1254" height="1254" style={{'--i':i}}/>)}
+   {FINAL_LANDMARKS.map((src,i)=><img key={src} className="hh-final-float" src={src} srcSet={staticSrcSet(src)} sizes="220px" alt="" aria-hidden="true" width="1254" height="1254" loading="lazy" decoding="async" style={{'--i':i}}/>)}
    <div className="hh-final-copy">
     <h2 id="hh-final-title"><span>{t('Like the place?')}</span><em>{t('Find your space.')}</em></h2>
     <p>{t('Shortlist projects on Penang Island or in Seberang Perai. Ask your Hauszy contact about current prices, available units and viewing times.')}</p>
