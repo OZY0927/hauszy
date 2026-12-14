@@ -9,7 +9,9 @@ const wrap=(min,max,value)=>((((value-min)%(max-min))+(max-min))%(max-min))+min;
 export default function SimpleMarquee({children,className='',direction='left',baseVelocity=2,slowdownOnHover=true,slowDownFactor=0,paused=false,repeat=3,useScrollVelocity=false,scrollAwareDirection=false,scrollContainer,scrollSpringConfig={damping:50,stiffness:400},slowDownSpringConfig={damping:60,stiffness:300}}){
  const root=useRef(null),hovered=useRef(false),focused=useRef(false),visible=useRef(false);
  const [pageVisible,setPageVisible]=useState(true);
- const [copies,setCopies]=useState(repeat);
+ // One copy in the server HTML; the looping copies are added once the marquee comes near the screen, so a page
+ // doesn't build and hydrate duplicate cards nobody has scrolled to yet.
+ const [copies,setCopies]=useState(1);
  const reducedMotion=useReducedMotion();
  // At phone widths the marquee keeps its own drift but no longer speeds up or turns round with page scrolling.
  const stillScroll=useStillScroll();
@@ -23,10 +25,13 @@ export default function SimpleMarquee({children,className='',direction='left',ba
  useEffect(()=>{
   const element=root.current;if(!element)return;
   let disposed=false;
+  let near=false;
   const observer=new IntersectionObserver(entries=>{if(!disposed)visible.current=entries.some(entry=>entry.isIntersecting)},{rootMargin:'100px'});
   observer.observe(element);
+  const approach=new IntersectionObserver(entries=>{if(disposed||!entries.some(entry=>entry.isIntersecting))return;near=true;approach.disconnect();measure()},{rootMargin:'800px 0px'});
+  approach.observe(element);
   const measure=()=>{
-   if(disposed||!element.isConnected)return;
+   if(disposed||!near||!element.isConnected)return;
    const group=element.firstElementChild;
    if(group?.offsetWidth)setCopies(repeat===1?1:Math.max(repeat,Math.ceil(element.clientWidth/group.offsetWidth)+1));
   };
@@ -34,7 +39,7 @@ export default function SimpleMarquee({children,className='',direction='left',ba
   resize.observe(element);if(element.firstElementChild)resize.observe(element.firstElementChild);measure();
   const visibility=()=>setPageVisible(!document.hidden);
   visibility();document.addEventListener('visibilitychange',visibility);
-  return()=>{disposed=true;visible.current=false;observer.disconnect();resize.disconnect();document.removeEventListener('visibilitychange',visibility)};
+  return()=>{disposed=true;visible.current=false;observer.disconnect();approach.disconnect();resize.disconnect();document.removeEventListener('visibilitychange',visibility)};
  },[repeat]);
  useEffect(()=>{root.current?.querySelectorAll('[data-marquee-copy] a,[data-marquee-copy] button').forEach(element=>{element.tabIndex=-1})},[copies,children]);
  useAnimationFrame((_,delta)=>{

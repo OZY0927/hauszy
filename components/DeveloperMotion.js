@@ -12,7 +12,7 @@ import {logoPreview} from './developer-preview';
 //  [data-lit]        the introduction lights up word by word as it scrolls through the screen.
 //  [data-preview]    on a pointer device, the directory reveals the hovered developer's logo in the middle of the screen.
 // Everything is already in its final state without JS. Reduced motion and narrow screens (stillScroll) skip the
-// scroll-driven parts; the title and counters then simply show their final text.
+// scramble and the scroll-driven parts; the title then simply shows its final text.
 const GLYPHS='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/&*+';
 
 function scramble(el){
@@ -42,7 +42,8 @@ export default function DeveloperMotion(){
   const root=document.querySelector('.dv-shell');if(!root)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,still=stillScroll(),cleanups=[];
   root.classList.add('dv-motion');
-  if(!reduced)for(const el of root.querySelectorAll('[data-scramble]'))cleanups.push(scramble(el));
+  // Phones skip the scramble too: rewriting the title's text after load makes it paint again, late, as the page's main content.
+  if(!reduced&&!still)for(const el of root.querySelectorAll('[data-scramble]'))cleanups.push(scramble(el));
   else for(const el of root.querySelectorAll('[data-scramble]'))el.classList.add('is-settled');
 
   // Counters and reveals start when they come into view.

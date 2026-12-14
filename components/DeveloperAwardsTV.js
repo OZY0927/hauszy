@@ -333,9 +333,13 @@ export default function DeveloperAwardsTV({awards,label,motion}){
    spots.forEach((p,i)=>{const b=knobRefs.current[i];if(!b)return;b.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-50%)`});
    if(settled!==!!shown){shown=settled?1:0;knobRefs.current.forEach(b=>{if(b){b.hidden=!settled}})}
   };
-  buildScene(host).then(built=>{if(disposed){built.dispose();return}scene=built;setReady(true);frame=requestAnimationFrame(loop)}).catch(()=>setNoGL(true));
+  // Three.js and the scene (textures, geometry, a WebGL context) are only built once the set comes near the screen:
+  // on a project page it sits far down, and building it at load holds up the page's first interactions.
+  const start=()=>{if(!disposed)buildScene(host).then(built=>{if(disposed){built.dispose();return}scene=built;setReady(true);frame=requestAnimationFrame(loop)}).catch(()=>setNoGL(true))};
+  const approach='IntersectionObserver' in window?new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){approach.disconnect();start()}},{rootMargin:'1200px 0px'}):null;
+  if(approach)approach.observe(host);else start();
   host.addEventListener('pointermove',move);host.addEventListener('pointerleave',leave);
-  return()=>{disposed=true;cancelAnimationFrame(frame);host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',leave);scene?.dispose()};
+  return()=>{disposed=true;approach?.disconnect();cancelAnimationFrame(frame);host.removeEventListener('pointermove',move);host.removeEventListener('pointerleave',leave);scene?.dispose()};
  },[motion]);
 
  return <figure ref={root} className={`crt crt-3d is-${power}${tuning?' is-tuning':''}${playing?' is-playing':''}${noGL?' is-flat':''}`}

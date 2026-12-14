@@ -35,6 +35,9 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled){background:transparent;bo
  font-size:clamp(3rem,calc(128vw / var(--chars,8)),19rem);color:var(--dv-ink);filter:blur(0);
  animation:dv-title-in 1.3s var(--dv-ease) both}
 @keyframes dv-title-in{from{opacity:0;filter:blur(18px);transform:translateY(.12em) scaleY(1.25);transform-origin:bottom}}
+/* On phones the title and logo are simply there (like the scramble, see DeveloperMotion): fading them in from
+   transparent holds back the moment the page's main content counts as shown. */
+@media(max-width:850px){.dv-display,.dv-profile-logo{animation:none}}
 .dv-motion .dv-display:not(.is-settled){text-shadow:.04em 0 color-mix(in srgb,var(--primary) 70%,transparent),-.03em 0 color-mix(in srgb,var(--secondary) 80%,transparent)}
 .dv-hero-foot{display:grid;grid-template-columns:2fr 2fr;gap:20px;align-items:end}
 .dv-hero-foot>p{max-width:46ch;margin:0;font-size:clamp(1.05rem,.9rem + .6vw,1.45rem);line-height:1.35;font-weight:500}

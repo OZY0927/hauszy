@@ -36,8 +36,9 @@ export default function CollectionCard({project:p,saved=false,onSave,titleOnly=f
    <div className="tour-card-frame">
     <div className="property-tile-photo"><CardPhoto src={p.images[0]} alt={name} priority={priority}/></div>
     {/* Progressive blur: copies of the photo blurred more and more strongly, each masked to fade in a little lower,
-        so the blur builds steadily to the bottom (steadier than backdrop-filter under the press tilt). */}
-    {TOUR_BLUR.map(([blur,start])=><div key={blur} className="tour-card-blur" aria-hidden="true" style={{'--b':blur+'px','--s':start+'%'}}><CardPhoto src={p.images[0]} alt=""/></div>)}
+        so the blur builds steadily to the bottom (steadier than backdrop-filter under the press tilt). They load exactly
+        like the main photo (same file, same priority) so they paint with it instead of later, as the page's main content. */}
+    {TOUR_BLUR.map(([blur,start])=><div key={blur} className="tour-card-blur" aria-hidden="true" style={{'--b':blur+'px','--s':start+'%'}}><CardPhoto src={p.images[0]} alt="" priority={priority}/></div>)}
     <div className="tour-card-tint" aria-hidden="true"/>
     {p.modeColor&&<span className="tour-card-category" style={{'--category':p.modeColor,'--category-ink':categoryTextColor(p.modeColor)}}>{t(p.mode)}</span>}
     <Link onNavigate={()=>preloadProjectImages(p)} className="property-tile-link tour-card-body" href={href} aria-label={t('Explore {name}',{name})}>

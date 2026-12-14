@@ -4,18 +4,27 @@ import Icon from './Icon';
 import useProjectScrollEffects from './useProjectScrollEffects';
 import {useLocale} from '../lib/use-locale';
 import {prepareProjectImages} from '../lib/project-image-preload';
+import {stillScroll} from '../lib/scroll-motion';
 import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 
+// Resolves once an <img> already in the page has loaded or failed (12s at most).
+function onScreenPhoto(image){
+ if(!image||image.complete)return Promise.resolve();
+ return new Promise(resolve=>{const timer=setTimeout(resolve,12000),done=()=>{clearTimeout(timer);resolve()};image.addEventListener('load',done,{once:true});image.addEventListener('error',done,{once:true})});
+}
 // Hold imperative reveal mutations until React has hydrated the project content.
 export function ProjectStory({children,previewImages=[]}){
  const [ready,setReady]=useState(false);
  const story=useRef(null);
  useEffect(()=>{
   let cancelled=false;
-  // Lazy loading cannot predict images entering through transformed/pinned scenes.
-  story.current.querySelectorAll('img').forEach(image=>{if(!image.closest('dialog,#keep-exploring'))image.loading='eager'});
-  prepareProjectImages(previewImages).then(()=>{if(!cancelled&&story.current)story.current.dataset.imagesReady='true'});
+  // Lazy loading cannot predict images entering through transformed/pinned scenes. Phones and reduced motion have no
+  // such scenes (stillScroll), so there images stay lazy and only the photo already on screen is awaited: fetching
+  // every photo (or a second, larger copy of the first) would compete with it.
+  const still=stillScroll();
+  if(!still)story.current.querySelectorAll('img').forEach(image=>{if(!image.closest('dialog,#keep-exploring'))image.loading='eager'});
+  (still?onScreenPhoto(story.current.querySelector('img')):prepareProjectImages(previewImages)).then(()=>{if(!cancelled&&story.current)story.current.dataset.imagesReady='true'});
   return()=>{cancelled=true};
  },[previewImages]);
  useEffect(()=>setReady(true),[]);

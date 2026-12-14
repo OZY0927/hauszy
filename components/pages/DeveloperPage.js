@@ -3,6 +3,7 @@ import {notFound} from 'next/navigation';
 import DeveloperMotion from '../DeveloperMotion';
 import JsonLd from '../JsonLd';
 import Icon from '../Icon';
+import PreviewImage from '../PreviewImage';
 import {indexLabel,titleChars} from './DevelopersPage';
 import {getDeveloperDirectory} from '../../lib/firestore-server';
 import {developerPath,isDeveloperSlug} from '../../lib/developers';
@@ -124,7 +125,8 @@ export default async function DeveloperPage({params,locale='en'}){
      const name=listingName(p),[lead,amount]=startingPrice(p,wholeMoney,t)||[],image=p.images?.[0];
      return <li key={p.id} className="dv-panel" style={{'--i':i}}>
       <Link href={localizedHref(projectHref(p),locale)} className="dv-panel-link" aria-label={t('Explore {name}',{name})}>
-       {safeUrl(image)&&<img className="dv-panel-image" src={image} alt="" loading={i?'lazy':'eager'} decoding="async"/>}
+       {/* The small preview copy (phone sizes from srcset), not the full upload: the first panel is often the page's main image. */}
+       {safeUrl(image)&&<PreviewImage className="dv-panel-image" src={image} alt="" sizes="(max-width: 850px) 100vw, 50vw" loading={i?'lazy':'eager'} decoding="async"/>}
        <span className="dv-panel-shade" aria-hidden="true"/>
        <span className="dv-label dv-panel-index">/{indexLabel(i+1)}</span>
        <span className="dv-panel-name">{name}</span>

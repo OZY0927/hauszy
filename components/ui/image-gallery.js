@@ -23,7 +23,7 @@ export default function ImageGallery({photos=[],name,activeIndex=0,onActiveChang
   <div className={styles.mobileGallery}>
    <div ref={track} className={styles.mobileTrack} onScroll={swiped}>
     {photos.map((src,index)=><button type="button" key={`${index}-${src}`} className={styles.mobilePhoto} tabIndex={index===activeIndex?0:-1} aria-hidden={index!==activeIndex||undefined} onClick={()=>{onActiveChange(index);onOpen()}} aria-label={t('Open {name} photo {number} of {total}',{name,number:index+1,total:photos.length})}>
-     <PreviewImage src={src} alt={t('{name} — project photo {number}',{name,number:index+1})} loading="lazy" draggable={false} fallback={IMAGE_UNAVAILABLE}/>
+     <PreviewImage src={src} alt={t('{name} — project photo {number}',{name,number:index+1})} sizes="(max-width: 850px) 50vw, 33vw" loading="lazy" draggable={false} fallback={IMAGE_UNAVAILABLE}/>
     </button>)}
    </div>
    <div className={styles.mobileControls}>
@@ -40,7 +40,7 @@ export default function ImageGallery({photos=[],name,activeIndex=0,onActiveChang
      if(event.nativeEvent.pointerType==='touch'&&!touchWasActive.current)onActiveChange(photoIndex);
      else{onActiveChange(photoIndex);onOpen()}
     }}>
-     <PreviewImage src={src} alt={t('{name} — project photo {number}',{name,number:photoIndex+1})} loading="lazy" fallback={IMAGE_UNAVAILABLE}/>
+     <PreviewImage src={src} alt={t('{name} — project photo {number}',{name,number:photoIndex+1})} sizes="100vw" loading="lazy" fallback={IMAGE_UNAVAILABLE}/>
      <span className={styles.number} aria-hidden="true">{String(photoIndex+1).padStart(2,'0')}</span>
     </button>;
    })}

@@ -11,7 +11,10 @@ export default function ProjectMap({project,children,ref}){
  useEffect(()=>{
   let cancelled=false,map,observer;
   setReady(false);setMapError(false);
-  import('leaflet').then(module=>{
+  // Leaflet and its tiles load only when the map comes near the screen, so they don't compete with the photos at the top.
+  const approach='IntersectionObserver' in window?new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){approach.disconnect();start()}},{rootMargin:'600px 0px'}):null;
+  if(approach)approach.observe(container.current);else start();
+  function start(){if(!cancelled)import('leaflet').then(module=>{
    if(cancelled)return;
    const L=module.default,point=coordinates(project.latitude,project.longitude);
    if(!point)throw Error('Missing project coordinates');
@@ -24,8 +27,8 @@ export default function ProjectMap({project,children,ref}){
    L.marker(point,{icon,title:project.name,zIndexOffset:1000}).addTo(map).bindPopup(label);
    if('ResizeObserver' in window){observer=new ResizeObserver(()=>map.invalidateSize());observer.observe(container.current)}
    setReady(true);
-  }).catch(()=>{if(!cancelled)setMapError(true)});
-  return()=>{cancelled=true;observer?.disconnect();map?.remove();mapRef.current=null};
+  }).catch(()=>{if(!cancelled)setMapError(true)})}
+  return()=>{cancelled=true;approach?.disconnect();observer?.disconnect();map?.remove();mapRef.current=null};
  },[project.latitude,project.longitude,project.name]);
  const status=mapError?t('Map could not load. Please refresh to try again.'):!ready?t('Loading map…'):t('Project location');
  return <div className="project-map-shell">

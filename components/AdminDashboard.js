@@ -61,6 +61,6 @@ return <main className="studio"><a className="st-skip" href={user?"#studio-conte
   {tab==='guides'&&<GuideStudio projects={records}/>}
   <div className="st-view" hidden={tab!=='about'}><ProfileEditor user={user}/></div>
   <div className="st-view" hidden={tab!=='categories'}><CategoryEditor key={optionsReady?'ready':'loading'} options={options} onSave={setOptions} ready={optionsReady} error={optionsError} onRetry={()=>setOptionsTry(n=>n+1)}/></div>
-  <div className="st-view" hidden={tab!=='settings'}><AdminSettings user={user} projects={records}/></div>
+  <div className="st-view" hidden={tab!=='settings'}><AdminSettings user={user} projects={records} developers={developers}/></div>
  </div>
 </div>}{editor!==undefined&&<ProjectEditor key={editor?.id||'new'} record={editor} options={options} developers={groupDevelopers(developers,records).map(d=>d.name)} onSave={save} onClose={()=>setEditor(undefined)}/>}</main>}

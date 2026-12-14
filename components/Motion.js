@@ -14,6 +14,9 @@ export default function Motion(){const path=usePathname();useEffect(()=>{
   let frame=0;const scan=()=>{frame=0;for(const el of document.querySelectorAll(TARGETS)){if(revealed.has(el)||el.closest('[data-motion-pending],.project-story'))continue;revealed.add(el);if(el.getBoundingClientRect().top<innerHeight)continue;const peers=[...el.parentElement.children].filter(s=>s.matches(TARGETS));el.style.setProperty('--reveal-delay',Math.min(peers.indexOf(el),5)*80+'ms');el.classList.add('reveal');io.observe(el)}};
   scan();const mo=new MutationObserver(()=>{if(!frame)frame=requestAnimationFrame(scan)});mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-motion-pending']});
   return()=>{io.disconnect();mo.disconnect();cancelAnimationFrame(frame);for(const el of document.querySelectorAll('.reveal:not(.in-view)'))el.classList.remove('reveal')}},[path]);
+ // Pages fade in on in-app navigation but not on first load (see globals.css). Mark the first page's <main> so
+ // switching the rule on doesn't replay it; every page reached afterwards mounts a new, unmarked <main>.
+ useEffect(()=>{document.querySelector('main')?.setAttribute('data-first-page','');document.documentElement.classList.add('page-navigated')},[]);
  // Endless decorative CSS loops (button shines, pulses, floating icons) keep the browser animating, and often
  // repainting, even while scrolled far out of view. Mark their elements data-offscreen while out of view so globals.css
  // pauses them; an attribute rather than Animation.pause() leaves each component's own play-state rules in charge.

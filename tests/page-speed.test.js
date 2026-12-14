@@ -68,3 +68,27 @@ test('an ad visit is remembered for the tab so later pages stay quiet',async()=>
   assert.equal(isAdClickSearch('?utm_source=ig'),false);assert.equal(isAdClickSearch('?x=1&gad_source=1'),true);
  }finally{delete globalThis.sessionStorage;delete globalThis.location}
 });
+
+import {readFileSync} from 'node:fs';
+const source=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+test('Manrope is self-hosted, preloaded and has a size-matched fallback',()=>{
+ const css=source('app/globals.css');
+ assert.doesNotMatch(css,/fonts\.googleapis\.com/);
+ for(const file of ['manrope-latin','manrope-latin-ext']){
+  assert.match(css,new RegExp(`url\\(/fonts/${file}\\.woff2\\)`));
+  assert.equal(readFileSync(new URL(`../public/fonts/${file}.woff2`,import.meta.url)).subarray(0,4).toString('latin1'),'wOF2');
+ }
+ assert.match(css,/@font-face\{font-family:"Manrope Fallback";src:local\("Arial"\)/);
+ // Every font list that names Manrope falls back to the matched face first.
+ const lists=[...css.matchAll(/['"]?Manrope['"]?\s*,\s*([^;}]*)/g)].filter(m=>!m[0].startsWith('"Manrope Fallback'));
+ assert.ok(lists.length>20);
+ for(const [list,rest] of lists)assert.match(rest,/^"Manrope Fallback"/,list);
+ assert.match(source('components/SiteDocument.js'),/<link rel="preload" as="font" type="font\/woff2" href="\/fonts\/manrope-latin\.woff2" crossOrigin=""\/>/);
+});
+test('the first page is not faded in from transparent',()=>{
+ const css=source('app/globals.css');
+ assert.doesNotMatch(css,/(^|[}\s])main\{animation:/);
+ assert.match(css,/html\.page-navigated main:not\(\[data-first-page\]\)\{animation:fade-in/);
+ assert.match(source('components/Motion.js'),/setAttribute\('data-first-page',''\);document\.documentElement\.classList\.add\('page-navigated'\)/);
+ assert.match(source('app/developers.css'),/@media\(max-width:850px\)\{\.dv-display,\.dv-profile-logo\{animation:none\}\}/);
+});

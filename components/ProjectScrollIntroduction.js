@@ -40,7 +40,7 @@ export default function ProjectScrollIntroduction({photos=[],children}){
   <div className="project-journey-stage">
   <div className="project-journey-paint" aria-hidden="true"/>
   <div className="project-journey-content">{children}</div>
-  {images.length>0&&<div className="project-journey-photos" aria-hidden="true">{images.map(src=><figure key={src}><div className="project-journey-photo-float"><PreviewImage src={src} alt="" loading="lazy" decoding="async" fallback={IMAGE_UNAVAILABLE}/></div></figure>)}</div>}
+  {images.length>0&&<div className="project-journey-photos" aria-hidden="true">{images.map(src=><figure key={src}><div className="project-journey-photo-float"><PreviewImage src={src} alt="" sizes="100vw" loading="lazy" decoding="async" fallback={IMAGE_UNAVAILABLE}/></div></figure>)}</div>}
   </div>
  </section>;
 }
