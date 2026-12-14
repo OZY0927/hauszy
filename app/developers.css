@@ -61,7 +61,7 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled){background:transparent;bo
 .dv-row-index{color:var(--dv-dim);transition:color .3s}
 .dv-row-name{position:relative;display:block;overflow:hidden;font-size:clamp(2rem,1rem + 4.6vw,6.5rem);font-weight:800;line-height:.95;letter-spacing:-.055em;text-transform:uppercase;padding-bottom:.04em}
 .dv-row-name-text{display:block;transition:transform .6s var(--dv-ease)}
-.dv-row-name-ghost{position:absolute;inset:0;transform:translateY(105%);color:var(--primary)}
+.dv-row-name-ghost{position:absolute;inset:0;transform:translateY(105%);color:var(--paper)}
 .dv-row-meta{display:flex;align-items:center;gap:clamp(16px,2.5vw,40px);transition:color .3s}
 .dv-row-arrow{display:grid;place-items:center;width:52px;height:52px;border:1px solid var(--dv-line);border-radius:50%;transition:transform .5s var(--dv-ease),background .3s,border-color .3s,color .3s}
 .dv-row-arrow .icon{width:20px;height:20px}
