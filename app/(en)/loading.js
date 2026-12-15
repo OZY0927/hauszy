@@ -1,2 +1,2 @@
-import BrandLoader from '../../components/BrandLoader';
-export default function Loading(){return <BrandLoader/>}
+import PageLoading from '../../components/PageLoading';
+export default function Loading(){return <PageLoading/>}

@@ -1,19 +1,21 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {usePathname,useRouter} from 'next/navigation';
+import PageLoading from './PageLoading';
 import {pageChange,projectPagePath} from '../lib/navigation-intent';
 
-// Site links use prefetch={false}, so a click waits for the server with nothing on screen. This does two things for
-// every internal link:
-// - starts loading the page as soon as the pointer rests on the link, a finger touches it or it gets keyboard focus
+// Site links use prefetch={false}, so a click waited for the server with nothing on screen. For every internal link:
+// - the page starts loading as soon as the pointer rests on the link, a finger touches it or it gets keyboard focus
 //   (router.prefetch fetches up to the page's loading.js, or all of a static page; it does nothing in development);
-// - after a click, shows a thin bar at the top if the new page has not appeared within a moment.
-// Project pages are left to ProjectNavigationLoading, which covers them with its own overlay.
-const SHOW_AFTER=120,GIVE_UP=15000;
-export default function NavigationProgress(){
+// - after a click, the 3D landmark loader covers the screen if the new page has not appeared within a moment.
+//   When the page's own loading screen (the same loader) takes over, this one simply goes; when the page itself is
+//   there, it opens out from the centre.
+// Project pages are left to ProjectNavigationLoading, which has its own overlay.
+const SHOW_AFTER=120,REVEAL=450,GIVE_UP=15000;
+export default function PageNavigationLoading(){
  const pathname=usePathname(),router=useRouter();
  const [state,setState]=useState('idle');
- const timers=useRef({}),pending=useRef(null);
+ const timers=useRef({}),pending=useRef(null),shown=useRef('idle');
  const clear=()=>{for(const id of Object.values(timers.current))clearTimeout(id);timers.current={}};
  useEffect(()=>{
   const warmed=new Set();
@@ -35,7 +37,7 @@ export default function NavigationProgress(){
    if(!to||projectPagePath(to.path))return;
    clear();pending.current=to.path;
    timers.current.show=setTimeout(()=>{if(pending.current)setState('loading')},SHOW_AFTER);
-   // Never leave the bar up over a navigation that stalled or failed.
+   // Never cover a navigation that stalled or failed for good.
    timers.current.giveUp=setTimeout(()=>{pending.current=null;setState('idle')},GIVE_UP);
   };
   document.addEventListener('pointerover',warm,{passive:true});
@@ -52,11 +54,13 @@ export default function NavigationProgress(){
   };
  },[router]);
  useEffect(()=>{
-  // The new page (or its loading screen) is showing: run the bar to the end and fade it out.
   if(!pending.current)return;
   pending.current=null;clear();
-  setState(current=>current==='loading'?'done':'idle');
-  timers.current.hide=setTimeout(()=>setState('idle'),500);
+  // Not shown yet, or the page's loading screen is up (hidden behind this overlay): go without a flash.
+  if(shown.current!=='loading'||document.querySelector('[data-project-route-fallback]')){setState('idle');return}
+  setState('revealing');
+  timers.current.hide=setTimeout(()=>setState('idle'),REVEAL);
  },[pathname]);
- return <div className="hz-nav-progress" data-state={state} aria-hidden="true"/>;
+ shown.current=state;
+ return state==='idle'?null:<PageLoading navigation revealing={state==='revealing'}/>;
 }

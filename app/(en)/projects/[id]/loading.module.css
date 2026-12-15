@@ -17,6 +17,5 @@
 .content p{margin:20px 0 0;color:var(--muted,var(--muted));font-family:var(--font-site),sans-serif;font-size:13px;line-height:1.5;letter-spacing:.04em}
 @media(forced-colors:active){.loading{background:Canvas;color:CanvasText}.content p{color:CanvasText}}
 
-/* The persistent navigation overlay owns the exit; suppress stacked route/brand fallbacks. */
-:global(body:has([data-project-navigation-loading])) .loading[data-project-route-fallback],
-.loading[data-project-navigation-loading]~:global(.hauszy-loader){display:none}
+/* The persistent navigation overlay owns the exit; suppress stacked route fallbacks. */
+:global(body:has([data-project-navigation-loading])) .loading[data-project-route-fallback]{display:none}

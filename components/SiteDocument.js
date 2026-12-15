@@ -26,7 +26,7 @@ import ImageGuard from './ImageGuard';
 import AdVisit from './AdVisit';
 import BackgroundMusic from './SiteBackgroundMusic';
 import ProjectNavigationLoading from './ProjectNavigationLoading';
-import NavigationProgress from './NavigationProgress';
+import PageNavigationLoading from './PageNavigationLoading';
 import {LOCALES,localize} from '../lib/i18n';
 import {TITLE_SUFFIX,getSiteUrl} from '../lib/seo';
 
@@ -61,5 +61,5 @@ export default function SiteDocument({locale='en',children}){
  // data-unspaced: the language is written without word spaces (Chinese, Japanese). Its headings ignore the English
  // two-row <br/> splits and wrap by width instead (see app/globals.css), so short headings sit on one row.
  // data-untracked: the script (CJK, Hangul) takes no Latin letter-spacing and needs roomier heading line-height.
- return <html lang={LOCALES[locale].htmlLang} data-unspaced={LOCALES[locale].space===''?'':undefined} data-untracked={LOCALES[locale].tracking?undefined:''} data-scroll-behavior="smooth"><head><link rel="preload" as="font" type="font/woff2" href="/fonts/manrope-latin.woff2" crossOrigin=""/><link rel="preload" as="image" href="/images/loading/tree.webp" fetchPriority="high"/></head><body><AdVisit/><PublicScrollScript/><NavigationProgress/><ProjectNavigationLoading/><SiteIntro/><Header/>{children}<Motion/><Footer/><GoogleAnalytics/><ProjectActivity/><ImageGuard/><BackgroundMusic/></body></html>;
+ return <html lang={LOCALES[locale].htmlLang} data-unspaced={LOCALES[locale].space===''?'':undefined} data-untracked={LOCALES[locale].tracking?undefined:''} data-scroll-behavior="smooth"><head><link rel="preload" as="font" type="font/woff2" href="/fonts/manrope-latin.woff2" crossOrigin=""/><link rel="preload" as="image" href="/images/loading/tree.webp" fetchPriority="high"/></head><body><AdVisit/><PublicScrollScript/><PageNavigationLoading/><ProjectNavigationLoading/><SiteIntro/><Header/>{children}<Motion/><Footer/><GoogleAnalytics/><ProjectActivity/><ImageGuard/><BackgroundMusic/></body></html>;
 }
