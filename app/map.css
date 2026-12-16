@@ -11,8 +11,10 @@ main.pmap-page{max-width:none;margin:0;padding:0;min-height:0;animation:none}
 .pmap{--paper:#FFFCF7;--ink:#352A25;--muted:#77665B;--line:rgb(168 135 107 / .3);--surface-soft:rgb(219 185 143 / .2);--primary:#96351E;--neon:#9C6B3E;--overlay-rgb:53,42,37;--hud-font:ui-monospace,'SFMono-Regular','Cascadia Mono',Consolas,'Liberation Mono',monospace;
  position:relative;height:100dvh;min-height:520px;overflow:hidden;background:#EDE3D4;color:var(--ink);font-family:var(--font-site);color-scheme:light}
 .pmap-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* Sea: soft sand with a faint dot matrix, a few steps darker than the paper-white land (LAND in ProjectMapExplorer). */
+/* Shown only until the base map's tiles arrive. */
 .pmap-canvas,.pmap-canvas.leaflet-container{position:absolute;inset:0;outline:none;font-family:var(--font-site);background-color:#E6D9C6;background-image:radial-gradient(rgb(138 113 95 / .14) 1px,transparent 1.4px),radial-gradient(ellipse at 45% 45%,#F1E8DB,#E2D3BE 75%);background-size:22px 22px,100% 100%}
+/* Warm the grey OpenFreeMap base map toward the site's sand palette. */
+.pmap-canvas .leaflet-gl-layer{filter:sepia(.28) saturate(.9)}
 /* Scanlines and a vignette over the map (not the panels); faint enough to leave labels and prices crisp. */
 .pmap-fx{position:absolute;inset:0;z-index:450;pointer-events:none;background:repeating-linear-gradient(to bottom,rgb(53 42 37 / .018) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgb(138 113 95 / .22))}
 /* Cursor position readout, bottom left like a navigation display. */
@@ -21,7 +23,6 @@ main.pmap-page{max-width:none;margin:0;padding:0;min-height:0;animation:none}
 .pmap-defs{position:absolute;width:0;height:0;overflow:hidden}
 /* Soft glow under the transit lines; it breathes slowly unless motion is reduced. */
 .pmap path.pmap-glow{filter:url(#pmap-neon);mix-blend-mode:multiply;opacity:.45}
-.pmap path.pmap-coast{filter:drop-shadow(0 1px 3px rgb(138 113 95 / .35))}
 /* The walking radius turns slowly like a radar sweep; the station ring pings. */
 .pmap path.pmap-radar{animation:pmap-radar 14s linear infinite}
 .pmap path.pmap-ping{animation:pmap-ping 1.8s ease-out infinite}
@@ -37,12 +38,8 @@ main.pmap-page{max-width:none;margin:0;padding:0;min-height:0;animation:none}
 @keyframes pmap-loading{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media(prefers-reduced-motion:reduce){.pmap-status:not(.pmap-status-error)::after{animation:none;width:100%;opacity:.4}}
 
-/* Names on the map */
-.pmap-label{pointer-events:none;white-space:nowrap}
-.pmap-label>span{display:block;transform:translate(-50%,-50%);color:rgb(53 42 37 / .7);font-family:var(--hud-font);text-shadow:0 0 3px #FFFCF7,0 0 6px #FFFCF7}
-.pmap-label-district>span{font-size:.68rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:rgb(156 107 62 / .9)}
-.pmap-label-area>span{font-size:.66rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:rgb(53 42 37 / .55)}
-.pmap-canvas[data-level="district"] .pmap-border-area,.pmap-canvas[data-level="district"] .pmap-label-named.is-minor,.pmap-canvas[data-level="district"] .pmap-label-area,.pmap-canvas[data-level="area"] .pmap-label-district{display:none}
+/* Area borders show once zoomed in to area level. Place names come from the base map. */
+.pmap-canvas[data-level="district"] .pmap-border-area{display:none}
 .leaflet-tooltip.pmap-station-label{display:none;padding:0;border:0;background:none;box-shadow:none;color:#4A3A30;font:600 .64rem/1 var(--hud-font);letter-spacing:.04em;text-shadow:0 0 3px #FFFCF7,0 0 6px #FFFCF7}
 .leaflet-tooltip.pmap-station-label:before{display:none}
 .pmap-canvas[data-stations] .leaflet-tooltip.pmap-station-label{display:block}
