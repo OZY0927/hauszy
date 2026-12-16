@@ -187,7 +187,7 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-l
 .dv-pill .icon{width:16px;height:16px;transition:transform .4s var(--dv-ease)}
 .dv-pill:hover{background:var(--primary);color:#fff}.dv-pill:hover .icon{transform:rotate(45deg)}
 .dv-pill-ghost{background:none;color:var(--dv-ink);box-shadow:inset 0 0 0 1px var(--dv-line)}
-.dv-shell .dv-outro-word{margin:clamp(40px,8vw,120px) 0 -.18em;font-size:clamp(3rem,calc(128vw / var(--chars,8)),20rem);font-weight:800;line-height:.8;letter-spacing:-.07em;text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--dv-ink) 45%,transparent)}
+.dv-shell .dv-outro-word{margin:clamp(40px,8vw,120px) 0 -.18em;font-size:clamp(3rem,calc(128vw / var(--chars,8)),20rem);font-weight:800;line-height:.8;letter-spacing:-.07em;text-transform:uppercase;white-space:nowrap;color:color-mix(in srgb,var(--dv-ink) 14%,transparent);-webkit-text-stroke:max(1.5px,.017em) color-mix(in srgb,var(--dv-ink) 80%,transparent)}
 
 /* Tablets and phones: one column, no pinned panels. */
 @media(max-width:850px){
@@ -244,7 +244,8 @@ body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-l
   @keyframes dv-drift{from{translate:12% 0}to{translate:-12% 0}}
   .dv-track-photo img{scale:1.16;animation:dv-parallax linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
   @keyframes dv-parallax{from{translate:0 -7%}to{translate:0 7%}}
-  .dv-shell .dv-outro-word{animation:dv-slide-in linear both;animation-timeline:view();animation-range:entry 0% cover 50%}
+  /* Ends once the word is fully in view: it sits at the foot of the page, so it can never scroll up to mid-screen. */
+  .dv-shell .dv-outro-word{animation:dv-slide-in linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
   @keyframes dv-slide-in{from{translate:-18% 0;opacity:0}}
  }
 }
