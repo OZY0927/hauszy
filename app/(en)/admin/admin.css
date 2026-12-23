@@ -554,3 +554,7 @@ body:has(.studio){background:var(--surface-soft)}
 .st-featured-list .st-featured-name b{color:var(--st-muted);font-weight:600}
 .st-featured-add{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
 .st-featured-add .st-field{flex:1;min-width:200px}
+/* Listing display card (coming soon / mystery) in the project editor, and the matching badges in the project list. */
+.st-display .st-visibility-group>.st-hint{margin:0;padding:0 .35em}
+.st-display .st-visibility-group>.st-grid{margin-top:6px;padding:0 .35em .35em}
+.st-row-flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}

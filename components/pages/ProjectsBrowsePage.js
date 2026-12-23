@@ -1,6 +1,6 @@
 import {notFound} from 'next/navigation';
 import ProjectCatalogue from '../ProjectCatalogue';
-import {getPublishedProjects,getProfile} from '../../lib/firestore-server';
+import {getListingProjects,getProfile} from '../../lib/firestore-server';
 import {withCategoryColors} from '../../lib/category-colors';
 import {cardProject,projectPageCount,projectPagePath} from '../../lib/project';
 import {pageMetadata} from '../../lib/seo';
@@ -11,7 +11,8 @@ async function getCataloguePage(params){
  const {page:segment}=await params;
  const page=Number(segment);
  if(!/^[1-9]\d*$/.test(segment)||!Number.isSafeInteger(page)||page<2)notFound();
- const projects=await getPublishedProjects();
+ // The listing includes coming soon and mystery projects (lib/listing-display.js).
+ const projects=await getListingProjects();
  if(page>projectPageCount(projects.length))notFound();
  return {page,projects};
 }

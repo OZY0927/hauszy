@@ -5,8 +5,10 @@ import {getFirebase} from '../lib/firebase-client';
 import {authErrorMessage} from '../lib/auth-errors';
 import {featuredProjectIds,HOT_PROJECT_LIMIT} from '../lib/featured-projects';
 import Icon from './Icon';
+import {isStandardProject} from '../lib/listing-display';
 
-const published=p=>p.status==='Published';
+// Coming soon and mystery projects never show on the home page, so they can't be featured.
+const published=p=>p.status==='Published'&&isStandardProject(p);
 const label=p=>p?(p.location?`${p.name} · ${p.location}`:p.name)||'Untitled project':'';
 
 // Choose which published projects appear, in order, in the home page's featured ring.

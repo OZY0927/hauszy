@@ -30,6 +30,8 @@ import {FaqDrawer} from '../ui/faq-drawer';
 import {isInLocale,localeInfo,localizedHref,textLang,tidy,translator} from '../../lib/i18n';
 import {placeLabel} from '../../lib/place-names';
 import {projectFaqs,projectOverview} from '../../lib/project-answers';
+import {isMystery} from '../../lib/listing-display';
+import MysteryProjectPage from './MysteryProjectPage';
 
 
 // Shared by app/(en)/projects/[id]/page.js (English) and each language's copy (app/zh/..., app/ko/...).
@@ -57,6 +59,8 @@ export async function generateProjectMetadata({params},locale='en'){
  const p=applyFieldVisibility({...project,name:listingName(project)});
  const location=hasProjectInfo(p.location)?String(p.location).trim():'';
  const title=location&&!p.name.toLowerCase().includes(location.toLowerCase())?t('{name} in {location}',{name:p.name,location:placeLabel(location,locale)}):p.name;
+ // A mystery project's page is for people browsing the listing or given the link, never for search results.
+ if(isMystery(p))return {...pageMetadata(title,projectDescription(p,t,locale),projectHref(p),[],{locale}),robots:{index:false,follow:true}};
  return pageMetadata(title,projectDescription(p,t,locale),projectHref(p),publicImages(p).slice(0,1),{locale});
 }
 function Facts({rows}){return <dl className="property-facts">{visibleFacts(rows).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
@@ -73,6 +77,7 @@ export default async function ProjectPage({params,locale='en'}){
  if(projectUrlSegment(project)!==segment)permanentRedirect(localizedHref(projectHref(project),locale));
  const id=project.id;
  const p=applyFieldVisibility({...project,name:listingName(project)});
+ if(isMystery(p))return <MysteryProjectPage project={p} profile={profile} locale={locale}/>;
  const visibility=projectSections(p),related=(all||[]).filter(v=>v.id!==id).map(cardProject).sort((a,b)=>Number(b.mode!=null&&b.mode===p.mode)-Number(a.mode!=null&&a.mode===p.mode)).slice(0,12);
  // The developer section follows the Developer field: hiding that field hides the section too.
  const developer=projectDeveloper(p.developer,developerProfiles,(all||[]).filter(v=>v.id!==id).map(cardProject));

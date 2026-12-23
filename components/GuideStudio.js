@@ -8,6 +8,7 @@ import {getFirebase,refreshSite,uploadPhoto} from '../lib/firebase-client';
 import {authErrorMessage} from '../lib/auth-errors';
 import {isAdminToken} from '../lib/admin-access';
 import {isPublicProject} from '../lib/publication';
+import {isStandardProject} from '../lib/listing-display';
 import {GUIDE_CATEGORIES,GUIDE_TOOLS,guideContent,guideHref,guidePath,guideProjectIds,guideRecords,parseGuideJson,relatedGuideProjects,suggestGuideSlug,validGuideSlug} from '../lib/guides';
 import {SNIPPET_LENGTH,TITLE_LENGTH,TITLE_SUFFIX} from '../lib/seo';
 import GuideArticle from './GuideArticle';
@@ -43,7 +44,8 @@ async function saveGuide({slug,record,form,action}){
 
 export default function GuideStudio({projects}){
  const [records,setRecords]=useState([]),[record,setRecord]=useState(undefined),[status,setStatus]=useState(''),[loading,setLoading]=useState(true),[pending,setPending]=useState('');
- const publicProjects=projects.filter(isPublicProject).sort((a,b)=>a.name.localeCompare(b.name));
+ // Guides link only to normal projects: a coming soon project has no page, and a guide would show a mystery project's real name.
+ const publicProjects=projects.filter(p=>isPublicProject(p)&&isStandardProject(p)).sort((a,b)=>a.name.localeCompare(b.name));
  const fetchGuides=useCallback(async isCurrent=>{
   setLoading(true);setStatus('');
   try{

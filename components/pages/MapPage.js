@@ -1,8 +1,10 @@
 import {absoluteUrl,pageMetadata,PENANG_PLACE} from '../../lib/seo';
-import {getPublishedProjects} from '../../lib/firestore-server';
+import {getListingProjects} from '../../lib/firestore-server';
 import {cardProject,compactMoney,listingName,priceLow} from '../../lib/project';
 import {projectSections} from '../../lib/project-visibility';
 import {projectHref} from '../../lib/project-links';
+import {isComingSoon,isMystery} from '../../lib/listing-display';
+import {penangArea} from '../../lib/penang-areas';
 import {LOCALES,localize,localizedHref,translator} from '../../lib/i18n';
 import JsonLd from '../JsonLd';
 import ProjectMapExplorer from '../ProjectMapExplorer';
@@ -17,16 +19,26 @@ export function mapMetadata(locale='en'){
  return locale==='en'?pageMetadata(title,description,'/map/'):pageMetadata(title,description,'/map/',[],{locale});
 }
 
-// Only projects whose location section is shown and that have map coordinates are placed on the map.
+// Only projects whose location section is shown and that have map coordinates are placed on the map. A mystery project
+// has no coordinates in its public data: its pin, like any other, sits on the label point of its general area
+// (areaOnly). Coming soon projects stay off the map (lib/listing-display.js).
 export function mapProjects(projects){
  return projects.flatMap(p=>{
+  if(isComingSoon(p))return [];
+  const card=cardProject(p),low=priceLow(card),base={id:p.id,name:listingName(card),href:projectHref(p),price:low?compactMoney(low):null};
+  if(isMystery(p)){
+   // Hidden like any other location when the admin switched off the location section or field.
+   const area=penangArea(p.mysteryArea);
+   return area&&card.location&&projectSections(p).location?[{...base,lat:area.label[1],lng:area.label[0],area:area.id,district:area.district,areaOnly:true}]:[];
+  }
   if(!projectSections(p).hasCoordinates)return [];
-  const card=cardProject(p),low=priceLow(card);
-  return [{id:p.id,name:listingName(card),href:projectHref(p),lat:+p.latitude,lng:+p.longitude,price:low?compactMoney(low):null}];
+  return [{...base,lat:+p.latitude,lng:+p.longitude}];
  });
 }
 
-function mapStructuredData({locale,t,title,description,projects}){
+function mapStructuredData({locale,t,title,description,projects:all}){
+ // Mystery projects' pages are kept out of search engines, so the structured data leaves them out too.
+ const projects=all.filter(p=>!p.mystery);
  const site=absoluteUrl('/'),url=absoluteUrl(localizedHref('/map/',locale));
  if(!site||!url)return null;
  const inLanguage=LOCALES[locale].htmlLang;
@@ -38,14 +50,14 @@ function mapStructuredData({locale,t,title,description,projects}){
     {'@type':'ListItem',position:2,name:t('Project map'),item:url},
    ]},
    mainEntity:{'@type':'ItemList',name:t('Penang property projects on the map'),numberOfItems:projects.length,
-    itemListElement:[...projects].sort((a,b)=>a.name.localeCompare(b.name)).map((p,i)=>({'@type':'ListItem',position:i+1,name:p.name,url:absoluteUrl(localizedHref(p.href,locale))}))}},
+    itemListElement:projects.sort((a,b)=>a.name.localeCompare(b.name)).map((p,i)=>({'@type':'ListItem',position:i+1,name:p.name,url:absoluteUrl(localizedHref(p.href,locale))}))}},
  ]};
 }
 
 // The page language comes from the URL inside the client component (useLocale), like the other client screens.
 export default async function MapPage({locale='en'}){
  let projects=[],error=false;
- try{projects=mapProjects(await getPublishedProjects())}catch{error=true}
+ try{projects=mapProjects(await getListingProjects())}catch{error=true}
  const t=translator(locale),{title,description}=localize(COPY.en,locale);
  return <main className="pmap-page">
   <JsonLd data={mapStructuredData({locale,t,title,description,projects})}/>

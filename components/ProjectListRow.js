@@ -5,6 +5,7 @@ import {projectHref} from '../lib/project-links';
 import {preloadProjectImages} from '../lib/project-image-preload';
 import CardPhoto from './ProjectCardPhoto';
 import Icon from './Icon';
+import ComingSoonCover from './ComingSoonCover';
 import {listingName,startingPrice,unitMin,unitLeast,wholeRooms} from '../lib/project';
 import {localizedHref} from '../lib/i18n';
 import {placeLabel} from '../lib/place-names';
@@ -37,16 +38,18 @@ export default function ProjectListRow({project,saved,onSave,priority=false}){
  const [lead,amount]=startingPrice(project)||[],size=unitMin(project.units,'size');
  const bedrooms=wholeRooms(unitLeast(project.units,'bedrooms')),bathrooms=wholeRooms(unitLeast(project.units,'bathrooms'));
  const facts=[['ruler',size!=null?size.toLocaleString('en-MY')+' '+t('sqft'):null,'Built-up size'],['bed',bedrooms,'Bedrooms'],['bath',bathrooms,'Bathrooms']].filter(([,value])=>value!==null&&value!==undefined&&value!=='');
- return <article ref={surface} className="catalog-list-row" onPointerMove={moveGlass} onPointerLeave={resetGlass} onPointerCancel={resetGlass}>
-  <Link className="catalog-list-photo" href={href} onNavigate={()=>preloadProjectImages(project)} aria-label={t('View {name}',{name})}><CardPhoto src={project.images?.[0]} alt={name} priority={priority}/></Link>
+ // A coming soon row can't be opened (lib/listing-display.js): a dark cover on its photo says so, and it has no links.
+ const opens=!project.comingSoon,photo=<CardPhoto src={project.images?.[0]} alt={name} priority={priority}/>;
+ return <article ref={surface} className={'catalog-list-row'+(opens?'':' is-static')} onPointerMove={moveGlass} onPointerLeave={resetGlass} onPointerCancel={resetGlass}>
+  {opens?<Link className="catalog-list-photo" href={href} onNavigate={()=>preloadProjectImages(project)} aria-label={t('View {name}',{name})}>{photo}</Link>:<div className="catalog-list-photo">{photo}<ComingSoonCover/></div>}
   <div className="catalog-list-summary">
    <div className="catalog-list-title-row"><div className="catalog-list-details">
     <span className="eyebrow">{t(project.type||'PENANG PROPERTY')}</span>
-    <h2><Link href={href} onNavigate={()=>preloadProjectImages(project)}>{name}</Link></h2>
+    <h2>{opens?<Link href={href} onNavigate={()=>preloadProjectImages(project)}>{name}</Link>:name}</h2>
     {project.location&&<p className="catalog-list-location"><Icon name="mapPin"/>{locale==='en'?project.location:placeLabel(project.location,locale)}</p>}
    </div>{onSave&&<button type="button" className="catalog-list-save" aria-label={t(saved?'Unsave {name}':'Save {name}',{name})} title={t(saved?'Remove from saved projects':'Save project')} aria-pressed={saved} onClick={()=>onSave(project.id)}><Icon name="heart" filled={saved}/></button>}</div>
    {(facts.length>0||project.tag)&&<div className="catalog-list-specifications">{facts.map(([icon,value,label])=><span key={label} aria-label={t('{label}: {value}',{label:t(label),value})} title={t(label)}><Icon name={icon}/>{value}</span>)}{project.tag&&<span className="catalog-list-tenure">{t(project.tag)}</span>}</div>}
-   <div className="catalog-list-actions"><div className="catalog-list-price">{amount&&lead&&<span>{t(lead)}</span>}<strong>{amount||t('Price on enquiry')}</strong></div><Link className="catalog-list-link" href={href} onNavigate={()=>preloadProjectImages(project)} aria-label={t('Explore {name}',{name})}>{t('View')}<Icon name="arrowUpRight"/></Link></div>
+   <div className="catalog-list-actions"><div className="catalog-list-price">{amount&&lead&&<span>{t(lead)}</span>}<strong>{amount||(opens?t('Price on enquiry'):t('Price to be announced'))}</strong></div>{opens&&<Link className="catalog-list-link" href={href} onNavigate={()=>preloadProjectImages(project)} aria-label={t('Explore {name}',{name})}>{t('View')}<Icon name="arrowUpRight"/></Link>}</div>
   </div>
  </article>;
 }

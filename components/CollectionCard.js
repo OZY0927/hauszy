@@ -7,6 +7,7 @@ import {preloadProjectImages} from '../lib/project-image-preload';
 import {listingName,startingPrice,unitMin,unitLeast,wholeRooms} from '../lib/project';
 import CardPhoto from './ProjectCardPhoto';
 import Icon from './Icon';
+import ComingSoonCover from './ComingSoonCover';
 import {localizedHref} from '../lib/i18n';
 import {placeLabel} from '../lib/place-names';
 import {useLocale} from '../lib/use-locale';
@@ -32,7 +33,11 @@ export default function CollectionCard({project:p,saved=false,onSave,titleOnly=f
  const hasRooms=unitLeast(p.units,'bedrooms')!=null||unitLeast(p.units,'bathrooms')!=null;
  if(variant==='tour'){
   const stats=tourStats(p,size);
-  return <article data-category={propertyCategory(p)} className="property-tile tour-card">
+  // A coming soon card can't be opened (lib/listing-display.js): a dark cover says so, its body is plain content and
+  // its price isn't a button. A mystery project needs nothing here: its public data has no photos, so it looks like
+  // any other project without them.
+  const opens=!p.comingSoon,Body=opens?Link:'div';
+  return <article data-category={propertyCategory(p)} className={'property-tile tour-card'+(opens?'':' is-static')}>
    <div className="tour-card-frame">
     <div className="property-tile-photo"><CardPhoto src={p.images[0]} alt={name} priority={priority}/></div>
     {/* Progressive blur: copies of the photo blurred more and more strongly, each masked to fade in a little lower,
@@ -40,14 +45,15 @@ export default function CollectionCard({project:p,saved=false,onSave,titleOnly=f
         like the main photo (same file, same priority) so they paint with it instead of later, as the page's main content. */}
     {TOUR_BLUR.map(([blur,start])=><div key={blur} className="tour-card-blur" aria-hidden="true" style={{'--b':blur+'px','--s':start+'%'}}><CardPhoto src={p.images[0]} alt="" priority={priority}/></div>)}
     <div className="tour-card-tint" aria-hidden="true"/>
+    {!opens&&<ComingSoonCover/>}
     {p.modeColor&&<span className="tour-card-category" style={{'--category':p.modeColor,'--category-ink':categoryTextColor(p.modeColor)}}>{t(p.mode)}</span>}
-    <Link onNavigate={()=>preloadProjectImages(p)} className="property-tile-link tour-card-body" href={href} aria-label={t('Explore {name}',{name})}>
+    <Body {...opens?{onNavigate:()=>preloadProjectImages(p),href,'aria-label':t('Explore {name}',{name})}:{}} className={'property-tile-link tour-card-body'+(opens?'':' is-static')}>
      <h3 className="tour-card-name">{name}</h3>
      {(p.location||p.type)&&<div className="tour-card-meta">{p.location&&<p className="tour-card-addr">{locale==='en'?p.location:placeLabel(p.location,locale)}</p>}{p.type&&<span className="tour-card-type">{t(p.type)}</span>}</div>}
      {stats.length>0&&<><span className="tour-card-rule" aria-hidden="true"/>
       <dl className="tour-card-stats">{stats.map(s=><div key={s.label} className={'tour-card-stat'+(s.text?' is-text':'')}><dt>{t(s.label)}</dt><dd>{s.text?t(s.value):s.value}</dd></div>)}</dl></>}
-     <span className="tour-card-cta">{amount?<><span>{t(lead)}</span> {amount}</>:t('Price on enquiry')}</span>
-    </Link>
+     <span className={'tour-card-cta'+(opens?'':' is-static')}>{amount?<><span>{t(lead)}</span> {amount}</>:opens?t('Price on enquiry'):t('Price to be announced')}</span>
+    </Body>
     {onSave&&<button type="button" className={'property-tile-save'+(saved?' is-saved':'')} onClick={()=>onSave(p.id)} aria-label={t(saved?'Unsave {name}':'Save {name}',{name})} aria-pressed={saved}><Icon name="heart" filled={saved}/></button>}
    </div>
   </article>;

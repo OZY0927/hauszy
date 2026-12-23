@@ -31,16 +31,18 @@ export default function ProjectMapExplorer({projects=[],error=false}){
  // The legend starts folded on phones, where it would cover most of the map.
  useEffect(()=>{if(legend.current&&matchMedia('(max-width: 800px)').matches)legend.current.open=false},[data]);
 
- // Each project's district and area, worked out once the borders have loaded.
- const placed=useMemo(()=>data?projects.map(p=>({...p,...areaFor([p.lng,p.lat],data.areas)})).filter(p=>p.area):[],[data,projects]);
+ // Each project's district and area, worked out once the borders have loaded. An areaOnly project arrives with its
+ // general area already set and sits on that area's label point (components/pages/MapPage.js).
+ const placed=useMemo(()=>data?projects.map(p=>p.areaOnly?p:{...p,...areaFor([p.lng,p.lat],data.areas)}).filter(p=>p.area):[],[data,projects]);
  const districts=data?.districts.features.map(f=>f.properties)||[];
  const areaProps=data?.areas.features.map(f=>f.properties)||[];
  const stationFeatures=data?.transit.features.filter(f=>f.properties.kind==='station')||[];
  const lineById=Object.fromEntries((data?.transit.features||[]).filter(f=>f.properties.kind==='line').map(f=>[f.properties.id,f.properties]));
  const station=selected?.kind==='station'?stationFeatures.find(f=>f.properties.id===selected.id):null;
  const selection=selected&&(selected.kind==='station'?station?.properties:selected.kind==='district'?districts.find(d=>d.id===selected.id):areaProps.find(a=>a.id===selected.id));
- // A station lists the projects within walking distance, nearest first; a district or area lists its projects by name.
- const listed=!selected?[]:station?projectsNear(station.geometry.coordinates,placed):placed.filter(p=>selected.kind==='district'?p.district===selected.id:p.area===selected.id).sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true,sensitivity:'base'}));
+ // A station lists the projects within walking distance, nearest first (not areaOnly projects, whose spot is only their
+ // area's); a district or area lists its projects by name.
+ const listed=!selected?[]:station?projectsNear(station.geometry.coordinates,placed.filter(p=>!p.areaOnly)):placed.filter(p=>selected.kind==='district'?p.district===selected.id:p.area===selected.id).sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true,sensitivity:'base'}));
  const statusText=s=>t(s==='construction'?'Under construction':s==='existing'?'Existing rail':'Planned or proposed');
  const radius=formatDistance(WALK_RADIUS);
  const count=n=>n===1?t('1 project'):t('{count} projects',{count:n});
@@ -130,7 +132,9 @@ export default function ProjectMapExplorer({projects=[],error=false}){
      }else{
       const bounds=L.latLngBounds(group.map(({p})=>[p.lat,p.lng])),[lat,lng]=[group.reduce((s,{p})=>s+p.lat,0)/group.length,group.reduce((s,{p})=>s+p.lng,0)/group.length];
       const icon=L.divIcon({className:'pmap-pin-wrap pmap-cluster-marker',html:`<span class="pmap-cluster">${group.length}</span>`,iconSize:null});
-      L.marker([lat,lng],{icon,title:t('Show {count} projects',{count:group.length}),zIndexOffset:500}).on('click',()=>{map.flyToBounds(bounds,{padding:[80,80],maxZoom:Math.min(16,map.getZoom()+3),animate:!reduceMotion()})}).addTo(pins);
+      // Projects on one exact spot (areaOnly projects sharing an area's label point) never split by zooming: list the area instead.
+      const together=group.every(({p})=>p.lat===group[0].p.lat&&p.lng===group[0].p.lng);
+      L.marker([lat,lng],{icon,title:t('Show {count} projects',{count:group.length}),zIndexOffset:500}).on('click',()=>{if(together){api.current.select({kind:'area',id:group[0].p.area});return}map.flyToBounds(bounds,{padding:[80,80],maxZoom:Math.min(16,map.getZoom()+3),animate:!reduceMotion()})}).addTo(pins);
      }
     }
    };

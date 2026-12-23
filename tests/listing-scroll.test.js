@@ -4,10 +4,16 @@ import {listingReturnSnapshot,isListingReturn} from '../lib/listing-scroll.js';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {projectPageCount,projectPageItems,projectPagePath} from '../lib/project.js';
-const snapshot={y:2450,visibleCount:45,location:'Bayan Lepas',type:'group:Apartment',minimum:0,maximum:null,order:'name-asc',view:'list',savedOnly:false};
+const snapshot={y:2450,visibleCount:45,location:'Bayan Lepas',type:'group:Apartment',minimum:0,maximum:null,order:'name-asc',view:'list',savedOnly:false,kind:''};
 test('Back restores the listing filters, layout, position and enough loaded cards',()=>{
  assert.deepEqual(listingReturnSnapshot(JSON.stringify(snapshot),75),snapshot);
  assert.equal(listingReturnSnapshot(JSON.stringify(snapshot),20).visibleCount,20);
+ // The Coming soon tab comes back too; anything else (or an older snapshot without it) means all projects.
+ assert.equal(listingReturnSnapshot(JSON.stringify({...snapshot,kind:'mystery'}),75).kind,'');
+ assert.equal(listingReturnSnapshot(JSON.stringify({...snapshot,kind:'coming-soon'}),75).kind,'coming-soon');
+ assert.equal(listingReturnSnapshot(JSON.stringify({...snapshot,kind:'<script>'}),75).kind,'');
+ const {kind,...older}=snapshot;
+ assert.equal(listingReturnSnapshot(JSON.stringify(older),75).kind,'');
  assert.equal(isListingReturn('/projects/','/projects'),true);
  assert.equal(isListingReturn(null,'/projects'),false);
  assert.equal(isListingReturn('/about','/projects'),false);

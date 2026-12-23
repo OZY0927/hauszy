@@ -4,6 +4,7 @@ import BackToTop from './BackToTop';
 import JsonLd from './JsonLd';
 import {catalogueStructuredData} from '../lib/seo';
 import {translator} from '../lib/i18n';
+import {isStandardProject} from '../lib/listing-display';
 import {
  DEFAULT_PROJECT_ORDER,listingName,PROJECT_BATCH_SIZE,projectPageItems,projectPagePath,sortProjects,
 } from '../lib/project';
@@ -12,8 +13,9 @@ const LISTING_GRADIENT={base:'#F5EBDE',stops:['252, 248, 242','245, 235, 222','2
 
 export default function ProjectCatalogue({projects,page=1,error=false,locale='en'}){
  const t=translator(locale);
+ // Structured data lists only projects with an indexable page: no coming soon or mystery ones.
  const batch=projectPageItems(sortProjects(projects,DEFAULT_PROJECT_ORDER),page)
-  .map(project=>({id:project.id,publicSlug:project.publicSlug,name:listingName(project)}));
+  .filter(isStandardProject).map(project=>({id:project.id,publicSlug:project.publicSlug,name:listingName(project)}));
 
  return <main className="projects-page">
   <JsonLd data={catalogueStructuredData(projectPagePath(page),batch,(page-1)*PROJECT_BATCH_SIZE,locale)}/>
