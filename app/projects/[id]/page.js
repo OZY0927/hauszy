@@ -23,6 +23,7 @@ import RelatedProjectGrid from '../../../components/RelatedProjectGrid';
 import Icon from '../../../components/Icon';
 import ProjectScrollIntroduction from '../../../components/ProjectScrollIntroduction';
 import ProjectDetails from '../../../components/ProjectDetails';
+import MysteryListing from '../../../components/MysteryListing';
 import {fieldVisibility} from '../../../lib/project-sections';
 import {projectEditorial} from '../../../lib/project-editorial';
 import {FaqDrawer} from '../../../components/ui/faq-drawer';
@@ -42,10 +43,11 @@ function projectDescription(p){
 export async function generateMetadata({params}){
  const {id}=await params;
  const project=await getPublishedProjectForRoute(id);
- if(!project)return {title:'Project unavailable',robots:{index:false,follow:false}};
+ if(!project||project.comingSoon===true)return {title:'Project unavailable',robots:{index:false,follow:false}};
  const p=applyFieldVisibility({...project,name:listingName(project)});
  const location=hasProjectInfo(p.location)?String(p.location).trim():'';
  const title=location&&!p.name.toLowerCase().includes(location.toLowerCase())?`${p.name} in ${location}`:p.name;
+ if(p.mystery===true)return {...pageMetadata(title,projectDescription(p),projectHref(p),[]),robots:{index:false,follow:true}};
  return pageMetadata(title,projectDescription(p),projectHref(p),publicImages(p).slice(0,1));
 }
 function Facts({rows}){return <dl className="property-facts">{visibleFacts(rows).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
@@ -54,10 +56,11 @@ function SectionHeading({label,title,children}){return <div className="project-s
 export default async function Project({params}){
  const {id:segment}=await params;
  const [project,all,profile,guides]=await Promise.all([getPublishedProjectForRoute(segment),getPublishedProjects().catch(()=>null),getProfile().catch(()=>null),getPublishedGuides().catch(()=>[])]);
- if(!project)notFound();
+ if(!project||project.comingSoon===true)notFound();
  if(projectUrlSegment(project)!==segment)permanentRedirect(projectHref(project));
  const id=project.id;
  const p=applyFieldVisibility({...project,name:listingName(project)});
+ if(p.mystery===true)return <MysteryListing project={p} profile={profile}/>;
  const visibility=projectSections(p),related=(all||[]).filter(v=>v.id!==id).map(cardProject).sort((a,b)=>Number(b.mode!=null&&b.mode===p.mode)-Number(a.mode!=null&&a.mode===p.mode)).slice(0,12);
  const editorial=visibility.overview&&fieldVisibility(project.fieldVisibility).editorial?projectEditorial(p,visibility):null;
  const guide=guides.find(item=>guideProjectIds(item).includes(id));
