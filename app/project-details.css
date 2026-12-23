@@ -2,14 +2,143 @@
 .project-story .project-details{background:var(--paper);padding:32px clamp(20px,4vw,72px) 76px;color:var(--ink)}
 .project-details-inner{position:relative;isolation:isolate;max-width:1640px;margin-inline:auto;display:grid;grid-template-rows:auto auto;gap:28px}
 .project-story .project-details-intro{display:flex;justify-content:space-between;align-items:end;gap:32px;margin:0;position:relative;z-index:1}
-.project-story .project-details-intro .eyebrow{color:var(--primary);font-size:11px}
-.project-story .project-details-intro h2{font-size:clamp(28px,3vw,44px);font-weight:600;line-height:1.04;letter-spacing:-.045em;margin:12px 0 0}
+.project-story .project-details-intro .eyebrow{color:var(--primary)}
+.project-story .project-details-intro h2{font-size:var(--project-type-heading);font-weight:500;line-height:1.16;letter-spacing:-.035em;margin:12px 0 0}
 .project-details-intro h2 em{font-style:normal;color:inherit}
 .project-details-intro-note{text-align:right}
-.project-story .project-details-intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.project-story .project-details-intro p{margin:0;color:var(--muted);font-size:var(--project-type-small);line-height:1.6}
 .project-details-summary{margin-top:12px;color:var(--primary);font-size:11px;line-height:1.4}
 .project-details-summary span{display:none}
 .project-details-aura{position:absolute;z-index:-1;pointer-events:none;inset:20% 32% 10%;background:radial-gradient(ellipse at 46% 25%,color-mix(in srgb,var(--secondary) 62.7%,transparent),transparent 45%),radial-gradient(ellipse at 65% 42%,color-mix(in srgb,var(--primary) 39.6%,transparent),transparent 42%),radial-gradient(ellipse at 36% 57%,color-mix(in srgb,var(--secondary) 50.2%,transparent),transparent 45%);filter:blur(20px);opacity:.7}
 @media(min-width:1200px) and (min-height:700px){.project-story .project-details{padding-top:48px;padding-bottom:88px}.project-details-inner{gap:36px}}
 @media(max-width:700px){.project-story .project-details{padding:32px 20px 64px}.project-story .project-details-intro{display:block}.project-details-intro-note{text-align:left;margin-top:18px}.project-details-aura{inset:20% 10% 20%}}
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){.project-details-aura{display:none}}
+
+/* "About the developer" (components/ProjectDeveloper). With awards (DeveloperShowcase): the eyebrow and title above a
+   wooden TV playing the awards (DeveloperAwardsTV), a 3D scene with its stone slab, sand arch and palm frond; beside it
+   the logo card, the name, a short rule, the introduction and the figures. On desktop with motion the scene fills the
+   screen and pins while the camera pulls back from the TV's screen (.is-scrolled). The developer's other projects follow,
+   three to a row. Without awards, the reveals in useProjectScrollEffects apply. */
+.project-story .project-developer{position:relative;padding-block:clamp(56px,9svh,104px)}
+.project-story .project-developer{overflow-x:clip}
+/* Its own backdrop: echo rings in the theme colours, drawn and animated by DeveloperBackdrop. The rings layer is a
+   screen tall and sticks in view across the whole section (so the rings stay centred while the TV scene is pinned); a
+   soft ink vignette and a fine grain sit over it. The TV canvas is transparent, so the rings show through the scene. */
+.project-story .project-story-section.project-developer{isolation:isolate;background:#e8d2b7}
+.developer-backdrop{position:absolute;inset:0;z-index:-1;overflow:clip;pointer-events:none}
+.developer-backdrop-rings{position:sticky;top:0;height:100vh;background-color:#fcf8f2}
+.developer-backdrop-rings::before,.developer-backdrop-rings::after{content:"";position:absolute;inset:0}
+.developer-backdrop-rings::before{background:radial-gradient(circle at 50% 50%,rgba(53,42,37,0) 52%,rgba(53,42,37,.05) 100%)}
+.developer-backdrop-rings::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E") 0 0/120px 120px;mix-blend-mode:overlay}
+.developer-profile+.developer-profile{margin-top:clamp(40px,7svh,72px);padding-top:clamp(40px,7svh,72px);border-top:1px solid var(--line-strong)}
+.developer-profile-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(36px,7.5vw,122px);align-items:start}
+.developer-profile-intro>.developer-heading{grid-column:1/-1}
+.developer-profile:not(.has-awards) .developer-profile-copy{display:contents}
+.developer-scene{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,44fr);grid-template-rows:auto 1fr;column-gap:clamp(36px,7.5vw,122px)}
+.developer-scene>.developer-heading{grid-column:1;grid-row:1}
+.developer-scene>.developer-profile-awards{grid-column:1;grid-row:2}
+.developer-scene>.developer-profile-copy{grid-column:2;grid-row:1/span 2;align-self:start;padding-top:clamp(36px,3.6vw,58px)}
+/* Pinned: the canvas spans the screen's full width and height behind both columns; the copy sits centred on the right. */
+.developer-scene.is-scrolled{height:100svh;grid-template-rows:auto 1fr;padding-top:clamp(28px,6svh,64px)}
+.developer-scene.is-scrolled>.developer-profile-awards{grid-column:1/-1;grid-row:1/-1;position:relative;z-index:0;margin-inline:calc(50% - 50vw);margin-top:calc(-1 * clamp(28px,6svh,64px))}
+.developer-scene.is-scrolled .crt{margin:0;width:100%;height:100%}
+.developer-scene.is-scrolled .crt-set,.developer-scene.is-scrolled .crt-stage{height:100%}
+.developer-scene.is-scrolled .crt-stage{aspect-ratio:auto}
+.developer-scene.is-scrolled>.developer-heading,.developer-scene.is-scrolled>.developer-profile-copy{position:relative;z-index:1;pointer-events:none}
+.developer-scene.is-scrolled>.developer-profile-copy{grid-row:1/-1;align-self:center;padding-top:0}
+.developer-scene.is-scrolled>.developer-profile-copy :is(a,summary,details){pointer-events:auto}
+
+/* Section heading: rust eyebrow with a thin rule after it, then the title. */
+.project-story .project-developer .developer-heading{display:block;margin:0}
+.project-story .project-developer .developer-heading .eyebrow{display:flex;align-items:center;gap:14px;color:var(--primary);letter-spacing:.2em}
+.project-developer .developer-heading .eyebrow::after{content:'';width:clamp(48px,5.5vw,86px);height:1px;background:color-mix(in srgb,var(--primary) 45%,transparent)}
+.project-story .project-developer .developer-section-title{max-width:none;margin:6px 0 0;font-weight:500;letter-spacing:-.035em;line-height:1.08;text-wrap:pretty}
+html:lang(ta) .project-story .project-developer .developer-section-title{font-size:min(var(--project-type-heading,2.25rem),4.6vw)}
+.developer-profile:not(.has-awards) .developer-heading{margin-bottom:clamp(28px,4svh,44px)}
+
+/* Right column: logo card, name, short rule, introduction, figures. */
+/* The logo card sits to the left of the name, centred on it. */
+.developer-profile-name{display:flex;align-items:center;gap:clamp(16px,1.6vw,26px)}
+.developer-logos{display:flex;flex:none;gap:12px}
+.developer-logo{display:grid;place-items:center;width:clamp(80px,6.5vw,104px);aspect-ratio:104/90;padding:14px;border-radius:10px;background:#fff;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 10px 26px -14px color-mix(in srgb,var(--ink) 40%,transparent),0 2px 6px -2px color-mix(in srgb,var(--ink) 18%,transparent)}
+.developer-logo img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.project-story .developer-profile-name h3{min-width:0;margin:0;font-size:clamp(2.5rem,4.3vw,4.25rem);font-weight:500;line-height:1;letter-spacing:-.045em;text-wrap:balance}
+.developer-name-word{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+.developer-name-word>span{display:inline-block}
+.developer-profile-text{max-width:640px;margin-top:clamp(16px,2svh,24px);padding-top:clamp(22px,3svh,30px);position:relative}
+.developer-profile-text::before{content:"";position:absolute;top:0;left:0;width:54px;height:1.5px;background:var(--primary);transform:scaleX(var(--rule,1));transform-origin:left}
+.project-story .developer-profile-text p{margin:0 0 1em;font-size:clamp(1rem,1.08vw,1.0625rem);line-height:1.62;color:var(--ink)}
+.project-story .developer-profile-text p:last-child{margin-bottom:0}
+.developer-profile:not(.has-awards) .developer-profile-text{margin-top:0;padding-top:0}
+.developer-profile:not(.has-awards) .developer-profile-text::before{display:none}
+.developer-stats{display:flex;flex-wrap:wrap;gap:12px 0;margin:clamp(20px,3svh,30px) 0 0;padding:0}
+.developer-stats>div{display:grid;gap:8px;justify-items:start;text-align:left;padding-inline:clamp(24px,2.6vw,40px);border-left:1px solid color-mix(in srgb,var(--primary) 45%,transparent)}
+.developer-stats>div:first-child{padding-left:0;border-left:0}
+.developer-stats dt{order:2;font-size:var(--text-caption);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.developer-stats dd{margin:0;font-size:clamp(1.875rem,2.4vw,2.375rem);font-weight:400;letter-spacing:-.02em;line-height:1;color:var(--primary);font-variant-numeric:tabular-nums}
+.developer-profile:not(.has-awards) .developer-stats{grid-column:2}
+
+/* Read by screen readers only: the TV's caption, its award count and the projects heading. */
+.crt-caption,.crt-count,.developer-projects-title,.crt:not(.is-flat) .crt-text{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* The television (DeveloperAwardsTV): a Three.js scene (set, slab, arch and palm) on a transparent canvas. Its two dials
+   are real buttons placed over the 3D ones (moved there each frame); they light up on hover or focus. */
+.crt{position:relative;margin:0 0 0 1%;width:98%}
+.crt-set{position:relative;will-change:transform}
+.crt-stage{position:relative;width:100%;aspect-ratio:16/9;touch-action:pan-y}
+.crt-stage>canvas{display:block;width:100%!important;height:100%!important}
+/* Previous / next: real buttons over the two dials on the side panel; they glow and show an arrow on hover or focus. */
+.crt-knob{position:absolute;left:0;top:0;display:grid;place-items:center;width:clamp(24px,5.2%,38px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:transparent;color:transparent;cursor:pointer;transition:box-shadow .2s,color .2s,background .2s,scale .15s}
+.crt-knob .icon{width:14px;height:14px}
+.crt-knob[hidden]{display:none}
+.crt-knob:hover,.crt-knob:focus-visible{color:#2a1a10;background:rgba(255,240,215,.45);box-shadow:0 0 0 2px rgba(255,226,180,.9),0 0 20px rgba(255,200,140,.75)}
+.crt-knob:focus-visible{outline:2px solid var(--secondary);outline-offset:3px}
+.crt-knob:active{scale:.9}
+/* Without WebGL: the award on a plain dark card with simple controls. */
+.crt.is-flat .crt-stage{display:none}
+.crt.is-flat .crt-text{display:grid;gap:10px;margin:0 6% 40px;padding:28px 30px;border-radius:18px;background:#24170f;color:#f6ebdb;box-shadow:0 0 0 10px #9a4d22}
+.crt-text-year{color:#e9b86a;font-weight:600;font-size:1.5rem}
+.project-story .crt-text-title{margin:0;font-size:1.125rem;line-height:1.35}
+.project-story .crt-text-organiser{margin:0;font-size:var(--text-caption);letter-spacing:.16em;text-transform:uppercase;color:#d8c2a2}
+.crt-flat-controls{display:flex;justify-content:center;gap:10px;margin-top:-20px}
+.crt-flat-controls button{position:static;translate:none;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line-strong);border-radius:50%;background:var(--paper);color:var(--ink)}
+
+/* A link to the developer's own page, under the figures: a solid rust pill (it must stand out on the rings), deepening to ink on hover. */
+.developer-page-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(22px,3svh,32px)}
+.developer-page-link{display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border:1px solid var(--primary);border-radius:999px;background:var(--primary);font-size:var(--text-caption);font-weight:600;color:var(--paper);box-shadow:0 6px 18px color-mix(in srgb,var(--primary) 22%,transparent);transition:background .25s,color .25s,border-color .25s}
+.developer-page-link .icon{width:15px;height:15px;transition:translate .25s}
+.developer-page-link:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.developer-page-link:hover .icon{translate:3px 0}
+.developer-page-link:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* Other projects by the developer: three to a row, the row scrolling sideways when there are more. */
+.developer-projects{margin-top:clamp(22px,2.6svh,36px)}
+/* After the pinned scene: pulled up into the empty strip under the settled TV (--scene-slack, set by DeveloperShowcase),
+   and drawn above the scene's transparent canvas. */
+.developer-profile.has-awards .developer-projects{position:relative;z-index:1;margin-top:calc(clamp(22px,2.6svh,36px) - var(--scene-slack,0px))}
+.developer-projects-rail{--gap:clamp(16px,1.6vw,24px);display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 2 * var(--gap)) / 3);gap:var(--gap);margin:0;padding:0 0 6px;list-style:none;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.developer-projects-rail::-webkit-scrollbar{display:none}
+.developer-projects-rail>li{scroll-snap-align:start;min-width:0}
+.developer-project{display:grid;justify-items:start;color:var(--ink);text-decoration:none}
+.developer-project-photo{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:color-mix(in srgb,var(--secondary) 30%,var(--paper))}
+.developer-project-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.developer-project:hover .developer-project-photo img{transform:scale(1.04)}
+.developer-project-type{margin-top:clamp(16px,2.2svh,24px);padding-left:2px;font-size:var(--text-caption);font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--primary)}
+.developer-project-name{margin-top:6px;padding-left:2px;font-size:clamp(1.375rem,1.9vw,1.875rem);font-weight:400;line-height:1.15;letter-spacing:-.02em;transition:color .25s}
+.developer-project:hover .developer-project-name{color:var(--primary)}
+.developer-project-place{display:flex;align-items:center;gap:8px;margin-top:8px;padding-left:2px;font-size:var(--text-small);color:color-mix(in srgb,var(--ink) 82%,transparent)}
+.developer-project-place .icon{width:16px;height:16px;flex:none;color:var(--primary);fill:currentColor;stroke:var(--paper);stroke-width:1.6}
+.developer-project:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:6px}
+
+@media(max-width:900px){
+ .developer-scene{grid-template-columns:1fr;grid-template-rows:none;row-gap:28px}
+ .developer-scene>:is(.developer-heading,.developer-profile-awards,.developer-profile-copy){grid-column:1;grid-row:auto}
+ .developer-scene>.developer-profile-copy{padding-top:0}
+ .developer-scene>.developer-profile-awards{max-width:640px;margin-inline:auto;width:100%}
+}
+@media(max-width:800px){
+ .developer-profile-intro{grid-template-columns:1fr;row-gap:24px}
+ .developer-profile:not(.has-awards) .developer-stats{grid-column:auto}
+ .developer-projects-rail{grid-auto-columns:78%}
+}
+@media(prefers-reduced-motion:reduce){.developer-page-link,.developer-page-link .icon,.developer-project-photo img{transition:none}}

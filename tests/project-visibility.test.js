@@ -32,15 +32,15 @@ test('hidden fields are blanked for the public page while shown ones stay',async
  const {applyFieldVisibility}=await import('../lib/project-visibility.js');
  const base={name:'A',location:'Penang',developer:'Dev',tenure:'Freehold',price:500000,maintenance:0.3,sinkingFundStatus:'included',latitude:5,longitude:100,units:[{name:'Type A',price:600000,size:900,bedrooms:'3',carParks:'2',floorPlanUrls:['https://a/p.png']}],nearbyAmenities:[{category:'Schools',name:'S',distance:'1',travelTime:'5'}]};
  const all=applyFieldVisibility(normaliseProject(base,'a'));
- assert.equal(all.developer,'Dev');assert.equal(all.units[0].price,600000);assert.equal(all.displayPricePerSqft,556);
+ assert.equal(all.developer,'Dev');assert.equal(all.units[0].price,600000);assert.equal(all.displayPricePerSqft,667);assert.equal(all.price,600000);assert.equal(all.launchPrice,500000);
  const p=applyFieldVisibility(normaliseProject({...base,fieldVisibility:{developer:false,tenure:false,price:false,unitPrice:false,floorPlans:false,coordinates:false,amenityDistance:false,sinkingFund:false}},'a'));
- assert.equal(p.developer,null);assert.equal(p.tag,null);assert.equal(p.price,null);assert.equal(p.displayPricePerSqft,null);
+ assert.equal(p.developer,null);assert.equal(p.tag,null);assert.equal(p.price,null);assert.equal(p.launchPrice,null);assert.equal(p.displayPricePerSqft,null);
  assert.equal(p.units[0].price,null);assert.equal(p.units[0].size,900);assert.deepEqual(p.units[0].floorPlanUrls,[]);
  assert.equal(p.latitude,null);assert.equal(p.nearbyAmenities[0].distance,null);assert.equal(p.nearbyAmenities[0].travelTime,'5');
  assert.equal(sinkingFundText(p),null);assert.equal(projectSections(p).hasCoordinates,false);assert.equal(projectSections(p).maintenance,true);
- // A starting price taken only from layout prices disappears with the layout prices.
- const derived=applyFieldVisibility(normaliseProject({...base,price:null,fieldVisibility:{unitPrice:false}},'a'));assert.equal(derived.price,null);
- const own=applyFieldVisibility(normaliseProject({...base,fieldVisibility:{unitPrice:false}},'a'));assert.equal(own.price,500000);
+ // The current price comes from layout prices, so it disappears with them; the separately entered launch price stays.
+ const derived=applyFieldVisibility(normaliseProject({...base,price:null,fieldVisibility:{unitPrice:false}},'a'));assert.equal(derived.price,null);assert.equal(derived.launchPrice,null);
+ const own=applyFieldVisibility(normaliseProject({...base,fieldVisibility:{unitPrice:false}},'a'));assert.equal(own.price,null);assert.equal(own.launchPrice,500000);assert.equal(own.displayPricePerSqft,null);
 });
 test('fieldVisibility is validated, saved and imported',async()=>{
  const {buildProject}=await import('../lib/project-editor.js');const {parseProjectJson}=await import('../lib/project-import.js');

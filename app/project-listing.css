@@ -189,50 +189,16 @@ body:has(.projects-page)>header.hz-header:not(.is-scrolled){background:transpare
 @media(max-width:800px){.projects-page .listing-background{top:-80px}}
 
 .projects-page .all-projects-heading{display:block;text-align:center}
-.projects-page .all-projects-heading #project-listing-title{max-width:none;width:100%;margin-inline:auto;font-weight:800;text-align:center}
-.projects-page #project-listing-title>span{display:block;font-weight:800}
-.projects-page #project-listing-title .listing-title-lead{font-size:clamp(24px,3vw,40px);line-height:1.25;letter-spacing:-.035em;margin-bottom:8px}
-.projects-page #project-listing-title .listing-title-place{font-size:clamp(48px,8vw,108px);line-height:1.08;letter-spacing:-.055em}
+.projects-page .all-projects-heading :is(#project-listing-title,.listing-slogan){max-width:none;width:100%;margin-inline:auto;font-weight:800;text-align:center}
+.projects-page .listing-slogan>span{display:block;font-weight:800}
+.projects-page .listing-slogan .listing-title-lead{font-size:clamp(24px,3vw,40px);line-height:1.25;letter-spacing:-.035em;margin-bottom:8px}
+.projects-page .listing-slogan .listing-title-place{font-size:clamp(48px,8vw,108px);line-height:1.08;letter-spacing:-.055em}
 .catalogue-pagination{color:var(--muted);margin:36px auto 0;text-align:center;font-size:var(--text-control)}
-.catalogue-pagination p{margin:0;white-space:nowrap}
-.catalogue-pagination-bar{
- display:flex;align-items:center;justify-content:center;gap:18px;width:fit-content;max-width:100%;
- padding:8px 22px;border:1px solid var(--line);border-radius:999px;background:var(--paper);
- box-shadow:0 0 0 3px color-mix(in srgb,var(--secondary) 25%,transparent),0 10px 24px color-mix(in srgb,var(--ink) 9%,transparent)
-}
-.catalogue-pagination-bar p{padding-inline-start:18px;border-inline-start:1px solid var(--line)}
-.catalogue-pagination nav,.catalogue-page-numbers,.catalogue-page-number{display:flex;align-items:center;justify-content:center;gap:4px}
-.catalogue-pagination nav{gap:10px}
-.catalogue-page-control{
- display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:42px;min-height:42px;
- padding:0 6px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:500;text-decoration:none
-}
-.catalogue-page-direction{padding-inline:10px;border-radius:4px}
-.catalogue-page-direction>span{background:none;border-radius:0;padding:0;margin:0;font:inherit}
-.catalogue-page-control[aria-current="page"]{
- background:var(--primary);color:white;box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,var(--paper))
-}
-.catalogue-page-control:is(a,button):not(:disabled):hover{color:var(--primary)}
-.catalogue-page-control:is(a,button):not(.catalogue-page-direction):not(:disabled):hover{background:var(--surface-soft)}
-.catalogue-page-control:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.catalogue-page-control:disabled{opacity:.38;cursor:default}
-.catalogue-page-control .icon{width:16px;height:16px;flex:none}
-.catalogue-page-gap{padding-inline:4px}
-@media(max-width:760px){
- .catalogue-pagination-bar{flex-direction:column;gap:6px;padding:8px 14px 12px;border-radius:24px}
- .catalogue-pagination-bar p{border:0;padding:0;font-size:var(--text-caption)}
-}
-@media(max-width:540px){
- .catalogue-pagination nav{gap:4px}
- .catalogue-page-direction{padding-inline:6px}
- .catalogue-page-direction span{display:none}
-}
-@media(max-width:400px){
- .catalogue-pagination-bar{padding-inline:7px}
- .catalogue-pagination nav,.catalogue-page-numbers,.catalogue-page-number{gap:2px}
- .catalogue-page-control{min-width:34px;min-height:36px}
- .catalogue-page-gap{padding-inline:2px}
-}
+.catalogue-pagination p{margin:0}
+.catalogue-load-more{display:flex;flex-direction:column;align-items:center;gap:16px}
+.catalogue-load-more .outline,.catalogue-earlier .outline{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:var(--text-control)}
+.catalogue-load-more .icon,.catalogue-earlier .icon{width:16px;height:16px;flex:none}
+.catalogue-earlier{display:flex;justify-content:center;margin:0 auto 28px}
 .project-catalog .cards[tabindex="-1"]{scroll-margin-top:96px}
 
 /* Keep a 360 × 480 card wherever it fits. Only narrow containers shrink a single card. */
@@ -304,13 +270,11 @@ body:has(.projects-page)>header.hz-header:not(.is-scrolled){background:transpare
    The individual translate/scale/rotate properties leave `transform` free for the press tilt. */
 @keyframes listing-title-out{to{opacity:.15;translate:0 -60px;scale:.92}}
 @keyframes grid-tile-rise{from{opacity:0;translate:0 90px;scale:.88;rotate:var(--tilt,0deg)}60%{opacity:1}to{opacity:1;translate:0 0;scale:1;rotate:0deg}}
-/* Phones: the same rise and untwist without the scale-up, which made the blurred layers re-render at every size. */
-@keyframes grid-tile-rise-phone{from{opacity:0;translate:0 70px;rotate:var(--tilt,0deg)}60%{opacity:1}to{opacity:1;translate:0 0;rotate:0deg}}
 @keyframes tour-body-rise{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
 @keyframes list-row-in{from{opacity:0;translate:var(--from-x,-60px) 30px}to{opacity:1;translate:0 0}}
 @supports (animation-timeline:view()){
- @media(prefers-reduced-motion:no-preference){
-  .projects-page .all-projects-heading #project-listing-title{animation:listing-title-out linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+ @media(prefers-reduced-motion:no-preference) and (min-width:851px){
+  .projects-page .all-projects-heading :is(#project-listing-title,.listing-slogan){animation:listing-title-out linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
   .project-catalog.catalog-view-grid .property-tile{--tilt:-3deg;--lag:0%;view-timeline:--tile block;animation:grid-tile-rise linear both;animation-timeline:--tile;animation-range:entry calc(var(--lag)) entry calc(70% + var(--lag))}
   /* The text rides the card's own timeline. The photo stays still on every screen size: drifting it forced the
      masked, blurred copies to be re-blurred on every scroll frame, the heaviest cost on this page. Kept still, they are
@@ -319,11 +283,6 @@ body:has(.projects-page)>header.hz-header:not(.is-scrolled){background:transpare
   .project-catalog.catalog-view-grid .tour-card-body>:nth-child(2){animation-range:entry calc(42% + var(--lag)) entry calc(100% + var(--lag))}
   .project-catalog.catalog-view-grid .tour-card-body>:nth-child(n+3){animation-range:entry calc(50% + var(--lag)) entry calc(105% + var(--lag))}
   .project-catalog.catalog-view-grid .property-tile:nth-child(even){--tilt:2.5deg;--lag:8%}
-  @media(max-width:800px){
-   .project-catalog.catalog-view-grid .property-tile:nth-child(n){--tilt:-2deg;--lag:0%;animation-name:grid-tile-rise-phone}
-   .project-catalog.catalog-view-grid .property-tile:nth-child(2n){--tilt:2deg;--lag:10%}
-  }
-  @media(max-width:560px){.project-catalog.catalog-view-grid .property-tile:nth-child(2n){--lag:0%}}
   .project-catalog.catalog-view-list .catalog-list-row{animation:list-row-in linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
   .project-catalog.catalog-view-list .catalog-list-row:nth-child(even){--from-x:60px}
   @media(min-width:1001px){.project-catalog.catalog-view-list .catalog-list-row:nth-child(even){animation-range:entry 8% entry 78%}}
@@ -368,4 +327,8 @@ body:has(.projects-page)>header.hz-header:not(.is-scrolled){background:transpare
 .tour-card:hover .tour-card-cta{transform:translateY(-1px);box-shadow:0 8px 20px color-mix(in srgb,var(--ink) 30%,transparent)}
 .tour-card .tour-card-body:focus-visible{outline:2px solid white;outline-offset:-6px;border-radius:34px}
 .tour-card .property-tile-save{top:5cqw;right:5cqw;border-radius:50%}
+/* Project category badge, top left; its colour is set per category in admin (Categories & options). */
+.tour-card-category{position:absolute;top:5cqw;left:5cqw;z-index:2;max-width:calc(100% - 10cqw - 52px);padding:.45em .9em;border-radius:99px;background:var(--category);color:var(--category-ink);
+ font-size:max(12px,3.2cqw);font-weight:700;line-height:1.2;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+ box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 28%,transparent)}
 @media(prefers-reduced-motion:reduce){.tour-card-cta{transition:none}}

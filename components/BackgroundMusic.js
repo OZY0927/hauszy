@@ -3,10 +3,13 @@ import {useEffect,useRef,useState} from 'react';
 import {usePathname} from 'next/navigation';
 import {createBackgroundMusic,MUSIC_VOLUME,backgroundMusicUrl} from '../lib/background-music';
 import {observeVideoAudioFocus} from '../lib/video-audio-focus';
+import {isAdVisit} from '../lib/ad-visit';
 import Icon from './Icon';
+import {useLocale} from '../lib/use-locale';
 
 const KEY='hauszy-background-music',VOLUME_KEY='hauszy-music-volume';
 export default function BackgroundMusic({url=''}){
+ const {t}=useLocale();
  const path=usePathname(),admin=path.startsWith('/admin'),src=backgroundMusicUrl(url);
  const [enabled,setEnabled]=useState(true),[volume,setVolume]=useState(MUSIC_VOLUME),[failed,setFailed]=useState(false),[playing,setPlaying]=useState(false),[videoActive,setVideoActive]=useState(false);
  const controls=useRef(null),audioRef=useRef(null);
@@ -15,7 +18,7 @@ export default function BackgroundMusic({url=''}){
   const audio=audioRef.current,engine=createBackgroundMusic(audio);
   setFailed(false);
   let desired=true,loudness=MUSIC_VOLUME,video=false;
-  try{desired=localStorage.getItem(KEY)!=='off';const saved=localStorage.getItem(VOLUME_KEY);if(saved!==null&&Number.isFinite(Number(saved)))loudness=Math.min(.6,Math.max(0,Number(saved)))}catch{}
+  try{const choice=localStorage.getItem(KEY);desired=choice?choice!=='off':!isAdVisit();const saved=localStorage.getItem(VOLUME_KEY);if(saved!==null&&Number.isFinite(Number(saved)))loudness=Math.min(.6,Math.max(0,Number(saved)))}catch{}
   setEnabled(desired);setVolume(loudness);
   const state=()=>setPlaying(!audio.paused&&desired&&!video&&document.visibilityState!=='hidden');
   function sync(){
@@ -34,9 +37,9 @@ export default function BackgroundMusic({url=''}){
   return()=>{controls.current=null;stopObserving();document.removeEventListener('pointerdown',interact,true);document.removeEventListener('keydown',interact,true);document.removeEventListener('visibilitychange',sync);window.removeEventListener('storage',storage);mediaEvents.forEach(name=>audio.removeEventListener(name,state));engine.dispose()};
  },[admin,src]);
  if(admin||!src)return null;
- const label=!enabled?'Music off':videoActive?'Music paused':playing?'Music on':'Music ready';
- return <><audio ref={audioRef} src={src} loop preload="none" onError={()=>{setFailed(true);setPlaying(false)}} aria-hidden="true"/>{!failed&&<div className="background-music" role="group" aria-label="Background music controls">
-  <button type="button" aria-label={enabled?'Turn background music off':'Turn background music on'} aria-pressed={enabled} onClick={()=>controls.current?.toggle()} title="Background music"><Icon name={enabled?'volume':'volumeOff'}/><span>{label}</span></button>
-  <input type="range" min="0" max="0.6" step="0.02" value={volume} aria-label="Background music volume" aria-valuetext={`${Math.round(volume*100)} percent`} onChange={e=>controls.current?.volume(Number(e.target.value))}/>
+ const label=!enabled?t('Music off'):videoActive?t('Music paused'):playing?t('Music on'):t('Music ready');
+ return <><audio ref={audioRef} src={src} loop preload="none" onError={()=>{setFailed(true);setPlaying(false)}} aria-hidden="true"/>{!failed&&<div className="background-music" role="group" aria-label={t('Background music controls')}>
+  <button type="button" aria-label={enabled?t('Turn background music off'):t('Turn background music on')} aria-pressed={enabled} onClick={()=>controls.current?.toggle()} title={t('Background music')}><Icon name={enabled?'volume':'volumeOff'}/><span>{label}</span></button>
+  <input type="range" min="0" max="0.6" step="0.02" value={volume} aria-label={t('Background music volume')} aria-valuetext={t('{value} percent',{value:Math.round(volume*100)})} onChange={e=>controls.current?.volume(Number(e.target.value))}/>
  </div>}</>;
 }

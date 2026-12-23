@@ -1,5 +1,7 @@
 import {securityHeaders} from './lib/security-headers.js';
 const config = {
+  // Two root layouts (app/(en) and app/zh) need a global 404 page for unmatched URLs.
+  experimental: { globalNotFound: true },
   trailingSlash: true,
   poweredByHeader: false,
   // Admin pages get their own nonce CSP (which allows uploads to storage) from proxy.js. Browsers enforce every CSP header

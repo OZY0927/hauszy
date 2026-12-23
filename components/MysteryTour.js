@@ -32,10 +32,10 @@ function sectionMotion(page,scene){
   const positions=sections.map(({section,items})=>{
    const top=section.getBoundingClientRect().top;
    const entry=ease(1,.28,top/height);
-   const reveals=items.map(item=>ease(.98,.71,(top+item.offsetTop)/height));
+   const reveals=items.map(item=>ease(1.02,.82,(top+item.offsetTop)/height));
    return {section,items,entry,reveals};
   });
-  progress(scene,'--cover',positions[0].entry);
+  progress(scene,'--cover',positions[0]?.entry??0);
   for(const {section,items,entry,reveals} of positions){
    progress(section,'--entry',entry);
    items.forEach((item,i)=>progress(item,'--arrival',reveals[i]));
@@ -83,7 +83,7 @@ export default function MysteryTour({hero,rows,labels,enquiry,children}){
     const q=ease(.035,.96,p),come=ease(.68,.925,p),go=ease(.02,.335,p);
     const mobile=phone.matches;
     const x=mobile?50:72-46*q;
-    const y=mobile?66-(height<625?41:40)*q:50;
+    const y=mobile?66-40*q:height<520?54:50;
     const scale=1+.115*Math.sin(Math.PI*p)-(mobile?(height<625 ? .32 : .21)*q:0);
     const art=canvas.current.parentElement;
     art.style.left=x+'%';
@@ -137,7 +137,7 @@ export default function MysteryTour({hero,rows,labels,enquiry,children}){
     <section ref={overview} className={s.overview}>
      {hero.location&&<p className={s.address}>{hero.location}</p>}
      <h1 id="project-story-title" className={hero.name.length>34?s.long:hero.name.length>20?s.medium:undefined}>{hero.name}</h1>
-     {(hero.tenure||hero.type)&&<p className={s.kind}>{[hero.tenure,hero.type&&hero.tenure?hero.type.toLowerCase():hero.type].filter(Boolean).join(' ')}</p>}
+     {hero.kind&&<p className={s.kind}>{hero.kind}</p>}
      {hero.price&&<p className={s.price}>{hero.price}</p>}
     </section>
     {count>0&&<section ref={compare} className={s.compare} aria-label={labels.layouts}>

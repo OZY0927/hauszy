@@ -1,0 +1,1080 @@
+{
+ "Komtar": {
+  "coordinates": [
+   100.32981,
+   5.41458
+  ],
+  "match": "KOMTAR Tower, Tek Soon Street, KOMTAR",
+  "type": "building/yes",
+  "query": "Komtar",
+  "source": "nominatim"
+ },
+ "Times Square": {
+  "coordinates": [
+   100.3263,
+   5.41315
+  ],
+  "match": "Penang Times Square, Dato' Kramat Road, Central George Town",
+  "type": "highway/bus_stop",
+  "query": "Times Square, Jalan Dato Keramat",
+  "source": "nominatim"
+ },
+ "Stadium Bandaraya": {
+  "coordinates": [
+   100.31612,
+   5.41147
+  ],
+  "match": "Stadium Bandaraya, Perak Road, Dato Keramat",
+  "type": "highway/bus_stop",
+  "query": "Stadium Bandaraya, Jalan Dato Keramat",
+  "source": "nominatim"
+ },
+ "Han Chiang School": {
+  "coordinates": [
+   100.30541,
+   5.40685
+  ],
+  "match": "Han Chiang High School, Lim Lean Teng Road, Kampung Baru",
+  "type": "building/school",
+  "query": "Han Chiang School, Lim Lean Teng",
+  "source": "nominatim"
+ },
+ "Masjid Negeri": {
+  "coordinates": [
+   100.30163,
+   5.40677
+  ],
+  "match": "Penang State Mosque, Ayer Itam Road, Kampung Baru",
+  "type": "amenity/place_of_worship",
+  "query": "Masjid Negeri, Jalan Air Itam",
+  "source": "nominatim"
+ },
+ "Padang Tembak – Rifle Range": {
+  "coordinates": [
+   100.29212,
+   5.41048
+  ],
+  "match": "Rifle Range Road, Rifle Range Flats, Kampung Baru",
+  "type": "highway/tertiary",
+  "query": "Padang Tembak – Rifle Range, Rifle Range",
+  "source": "nominatim"
+ },
+ "Hye Keat": {
+  "coordinates": [
+   100.28144,
+   5.40762
+  ],
+  "match": "Lorong Khoo Hye Keat, Hye Keat Estate, Farlim",
+  "type": "highway/residential",
+  "query": "Hye Keat, Hye Keat Estate",
+  "source": "nominatim"
+ },
+ "Ayer Itam": {
+  "coordinates": [
+   100.28273,
+   5.40636
+  ],
+  "match": "Ayer Itam, North-East, George Town",
+  "type": "boundary/administrative",
+  "query": "Ayer Itam, Air Itam",
+  "source": "nominatim"
+ },
+ "Bandar Paya Terubong": {
+  "coordinates": [
+   100.2775,
+   5.37335
+  ],
+  "match": "Taman Paya Terubong, Paya Terubong, Bukit Jambul",
+  "type": "landuse/residential",
+  "query": "Bandar Paya Terubong, Paya Terubong",
+  "source": "nominatim"
+ },
+ "Pekan Paya Terubong": {
+  "coordinates": [
+   100.27483,
+   5.37895
+  ],
+  "match": "Pekan Paya Terubong, Paya Terubong Road, Taman Lau Geok Swee",
+  "type": "highway/bus_stop",
+  "query": "Pekan Paya Terubong, Paya Terubong",
+  "source": "nominatim"
+ },
+ "Tingkat Paya Terubong": {
+  "coordinates": [
+   100.27739,
+   5.37075
+  ],
+  "match": "Tingkat Paya Terubong 2 - 1, Tingkat Paya Terubong 2, Taman Terubong Jaya",
+  "type": "highway/bus_stop",
+  "query": "Tingkat Paya Terubong, Paya Terubong",
+  "source": "nominatim"
+ },
+ "Terubong Jaya": {
+  "coordinates": [
+   100.27557,
+   5.36732
+  ],
+  "match": "Tingkat Paya Terubong 4, Taman Terubong Jaya, Paya Terubong",
+  "type": "highway/residential",
+  "query": "Terubong Jaya, Paya Terubong",
+  "source": "nominatim"
+ },
+ "Majestic Heights": {
+  "coordinates": [
+   100.27431,
+   5.36293
+  ],
+  "match": "Majestic Heights, Paya Terubong, Bukit Jambul",
+  "type": "landuse/residential",
+  "query": "Majestic Heights, Paya Terubong",
+  "source": "nominatim"
+ },
+ "Pykett": {
+  "coordinates": [
+   100.32269,
+   5.42154
+  ],
+  "match": "Pykett Avenue, Dato Keramat, Central George Town",
+  "type": "highway/residential",
+  "query": "Pykett",
+  "source": "nominatim"
+ },
+ "Sultan Ahmad Shah": {
+  "coordinates": [
+   100.3215,
+   5.4268
+  ],
+  "source": "placed",
+  "note": "search matched Northam Road east end; placed mid Jalan Sultan Ahmad Shah, between Pykett and Kelawai",
+  "search": [
+   100.33703,
+   5.42128
+  ]
+ },
+ "Kelawai": {
+  "coordinates": [
+   100.3135,
+   5.4305
+  ],
+  "source": "placed",
+  "note": "search matched a bike dock beside Gurney Paragon; placed on Jalan Kelawai, Pulau Tikus",
+  "search": [
+   100.30915,
+   5.43575
+  ]
+ },
+ "Gurney Paragon": {
+  "coordinates": [
+   100.3106,
+   5.43457
+  ],
+  "match": "Gurney Paragon, Kelawei Road, Pulau Tikus",
+  "type": "highway/bus_stop",
+  "query": "Gurney Paragon",
+  "source": "nominatim"
+ },
+ "Gurney Drive": {
+  "coordinates": [
+   100.30778,
+   5.44003
+  ],
+  "match": "Gurney Drive, Pulau Tikus, Central George Town",
+  "type": "highway/primary",
+  "query": "Gurney Drive",
+  "source": "nominatim"
+ },
+ "Island Plaza": {
+  "coordinates": [
+   100.3058,
+   5.4478
+  ],
+  "source": "placed",
+  "note": "separated from the Tanjung Tokong stops it overlapped",
+  "search": [
+   100.30529,
+   5.45023
+  ]
+ },
+ "Seri Tanjung Pinang": {
+  "coordinates": [
+   100.3095,
+   5.4535
+  ],
+  "source": "placed",
+  "note": "separated from the Tanjung Tokong stops it overlapped",
+  "search": [
+   100.30757,
+   5.4504
+  ]
+ },
+ "Tanjung Tokong": {
+  "coordinates": [
+   100.304,
+   5.458
+  ],
+  "source": "placed",
+  "note": "district centroid; placed at the northern terminus",
+  "search": [
+   100.30562,
+   5.45099
+  ]
+ },
+ "Jalan Kampung Kolam": {
+  "coordinates": [
+   100.3338,
+   5.4166
+  ],
+  "source": "placed",
+  "note": "search matched a village on the mainland; placed on Kampung Kolam, George Town",
+  "search": [
+   100.48776,
+   5.34879
+  ]
+ },
+ "Chulia & Beach": {
+  "coordinates": [
+   100.3393,
+   5.4176
+  ],
+  "source": "placed",
+  "note": "Lebuh Chulia at Lebuh Pantai",
+  "search": [
+   100.33779,
+   5.41716
+  ]
+ },
+ "Chulia & Victoria": {
+  "coordinates": [
+   100.3418,
+   5.416
+  ],
+  "source": "placed",
+  "note": "Lebuh Chulia at Lebuh Victoria",
+  "search": [
+   100.34016,
+   5.41448
+  ]
+ },
+ "Pengkalan Raja Tun Uda Ferry Terminal": {
+  "coordinates": [
+   100.3443,
+   5.4138
+  ],
+  "source": "placed",
+  "note": "not found; placed at the Weld Quay ferry terminal"
+ },
+ "Swettenham Pier Cruise Terminal": {
+  "coordinates": [
+   100.34593,
+   5.41887
+  ],
+  "match": "Swettenham Pier Cruise Terminal, Weld Quay, Central George Town",
+  "type": "amenity/ferry_terminal",
+  "query": "Swettenham Pier Cruise Terminal",
+  "source": "nominatim"
+ },
+ "Penang Waterfront": {
+  "coordinates": [
+   100.31613,
+   5.37022
+  ],
+  "match": "Penang Waterfront Convention Centre, Jalan Pantai Sinaran, The Light Waterfront",
+  "type": "amenity/conference_centre",
+  "query": "Penang Waterfront, The Light Penang",
+  "source": "nominatim"
+ },
+ "Perai South": {
+  "coordinates": [
+   100.383,
+   5.372
+  ],
+  "source": "placed",
+  "note": "search matched a highway exit; placed in Perai between the bridge and Penang Sentral",
+  "search": [
+   100.40137,
+   5.37322
+  ]
+ },
+ "Perai North": {
+  "coordinates": [
+   100.378,
+   5.3835
+  ],
+  "source": "placed",
+  "note": "search matched a highway exit; placed in Perai between the bridge and Penang Sentral",
+  "search": [
+   100.40426,
+   5.3805
+  ]
+ },
+ "Butterworth Penang Sentral": {
+  "coordinates": [
+   100.36657,
+   5.39336
+  ],
+  "match": "Butterworth, Butterworth - Penang Sentral Pedestrian Bridge, Bagan Dalam",
+  "type": "railway/station",
+  "query": "Butterworth Penang Sentral, Penang Sentral",
+  "source": "nominatim"
+ },
+ "Chain Ferry": {
+  "coordinates": [
+   100.37581,
+   5.39968
+  ],
+  "match": "Chain Ferry Used Car, Jalan Chain Ferry, Bagan Dalam",
+  "type": "shop/car",
+  "query": "Chain Ferry, Jalan Chain Ferry",
+  "source": "nominatim"
+ },
+ "Sungai Nyiur": {
+  "coordinates": [
+   100.3925,
+   5.411
+  ],
+  "source": "placed",
+  "note": "search matched Juru; placed at Sungai Nyior, Butterworth",
+  "search": [
+   100.41622,
+   5.32532
+  ]
+ },
+ "Taman Kenanga": {
+  "coordinates": [
+   100.388,
+   5.444
+  ],
+  "source": "placed",
+  "note": "search matched a place in Bandar Baharu; placed beside Taman Merbau, Bagan Ajam",
+  "search": [
+   100.61082,
+   5.19255
+  ]
+ },
+ "Taman Bunga Raya": {
+  "coordinates": [
+   100.38528,
+   5.43711
+  ],
+  "match": "Taman Bunga Raya, Bagan Ajam, Butterworth",
+  "type": "place/neighbourhood",
+  "query": "Taman Bunga Raya, Butterworth",
+  "source": "nominatim"
+ },
+ "Taman Mawar": {
+  "coordinates": [
+   100.38398,
+   5.42519
+  ],
+  "match": "Taman Mawar, Bagan Jermal, Butterworth",
+  "type": "place/neighbourhood",
+  "query": "Taman Mawar, Butterworth",
+  "source": "nominatim"
+ },
+ "Raja Uda": {
+  "coordinates": [
+   100.37881,
+   5.4157
+  ],
+  "match": "Pusat Perniagaan Raja Uda, Bagan Jermal, Butterworth",
+  "type": "landuse/commercial",
+  "query": "Raja Uda",
+  "source": "nominatim"
+ },
+ "SJ Industrial Park": {
+  "coordinates": [
+   100.399,
+   5.403
+  ],
+  "source": "placed",
+  "note": "search returned Seberang Jaya centre; placed at the industrial park to its north",
+  "search": [
+   100.40246,
+   5.39495
+  ]
+ },
+ "Seberang Jaya": {
+  "coordinates": [
+   100.40246,
+   5.39495
+  ],
+  "match": "Seberang Jaya, Permatang Pauh, Central Seberang Perai District",
+  "type": "place/suburb",
+  "query": "Seberang Jaya",
+  "source": "nominatim"
+ },
+ "Taman Chai Leng": {
+  "coordinates": [
+   100.39308,
+   5.38711
+  ],
+  "match": "Chai Leng Park, Seberang Jaya, Permatang Pauh",
+  "type": "place/neighbourhood",
+  "query": "Taman Chai Leng, Perai",
+  "source": "nominatim"
+ },
+ "Taman Supreme": {
+  "coordinates": [
+   100.39469,
+   5.37802
+  ],
+  "match": "Jalan Perai Jaya 1, Taman Supreme, Seberang Jaya",
+  "type": "highway/unclassified",
+  "query": "Taman Supreme, Perai",
+  "source": "nominatim"
+ },
+ "Pauh Jaya": {
+  "coordinates": [
+   100.409,
+   5.376
+  ],
+  "source": "placed",
+  "note": "search matched a highway exit; placed at Pauh Jaya, between Taman Supreme and Bukit Tengah",
+  "search": [
+   100.406,
+   5.39509
+  ]
+ },
+ "Bukit Tengah": {
+  "coordinates": [
+   100.41973,
+   5.36853
+  ],
+  "match": "Bukit Tengah, Permatang Pauh, Central Seberang Perai District",
+  "type": "boundary/administrative",
+  "query": "Bukit Tengah",
+  "source": "nominatim"
+ },
+ "Bandar Perda": {
+  "coordinates": [
+   100.43607,
+   5.37049
+  ],
+  "match": "Bandar Perda, Penanti, Central Seberang Perai District",
+  "type": "landuse/residential",
+  "query": "Bandar Perda",
+  "source": "nominatim"
+ },
+ "Bukit Mertajam": {
+  "coordinates": [
+   100.44746,
+   5.36636
+  ],
+  "source": "placed",
+  "note": "town centroid; placed at the KTM station it interchanges with",
+  "search": [
+   100.46099,
+   5.36425
+  ]
+ },
+ "Taman Sai Gin Baru": {
+  "coordinates": [
+   100.45733,
+   5.36553
+  ],
+  "match": "Taman Sai Gin Baru, Taman Tan Sai Gin, Kampung Sungai Rambai",
+  "type": "highway/residential",
+  "query": "Taman Sai Gin Baru, Bukit Mertajam",
+  "source": "nominatim"
+ },
+ "Aston": {
+  "coordinates": [
+   100.46719,
+   5.36544
+  ],
+  "match": "Aston Village, Bukit Mertajam, Central Seberang Perai District",
+  "type": "place/hamlet",
+  "query": "Aston, Bukit Mertajam",
+  "source": "nominatim"
+ },
+ "Jalan Malu": {
+  "coordinates": [
+   100.473,
+   5.36
+  ],
+  "source": "placed",
+  "note": "search returned Bukit Mertajam town; placed between Aston and St. Anne",
+  "search": [
+   100.46099,
+   5.36425
+  ]
+ },
+ "St. Anne": {
+  "coordinates": [
+   100.47717,
+   5.3526
+  ],
+  "match": "Minor Basilica of St Anne, Jalan Kulim, Belmont",
+  "type": "amenity/place_of_worship",
+  "query": "St. Anne, Bukit Mertajam",
+  "source": "nominatim"
+ },
+ "Alma": {
+  "coordinates": [
+   100.479,
+   5.342
+  ],
+  "source": "placed",
+  "note": "suburb centroid overlapped Taman Desa Cahaya; placed at Alma, north of it",
+  "search": [
+   100.48147,
+   5.33341
+  ]
+ },
+ "Taman Desa Cahaya": {
+  "coordinates": [
+   100.48102,
+   5.33603
+  ],
+  "match": "Taman Desa Cahaya, Alma, Central Seberang Perai District",
+  "type": "place/neighbourhood",
+  "query": "Taman Desa Cahaya, Alma",
+  "source": "nominatim"
+ },
+ "Taman Sri Kijang": {
+  "coordinates": [
+   100.47657,
+   5.32132
+  ],
+  "match": "Taman Sri Kijang, Jalan Rozhan, Alma",
+  "type": "highway/bus_stop",
+  "query": "Taman Sri Kijang, Alma",
+  "source": "nominatim"
+ },
+ "Permatang Tinggi": {
+  "coordinates": [
+   100.47859,
+   5.29967
+  ],
+  "match": "Permatang Tinggi, Central Seberang Perai District, Seberang Perai",
+  "type": "place/suburb",
+  "query": "Permatang Tinggi",
+  "source": "nominatim"
+ },
+ "Taman Merbau": {
+  "coordinates": [
+   100.38492,
+   5.44157
+  ],
+  "match": "Taman Merbau, Bagan Ajam, Butterworth",
+  "type": "place/neighbourhood",
+  "query": "Taman Merbau, Butterworth",
+  "source": "nominatim"
+ },
+ "Taman Emas": {
+  "coordinates": [
+   100.386,
+   5.45
+  ],
+  "source": "placed",
+  "note": "search matched Teluk Kumbar; placed north of Taman Merbau, approximate",
+  "search": [
+   100.23653,
+   5.28556
+  ]
+ },
+ "Taman Meranti Indah": {
+  "coordinates": [
+   100.388,
+   5.459
+  ],
+  "source": "placed",
+  "note": "search matched Kedah; placed on the line towards Pengkalan TUDM, approximate",
+  "search": [
+   100.46986,
+   5.59861
+  ]
+ },
+ "Pengkalan TUDM": {
+  "coordinates": [
+   100.39,
+   5.468
+  ],
+  "source": "placed",
+  "note": "not found; placed at RMAF Butterworth, approximate"
+ },
+ "Taman Teluk Air Tawar": {
+  "coordinates": [
+   100.38327,
+   5.49567
+  ],
+  "match": "Lorong Teluk Air Tawar Indah 5/2, Taman Air Tawar Indah, Bagan Belat",
+  "type": "highway/residential",
+  "query": "Taman Teluk Air Tawar, Teluk Air Tawar",
+  "source": "nominatim"
+ },
+ "Taman Teluk Permai": {
+  "coordinates": [
+   100.395,
+   5.501
+  ],
+  "source": "placed",
+  "note": "placed east of Teluk Air Tawar towards Kepala Batas, approximate",
+  "search": [
+   100.38374,
+   5.48132
+  ]
+ },
+ "Kampung Benggali": {
+  "coordinates": [
+   100.404,
+   5.506
+  ],
+  "source": "placed",
+  "note": "search matched Butterworth; placed on the line towards Kepala Batas, approximate",
+  "search": [
+   100.37407,
+   5.4097
+  ]
+ },
+ "Taman Air Tawar Indah": {
+  "coordinates": [
+   100.412,
+   5.51
+  ],
+  "source": "placed",
+  "note": "placed on the line towards Kepala Batas, approximate",
+  "search": [
+   100.3831,
+   5.49293
+  ]
+ },
+ "Kepala Batas Barat": {
+  "coordinates": [
+   100.42,
+   5.515
+  ],
+  "source": "placed",
+  "note": "town centroid; placed west of Kepala Batas, approximate",
+  "search": [
+   100.42553,
+   5.51676
+  ]
+ },
+ "Kepala Batas Timur": {
+  "coordinates": [
+   100.433,
+   5.517
+  ],
+  "source": "placed",
+  "note": "town centroid; placed east of Kepala Batas, approximate",
+  "search": [
+   100.42553,
+   5.51676
+  ]
+ },
+ "Sungai Pinang": {
+  "coordinates": [
+   100.31734,
+   5.4086
+  ],
+  "match": "Sungai Pinang Road, Dato Keramat, Central George Town",
+  "type": "highway/secondary",
+  "query": "Sungai Pinang, Jalan Sungai Pinang",
+  "source": "nominatim"
+ },
+ "UiTM Permatang Pauh": {
+  "coordinates": [
+   100.4193,
+   5.38218
+  ],
+  "match": "UiTM Permatang Pauh, Jalan Permatang Pauh, Bukit Tengah",
+  "type": "highway/bus_stop",
+  "query": "UiTM Permatang Pauh, Permatang Pauh",
+  "source": "nominatim"
+ },
+ "Politeknik Seberang Perai": {
+  "coordinates": [
+   100.42543,
+   5.37377
+  ],
+  "match": "Politeknik Seberang Perai, Jalan Permatang Pauh, Bukit Tengah",
+  "type": "amenity/college",
+  "query": "Politeknik Seberang Perai, Permatang Pauh",
+  "source": "nominatim"
+ },
+ "Taman Pauh": {
+  "coordinates": [
+   100.42127,
+   5.37586
+  ],
+  "match": "Taman Pauh Indah, Jalan Permatang Pauh, Bukit Tengah",
+  "type": "highway/bus_stop",
+  "query": "Taman Pauh, Permatang Pauh",
+  "source": "nominatim"
+ },
+ "Perda Utama": {
+  "coordinates": [
+   100.43958,
+   5.37134
+  ],
+  "match": "Perda Utama, Jalan Perda Utama, Bandar Perda",
+  "type": "highway/bus_stop",
+  "query": "Perda Utama, Bandar Perda",
+  "source": "nominatim"
+ },
+ "Taman Limau Manis": {
+  "coordinates": [
+   100.43593,
+   5.35161
+  ],
+  "match": "Taman Limau Manis, Juru, Central Seberang Perai District",
+  "type": "place/neighbourhood",
+  "query": "Taman Limau Manis",
+  "source": "nominatim"
+ },
+ "Bukit Minyak": {
+  "coordinates": [
+   100.4445,
+   5.30837
+  ],
+  "match": "Bukit Minyak, Central Seberang Perai District, Seberang Perai",
+  "type": "boundary/administrative",
+  "query": "Bukit Minyak",
+  "source": "nominatim"
+ },
+ "Asas Murni": {
+  "coordinates": [
+   100.46352,
+   5.31429
+  ],
+  "match": "Jalan Bukit Minyak, Kawasan Perniagaan Asas Murni, Bukit Minyak",
+  "type": "highway/unclassified",
+  "query": "Asas Murni, Bukit Minyak",
+  "source": "nominatim"
+ },
+ "Simpang Ampat": {
+  "coordinates": [
+   100.4808,
+   5.28599
+  ],
+  "match": "Simpang Ampat, Solok Nuri 3, Taman Seri Tasek",
+  "type": "railway/stop",
+  "query": "Simpang Ampat",
+  "source": "nominatim"
+ },
+ "Bukit Tambun": {
+  "coordinates": [
+   100.45901,
+   5.26851
+  ],
+  "match": "Bukit Tambun, Simpang Ampat, South Seberang Perai District",
+  "type": "boundary/administrative",
+  "query": "Bukit Tambun",
+  "source": "nominatim"
+ },
+ "Batu Kawan Stadium": {
+  "coordinates": [
+   100.43635,
+   5.26148
+  ],
+  "match": "Penang State Stadium, Jalan Batu Kawan, Batu Kawan",
+  "type": "leisure/stadium",
+  "query": "Batu Kawan Stadium",
+  "source": "nominatim"
+ },
+ "Design Village": {
+  "coordinates": [
+   100.43647,
+   5.24367
+  ],
+  "match": "Design Village, 733, Bandar Cassia",
+  "type": "landuse/retail",
+  "query": "Design Village, Batu Kawan",
+  "source": "nominatim"
+ },
+ "Batu Kawan Industrial Park": {
+  "coordinates": [
+   100.4299,
+   5.22208
+  ],
+  "match": "TF-AMD Batu Kawan, Persiaran Cassia Selatan 8, Batu Kawan Industrial Park (BKIP)",
+  "type": "building/industrial",
+  "query": "Batu Kawan Industrial Park, Batu Kawan",
+  "source": "nominatim"
+ },
+ "Byram Industrial Park": {
+  "coordinates": [
+   100.44512,
+   5.17714
+  ],
+  "match": "Jalan Byram, Taman Seri Bistari, South Seberang Perai District",
+  "type": "highway/tertiary",
+  "query": "Byram",
+  "source": "nominatim"
+ },
+ "Nibong Tebal": {
+  "coordinates": [
+   100.47852,
+   5.1701
+  ],
+  "match": "Nibong Tebal, South Seberang Perai District, Seberang Perai",
+  "type": "place/suburb",
+  "query": "Nibong Tebal",
+  "source": "nominatim"
+ },
+ "Transkrian": {
+  "coordinates": [
+   100.488,
+   5.156
+  ],
+  "source": "placed",
+  "note": "shared a point with USM Kejuruteraan; placed on Jalan Transkrian",
+  "search": [
+   100.49547,
+   5.14867
+  ]
+ },
+ "USM Kejuruteraan": {
+  "coordinates": [
+   100.49547,
+   5.14867
+  ],
+  "match": "University of Science, Malaysia Engineering Campus, Jalan Transkrian",
+  "type": "amenity/university",
+  "query": "USM Kejuruteraan, Nibong Tebal",
+  "source": "nominatim"
+ },
+ "Taman Machang Bubuk": {
+  "coordinates": [
+   100.50407,
+   5.33451
+  ],
+  "match": "Taman Machang Bubok, Machang Bubok, Bukit Mertajam",
+  "type": "place/neighbourhood",
+  "query": "Taman Machang Bubuk, Machang Bubok",
+  "source": "nominatim"
+ },
+ "Taman Seroja": {
+  "coordinates": [
+   100.53,
+   5.35
+  ],
+  "source": "placed",
+  "note": "search matched Parit Buntar; placed between Machang Bubok and Kulim, approximate",
+  "search": [
+   100.48599,
+   5.10076
+  ]
+ },
+ "Kulim": {
+  "coordinates": [
+   100.61721,
+   5.37071
+  ],
+  "match": "Kulim, Kedah, Malaysia",
+  "type": "boundary/administrative",
+  "query": "Kulim",
+  "source": "nominatim"
+ },
+ "Kulim Industrial Park": {
+  "coordinates": [
+   100.57088,
+   5.43127
+  ],
+  "match": "Kulim Hi-Tech Park (Phase 3), Local Authority Kulim Hi-Tech Industrial Park, Kulim",
+  "type": "landuse/industrial",
+  "query": "Kulim Industrial Park, Kulim Hi-Tech Park",
+  "source": "nominatim"
+ },
+ "Mutiara: Silicon Island": {
+  "coordinates": [
+   100.26639,
+   5.26501
+  ],
+  "match": "Silicon Island, George Town, Penang",
+  "type": "boundary/administrative",
+  "query": "Silicon Island",
+  "source": "nominatim"
+ },
+ "Mutiara: Permatang Damar Laut": {
+  "coordinates": [
+   100.26992,
+   5.27698
+  ],
+  "match": "Permatang Damar Laut, George Town, Penang",
+  "type": "place/village",
+  "query": "Permatang Damar Laut",
+  "source": "nominatim"
+ },
+ "Mutiara: Penang International Airport": {
+  "coordinates": [
+   100.27479,
+   5.29673
+  ],
+  "match": "Penang International Airport, Hilir Sungai Keluang 3, Bayan Lepas Free Industrial Zone",
+  "type": "aeroway/aerodrome",
+  "query": "Penang International Airport",
+  "source": "nominatim"
+ },
+ "Mutiara: Sungai Tiram": {
+  "coordinates": [
+   100.27613,
+   5.30217
+  ],
+  "match": "Sungai Tiram, Jalan Bayan Lepas, Bayan Lepas",
+  "type": "highway/bus_stop",
+  "query": "Sungai Tiram, Bayan Lepas",
+  "source": "nominatim"
+ },
+ "Mutiara: FIZ South": {
+  "coordinates": [
+   100.29111,
+   5.30515
+  ],
+  "match": "FIZ Police Service Centre, Hilir Sungai Keluang 1, Bayan Lepas Free Industrial Zone",
+  "type": "amenity/police",
+  "query": "FIZ South, Bayan Lepas Free Industrial Zone",
+  "source": "nominatim"
+ },
+ "Mutiara: FIZ North": {
+  "coordinates": [
+   100.29523,
+   5.31944
+  ],
+  "match": "Bayan Lepas Free Industrial Zone, Bayan Lepas, South-West",
+  "type": "landuse/industrial",
+  "query": "Bayan Lepas Free Industrial Zone",
+  "source": "nominatim"
+ },
+ "Mutiara: Jalan Tengah": {
+  "coordinates": [
+   100.28673,
+   5.31928
+  ],
+  "match": "Jalan Tengah, Bayan Lepas, South-West",
+  "type": "highway/primary",
+  "query": "Jalan Tengah, Bayan Baru",
+  "source": "nominatim"
+ },
+ "Mutiara: SPICE": {
+  "coordinates": [
+   100.28074,
+   5.33068
+  ],
+  "match": "SPICE, Jalan Tun Dr Awang, Bayan Lepas",
+  "type": "highway/bus_stop",
+  "query": "SPICE",
+  "source": "nominatim"
+ },
+ "Mutiara: Bukit Jambul": {
+  "coordinates": [
+   100.27958,
+   5.36655
+  ],
+  "match": "Bukit Jambul, North-East, George Town",
+  "type": "boundary/administrative",
+  "query": "Bukit Jambul",
+  "source": "nominatim"
+ },
+ "Mutiara: Sungai Nibong": {
+  "coordinates": [
+   100.30054,
+   5.33647
+  ],
+  "match": "Sungai Nibong, South-West, George Town",
+  "type": "boundary/yes",
+  "query": "Sungai Nibong",
+  "source": "nominatim"
+ },
+ "Mutiara: Sungai Dua": {
+  "coordinates": [
+   100.30295,
+   5.35311
+  ],
+  "match": "Jalan Sungai Dua, Bukit Jambul, North-East",
+  "type": "highway/primary",
+  "query": "Sungai Dua, Gelugor",
+  "source": "nominatim"
+ },
+ "Mutiara: Batu Uban": {
+  "coordinates": [
+   100.30832,
+   5.35171
+  ],
+  "match": "Batu Uban, North-East, George Town",
+  "type": "place/suburb",
+  "query": "Batu Uban",
+  "source": "nominatim"
+ },
+ "Mutiara: Jalan Universiti": {
+  "coordinates": [
+   100.30372,
+   5.35679
+  ],
+  "match": "C18 Pejabat Pos Universiti Sains Malaysia, Jalan Universiti, Gelugor",
+  "type": "amenity/post_office",
+  "query": "Jalan Universiti, Universiti Sains Malaysia",
+  "source": "nominatim"
+ },
+ "Mutiara: Gelugor": {
+  "coordinates": [
+   100.30999,
+   5.36836
+  ],
+  "match": "Gelugor, North-East, George Town",
+  "type": "place/suburb",
+  "query": "Gelugor",
+  "source": "nominatim"
+ },
+ "Mutiara: Penang Waterfront": {
+  "coordinates": [
+   100.31613,
+   5.37022
+  ],
+  "match": "Penang Waterfront Convention Centre, Jalan Pantai Sinaran, The Light Waterfront",
+  "type": "amenity/conference_centre",
+  "query": "Penang Waterfront, The Light Penang",
+  "source": "nominatim"
+ },
+ "Mutiara: East Jelutong": {
+  "coordinates": [
+   100.31099,
+   5.39553
+  ],
+  "match": "Taman Koperasi Jelutong, Batu Lanchang, North-East",
+  "type": "landuse/residential",
+  "query": "East Jelutong, Jelutong",
+  "source": "nominatim"
+ },
+ "Mutiara: Sungai Pinang": {
+  "coordinates": [
+   100.31734,
+   5.4086
+  ],
+  "match": "Sungai Pinang Road, Dato Keramat, Central George Town",
+  "type": "highway/secondary",
+  "query": "Sungai Pinang, Jalan Sungai Pinang",
+  "source": "nominatim"
+ },
+ "Mutiara: Bandar Sri Pinang": {
+  "coordinates": [
+   100.32766,
+   5.39761
+  ],
+  "match": "Sri Pinang City, Pinang River, Central George Town",
+  "type": "landuse/residential",
+  "query": "Bandar Sri Pinang",
+  "source": "nominatim"
+ },
+ "Mutiara: Macallum": {
+  "coordinates": [
+   100.33398,
+   5.40659
+  ],
+  "match": "Lintang Macallum 1, Macallum Street Ghaut, Central George Town",
+  "type": "highway/unclassified",
+  "query": "Macallum, Gat Lebuh Macallum",
+  "source": "nominatim"
+ },
+ "Mutiara: Komtar": {
+  "coordinates": [
+   100.32981,
+   5.41458
+  ],
+  "match": "KOMTAR Tower, Tek Soon Street, KOMTAR",
+  "type": "building/yes",
+  "query": "Komtar",
+  "source": "nominatim"
+ }
+}

@@ -6,7 +6,7 @@
   letter-spacing:-.045em;
 }
 
-.projects-page .all-projects-heading h1,.all-projects-heading h1,.calculator-shell>h1,.policy-page>h1,.property-missing>h1,.tools-studio .tools-intro>h1{
+.projects-page .all-projects-heading .listing-slogan,.all-projects-heading .listing-slogan,.calculator-shell>h1,.policy-page>h1,.property-missing>h1,.tools-studio .tools-intro>.tools-slogan{
   font-size:var(--text-page);
   line-height:1.15;
   letter-spacing:-.035em;

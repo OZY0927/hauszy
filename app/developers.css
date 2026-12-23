@@ -1,0 +1,251 @@
+/* Developer directory and developer pages (components/pages/DevelopersPage.js, DeveloperPage.js; motion in
+   components/DeveloperMotion.js). An editorial, studio-style treatment in Hauszy's warm palette: a dark grainy canvas,
+   oversized uppercase names, small indexed labels in a four-column grid, a drifting sand-coloured light, image strips
+   and a logo preview on the list, ruled award rows and full-width project panels that stack as they scroll.
+   Content is fully visible without JS; reduced motion and narrow screens keep everything still. */
+.dv-shell{
+ --dv-bg:#16110e;--dv-ink:#f6eee3;--dv-dim:color-mix(in srgb,var(--dv-ink) 58%,var(--dv-bg));--dv-line:color-mix(in srgb,var(--dv-ink) 16%,transparent);
+ --dv-accent:var(--secondary);--dv-pad:clamp(20px,4vw,56px);--dv-ease:cubic-bezier(.22,1,.36,1);
+ position:relative;isolation:isolate;overflow:clip;background:var(--dv-bg);color:var(--dv-ink);max-width:none;margin:-100px 0 0;padding:100px 0 0}
+/* Over the dark hero the unscrolled site header is see-through with light links, as on the home page (see
+   app/home-redesign.css for why the blur is .01px rather than none). Once scrolled it returns to the paper pill. */
+body:has(.dv-shell)>header.hz-header:not(.is-scrolled){background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:blur(.01px);backdrop-filter:blur(.01px)}
+body:has(.dv-shell)>header.hz-header:not(.is-scrolled) :is(.hz-primary>.hz-nav-link,.hz-tools>summary,.hz-menu-button,.hz-brand,.hz-compact-logo,.hz-lang){color:var(--paper);text-shadow:0 1px 10px color-mix(in srgb,var(--ink) 40%,transparent)}
+/* The hero is a <header>: undo the site-wide header element sizing. */
+.dv-shell>header.dv-hero{height:auto;max-width:none;margin:0;border:0;justify-content:normal}
+.dv-shell ::selection{background:var(--dv-accent);color:var(--dv-bg)}
+.dv-shell p{color:inherit}
+.dv-shell :focus-visible{outline-color:var(--dv-accent)}
+.dv-label{display:block;margin:0;font-size:.75rem;font-weight:700;line-height:1.35;letter-spacing:.06em;text-transform:uppercase;color:inherit}
+
+/* Film grain over the whole page (an SVG noise tile that jitters a few pixels at a time). */
+.dv-grain{position:absolute;inset:-60px;z-index:5;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+ animation:dv-grain 1s steps(6) infinite}
+@keyframes dv-grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-14px,9px)}40%{transform:translate(11px,-17px)}60%{transform:translate(-7px,15px)}80%{transform:translate(16px,4px)}}
+
+/* Hero: labels on a four-column grid, the oversized title, and a soft beam of light drifting behind it. */
+.dv-hero{position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:28px;min-height:calc(100svh - 100px);padding:28px var(--dv-pad) 36px}
+.dv-hero:before{content:'';position:absolute;z-index:-1;inset:-20% -10%;pointer-events:none;
+ background:radial-gradient(38% 60% at 30% 40%,color-mix(in srgb,var(--dv-accent) 42%,transparent),transparent 70%),radial-gradient(30% 45% at 75% 70%,color-mix(in srgb,var(--primary) 50%,transparent),transparent 70%);
+ filter:blur(30px);opacity:.55;animation:dv-beam 18s ease-in-out infinite alternate}
+@keyframes dv-beam{to{transform:translate3d(6%,-4%,0) rotate(8deg) scale(1.08)}}
+.dv-hero-meta,.dv-section-head{display:grid;grid-template-columns:1fr 1fr 2fr;gap:20px;align-items:start}
+.dv-hero-note{max-width:34ch;color:var(--dv-dim)}
+.dv-display{align-self:center;margin:0;font-family:var(--font-site);font-weight:800;text-transform:uppercase;letter-spacing:-.065em;line-height:.8;overflow-wrap:normal;
+ font-size:clamp(3rem,calc(128vw / var(--chars,8)),19rem);color:var(--dv-ink);filter:blur(0);
+ animation:dv-title-in 1.3s var(--dv-ease) both}
+@keyframes dv-title-in{from{opacity:0;filter:blur(18px);transform:translateY(.12em) scaleY(1.25);transform-origin:bottom}}
+/* On phones the title and logo are simply there (like the scramble, see DeveloperMotion): fading them in from
+   transparent holds back the moment the page's main content counts as shown. */
+@media(max-width:850px){.dv-display,.dv-profile-logo{animation:none}}
+.dv-motion .dv-display:not(.is-settled){text-shadow:.04em 0 color-mix(in srgb,var(--primary) 70%,transparent),-.03em 0 color-mix(in srgb,var(--dv-accent) 60%,transparent)}
+.dv-hero-foot{display:grid;grid-template-columns:2fr 2fr;gap:20px;align-items:end}
+.dv-hero-foot>p{max-width:46ch;margin:0;font-size:clamp(1.05rem,.9rem + .6vw,1.45rem);line-height:1.35;font-weight:500}
+.dv-counts{display:flex;flex-wrap:wrap;gap:clamp(20px,4vw,64px);margin:0}
+.dv-counts>div{display:grid;gap:6px}
+.dv-counts dt{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dv-dim)}
+.dv-counts dd{margin:0;text-align:left;font-size:clamp(2.2rem,1.5rem + 3vw,4.5rem);font-weight:800;line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.dv-scroll-cue{position:absolute;right:var(--dv-pad);top:calc(50% + 2em);writing-mode:vertical-rl;color:var(--dv-dim);animation:dv-cue 2.4s ease-in-out infinite}
+@keyframes dv-cue{50%{opacity:.25;transform:translateY(4px)}}
+.dv-back{display:inline-flex;align-items:center;gap:8px;width:max-content;transition:color .2s}.dv-back:hover{color:var(--dv-accent)}
+.dv-back .icon{width:14px;height:14px;transition:transform .3s var(--dv-ease)}.dv-back:hover .icon{transform:translateX(-4px)}
+
+/* Sections: an index label, a name and a short note on the same grid as the hero, over a thin rule. */
+.dv-section{position:relative;padding:clamp(56px,8vw,120px) var(--dv-pad) 0}
+.dv-section-head{padding-top:14px;border-top:1px solid var(--dv-line);margin-bottom:clamp(28px,4vw,56px)}
+.dv-section-head p{color:var(--dv-dim);max-width:44ch}
+.dv-empty{padding:60px 0;font-size:var(--text-body);color:var(--dv-dim)}
+
+/* Directory rows: index, oversized name that rolls to a copy on hover, and an arrow. */
+.dv-list{margin:0;padding:0;list-style:none;border-bottom:1px solid var(--dv-line)}
+.dv-row{border-top:1px solid var(--dv-line)}
+.dv-row-link{position:relative;display:grid;grid-template-columns:1fr 4fr auto;gap:20px;align-items:center;padding:clamp(18px,2.2vw,30px) 0;isolation:isolate}
+.dv-row-link:before{content:'';position:absolute;inset:0 calc(var(--dv-pad)*-1);z-index:-1;background:var(--dv-ink);transform:scaleY(0);transform-origin:bottom;transition:transform .55s var(--dv-ease)}
+.dv-row-index{color:var(--dv-dim);transition:color .3s}
+.dv-row-name{position:relative;display:block;overflow:hidden;font-size:clamp(2rem,1rem + 4.6vw,6.5rem);font-weight:800;line-height:.95;letter-spacing:-.055em;text-transform:uppercase;padding-bottom:.04em}
+.dv-row-name-text{display:block;transition:transform .6s var(--dv-ease)}
+.dv-row-name-ghost{position:absolute;inset:0;transform:translateY(105%);color:var(--primary)}
+.dv-row-meta{display:flex;align-items:center;gap:clamp(16px,2.5vw,40px);transition:color .3s}
+.dv-row-arrow{display:grid;place-items:center;width:52px;height:52px;border:1px solid var(--dv-line);border-radius:50%;transition:transform .5s var(--dv-ease),background .3s,border-color .3s,color .3s}
+.dv-row-arrow .icon{width:20px;height:20px}
+@media(hover:hover){
+ .dv-row-link:hover:before,.dv-row-link:focus-visible:before{transform:scaleY(1)}
+ .dv-row-link:hover,.dv-row-link:focus-visible{color:var(--dv-bg)}
+ .dv-row-link:hover .dv-row-index{color:color-mix(in srgb,var(--dv-bg) 60%,var(--dv-ink))}
+ .dv-row-link:hover .dv-row-name-text{transform:translateY(-105%)}
+ .dv-row-link:hover .dv-row-name-ghost{transform:none}
+ .dv-row-link:hover .dv-row-arrow{background:var(--primary);border-color:var(--primary);color:#fff;transform:rotate(45deg)}
+}
+/* While one developer is hovered, the other rows fade back so the hovered row and the preview stand out. */
+@media(hover:hover){
+ .dv-row-link{transition:opacity .4s var(--dv-ease)}
+ .dv-list:has(.dv-row-link:hover) .dv-row-link:not(:hover){opacity:.35}
+}
+/* The logo preview: a portrait card (22:28, about a fifth of the page wide, shorter on squat screens) fixed in the middle
+   of the screen above the list, with no border or shadow. components/developer-preview.js draws it on the canvas with an
+   ink-blot reveal; the image is the plain version, faded in for reduced motion or a logo WebGL can't use. */
+.dv-cursor-preview{position:fixed;left:50%;top:50%;z-index:4;width:min(22vw,calc(64vh * 22 / 28));aspect-ratio:22/28;transform:translate(-50%,-50%);pointer-events:none}
+.dv-cursor-preview canvas{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
+.dv-cursor-preview img{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;padding:14%;object-fit:contain;background:var(--secondary);opacity:0;transition:opacity .2s}
+.dv-cursor-preview.is-plain img{opacity:1}
+.dv-cursor-preview img:not([src]){display:none}
+/* Reduced motion keeps this one 200ms fade (the site-wide reduced-motion rule would otherwise make it instant). */
+@media(prefers-reduced-motion:reduce){.dv-cursor-preview img{transition-duration:.2s !important}}
+
+/* Scroll reveals (only for rows that start below the fold; see DeveloperMotion). */
+.dv-pending{opacity:0;transform:translateY(40px);transition:opacity .8s var(--dv-ease) var(--dv-delay,0ms),transform 1s var(--dv-ease) var(--dv-delay,0ms)}
+.dv-pending.is-in{opacity:1;transform:none}
+
+/* Developer page hero: back link, logo, the name sized to its length, and the headline figures. */
+.dv-profile-hero{display:flex;flex-direction:column;align-items:stretch}
+.dv-profile-hero>.dv-profile-logo{margin-top:auto}
+.dv-profile-hero>.dv-profile-logo+.dv-profile-name{margin-top:0}
+/* The logo sits in the largest square that fits inside the circle (side = diameter / √2, a 70% square, 15% in from each side), so
+   square logos keep their corners inside the curve; anything left over is clipped to the circle. */
+.dv-profile-logo{--dv-logo:clamp(72px,8vw,112px);position:relative;align-self:flex-start;display:block;width:var(--dv-logo);height:var(--dv-logo);flex:none;overflow:hidden;border-radius:50%;background:var(--dv-ink);animation:dv-title-in 1s var(--dv-ease) .1s both}
+.dv-profile-logo img{position:absolute;inset:calc(var(--dv-logo)*.15);display:block;width:calc(var(--dv-logo)*.7);height:calc(var(--dv-logo)*.7);object-fit:contain}
+.dv-profile-name{margin-top:auto;align-self:stretch;text-wrap:balance}
+.dv-profile-counts{padding-top:20px;border-top:1px solid var(--dv-line)}
+/* All three values (year, headquarters, project count) share one size, small enough for a place name. */
+.dv-profile-counts{align-items:start}
+.dv-profile-counts dd{font-size:clamp(1.5rem,1rem + 1.8vw,2.75rem);letter-spacing:-.035em;line-height:1.05}
+.dv-count-place dd{max-width:18ch}
+
+/* About: the introduction as large type, lit word by word while it scrolls through the screen. */
+.dv-about-text{display:grid;gap:.8em;max-width:28ch;margin-left:25%;font-size:clamp(1.6rem,1rem + 2.6vw,3.6rem);font-weight:600;line-height:1.08;letter-spacing:-.035em}
+.dv-about-text p{margin:0;line-height:inherit}
+.dv-about-text[lang]:not([lang^=en]){letter-spacing:0;line-height:1.3}
+.dv-about-text.is-lighting .dv-lit{opacity:.16;transition:opacity .35s}
+.dv-about-text.is-lighting .dv-lit.is-on{opacity:1}
+
+
+/* Company history: the first paragraph as a large statement, the rest in two narrow columns beneath it. */
+.dv-history-text{margin-left:25%;display:grid;gap:clamp(28px,4vw,56px)}
+.dv-shell .dv-history-lead{margin:0;max-width:24ch;font-size:clamp(1.6rem,1rem + 2.4vw,3.4rem);font-weight:600;line-height:1.06;letter-spacing:-.035em}
+.dv-history-rest{columns:2 18rem;column-gap:clamp(24px,3vw,48px)}
+.dv-shell .dv-history-rest p{margin:0 0 1.1em;break-inside:avoid;font-size:var(--text-body);line-height:1.65;color:var(--dv-dim)}
+.dv-history-text[lang]:not([lang^=en]) .dv-history-lead{letter-spacing:0;line-height:1.3}
+
+/* Founders and key management, laid out like a studio team page: a huge faint word and a drifting light behind a
+   three-column grid of names with their roles. */
+.dv-people{isolation:isolate}
+.dv-people:before{content:'';position:absolute;z-index:-1;inset:10% -10% -10%;pointer-events:none;background:radial-gradient(35% 50% at 70% 55%,color-mix(in srgb,var(--dv-accent) 30%,transparent),transparent 70%);filter:blur(40px);opacity:.5}
+.dv-people-word{position:absolute;z-index:-1;left:var(--dv-pad);right:var(--dv-pad);top:calc(clamp(56px,8vw,120px) + 70px);font-size:clamp(4rem,19vw,22rem);font-weight:800;line-height:.8;letter-spacing:-.07em;text-transform:uppercase;white-space:nowrap;overflow:hidden;color:color-mix(in srgb,var(--dv-ink) 5%,transparent);pointer-events:none}
+.dv-people-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(32px,4vw,64px) clamp(16px,2vw,32px);margin:0;padding:clamp(40px,8vw,140px) 0 0;list-style:none}
+.dv-people-grid li{display:grid;gap:10px;align-content:start;padding-top:14px;border-top:1px solid var(--dv-line)}
+.dv-people-index{color:var(--dv-dim)}
+.dv-people-name{font-size:clamp(1.5rem,1rem + 1.6vw,2.75rem);font-weight:800;line-height:.95;letter-spacing:-.045em;text-transform:uppercase;overflow-wrap:anywhere;transition:color .3s}
+.dv-people-role{color:var(--dv-accent)}
+.dv-people-grid li:hover .dv-people-name{color:var(--dv-accent)}
+
+/* Awards: ruled rows; each one fills with the light colour on hover. */
+
+/* Projects: full-width panels that pin under the header and stack as the next one scrolls over them. */
+.dv-panels{margin:0 calc(var(--dv-pad)*-1);padding:0;list-style:none}
+.dv-panel{position:sticky;top:100px;height:calc(100svh - 100px);min-height:520px;overflow:hidden;background:#000;border-top:1px solid var(--dv-line)}
+.dv-panel-link{position:relative;isolation:isolate;display:grid;grid-template-rows:auto 1fr auto;height:100%;padding:24px var(--dv-pad) 22px;color:#fff}
+.dv-panel-image{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.4s var(--dv-ease)}
+.dv-panel-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgb(0 0 0/.55),rgb(0 0 0/.05) 35%,rgb(0 0 0/.1) 70%,rgb(0 0 0/.7))}
+.dv-panel-link:hover .dv-panel-image{transform:scale(1)}
+.dv-panel-index{color:rgb(255 255 255/.8)}
+.dv-panel-name{align-self:start;font-size:clamp(2.75rem,1rem + 8vw,11rem);font-weight:800;line-height:.86;letter-spacing:-.06em;text-transform:uppercase;overflow-wrap:anywhere;text-shadow:0 2px 40px rgb(0 0 0/.25)}
+.dv-panel-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:20px;align-items:end;padding-top:14px;border-top:1px solid rgb(255 255 255/.35);font-size:var(--text-small);font-weight:600}
+.dv-panel-meta>span{display:grid;gap:4px;min-width:0}
+.dv-panel-meta .dv-label{color:rgb(255 255 255/.7)}
+.dv-panel-cta{display:inline-flex!important;grid-auto-flow:column;align-items:center;gap:8px!important;padding:12px 18px;border-radius:99px;background:#fff;color:var(--dv-bg);font-weight:700;white-space:nowrap;transition:background .3s,color .3s}
+.dv-panel-cta .icon{width:16px;height:16px;transition:transform .4s var(--dv-ease)}
+.dv-panel-link:hover .dv-panel-cta{background:var(--primary);color:#fff}.dv-panel-link:hover .dv-panel-cta .icon{transform:rotate(45deg)}
+@supports (animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference) and (min-width:851px){
+  .dv-panel-name{animation:dv-panel-name linear both;animation-timeline:view();animation-range:entry 10% cover 45%}
+  @keyframes dv-panel-name{from{opacity:0;transform:translateY(30%);filter:blur(10px)}}
+ }
+}
+
+/* Track record: earlier developments in a staggered three-column grid. Photos start in monochrome and come into colour,
+   slightly enlarged, on hover; a project without a photo shows its year in outline instead. */
+.dv-track-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3vw,48px) clamp(16px,2vw,32px);margin:0;padding:0;list-style:none}
+.dv-track-item:nth-child(3n+2){margin-top:clamp(40px,6vw,96px)}
+.dv-track-item:nth-child(3n){margin-top:clamp(20px,3vw,48px)}
+.dv-track-item figure{margin:0;display:grid;gap:14px}
+.dv-track-photo{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;border-radius:4px;background:color-mix(in srgb,var(--dv-ink) 6%,var(--dv-bg))}
+.dv-track-photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.08) brightness(.86);transform:scale(1.04);transition:filter .7s var(--dv-ease),transform 1.1s var(--dv-ease)}
+.dv-track-item:hover .dv-track-photo img{filter:none;transform:none}
+.dv-track-blank{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(3rem,2rem + 5vw,7rem);font-weight:800;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--dv-ink) 35%,transparent)}
+.dv-track-item figcaption{display:grid;gap:6px;padding-top:12px;border-top:1px solid var(--dv-line)}
+.dv-track-year{color:var(--dv-accent)}
+.dv-track-name{font-size:clamp(1.25rem,1rem + 1vw,2rem);font-weight:800;line-height:1;letter-spacing:-.04em;text-transform:uppercase;overflow-wrap:anywhere}
+.dv-track-place{color:var(--dv-dim)}
+
+/* Closing call to action, ending on the developer's name set across the full width. */
+.dv-outro{position:relative;padding:clamp(80px,12vw,180px) var(--dv-pad) 0;overflow:hidden}
+.dv-outro h2{max-width:22ch;margin:18px 0 32px;font-size:clamp(2rem,1.2rem + 3.2vw,4.5rem);font-weight:600;line-height:1.02;letter-spacing:-.045em;color:var(--dv-ink)}
+.dv-outro h2 em{font-style:normal;color:var(--dv-dim)}
+.dv-outro-links{display:flex;flex-wrap:wrap;gap:12px}
+.dv-pill{display:inline-flex;align-items:center;gap:10px;padding:16px 24px;border-radius:99px;background:var(--dv-ink);color:var(--dv-bg);font-weight:700;transition:background .3s,color .3s}
+.dv-pill .icon{width:16px;height:16px;transition:transform .4s var(--dv-ease)}
+.dv-pill:hover{background:var(--primary);color:#fff}.dv-pill:hover .icon{transform:rotate(45deg)}
+.dv-pill-ghost{background:none;color:var(--dv-ink);box-shadow:inset 0 0 0 1px var(--dv-line)}
+.dv-shell .dv-outro-word{margin:clamp(40px,8vw,120px) 0 -.18em;font-size:clamp(3rem,calc(128vw / var(--chars,8)),20rem);font-weight:800;line-height:.8;letter-spacing:-.07em;text-transform:uppercase;white-space:nowrap;color:color-mix(in srgb,var(--dv-ink) 14%,transparent);-webkit-text-stroke:max(1.5px,.017em) color-mix(in srgb,var(--dv-ink) 80%,transparent)}
+
+/* Tablets and phones: one column, no pinned panels. */
+@media(max-width:850px){
+ .dv-shell{margin-top:-80px;padding-top:80px}
+ .dv-hero{min-height:calc(100svh - 80px);gap:22px}
+ .dv-hero-meta,.dv-section-head{grid-template-columns:auto 1fr}
+ .dv-hero-meta>:nth-child(3),.dv-section-head>p{grid-column:1/-1}
+ .dv-hero-foot{grid-template-columns:1fr}
+ .dv-row-link{grid-template-columns:auto 1fr;gap:6px 16px}
+ .dv-row-name{grid-column:1/-1;grid-row:2}
+ .dv-row-meta{grid-column:2;grid-row:1;justify-content:flex-end}
+ .dv-row-arrow{width:40px;height:40px}
+ .dv-about-text{margin-left:0}
+ .dv-history-text{margin-left:0}
+ .dv-people-grid{grid-template-columns:1fr 1fr}
+ .dv-panel{position:relative;top:auto;height:auto;min-height:78svh}
+ .dv-panel-meta{grid-template-columns:1fr 1fr}
+ .dv-panel-cta{grid-column:1/-1;justify-self:start}
+ .dv-track-grid{grid-template-columns:1fr 1fr}.dv-track-item:nth-child(n){margin-top:0}.dv-track-item:nth-child(2n){margin-top:40px}
+}
+@media(prefers-reduced-motion:reduce){
+ .dv-grain,.dv-hero:before,.dv-scroll-cue,.dv-display,.dv-profile-logo{animation:none}
+ .dv-row-link:before,.dv-row-name-text,.dv-panel-image,.dv-track-photo img{transition:none}
+}
+
+/* Developer page: scroll-driven transitions between sections, in the manner of award-winning studio sites. Each runs on
+   the scroll position itself (CSS scroll-driven animations), so it plays forwards and backwards with the scroll. Only
+   on wide screens without reduced motion, and only where the browser supports them; elsewhere the page simply sits in
+   its final state.
+   - The hero drifts up and fades as it leaves.
+   - Each section's rule draws across from the left, then its number, title and note rise out of a mask in turn.
+   - Each section's content opens from a rounded, inset curtain as it rises into view, and dims a little as it leaves
+     the top, so the next section takes over.
+   - "THE TEAM" slides sideways, track-record photos move within their frames, and the closing name slides in. */
+@supports (animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference) and (min-width:851px){
+  .dv-profile-hero{animation:dv-hero-out linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+  @keyframes dv-hero-out{to{opacity:.15;transform:translateY(18%) scale(.96)}}
+
+  .dv-profile-page .dv-section-head{position:relative;border-top-color:transparent;view-timeline:--dv-head block}
+  .dv-profile-page .dv-section-head:before{content:'';position:absolute;top:-1px;left:0;right:0;height:1px;background:var(--dv-line);transform-origin:left;animation:dv-rule linear both;animation-timeline:--dv-head;animation-range:entry 0% entry 100%}
+  @keyframes dv-rule{from{transform:scaleX(0)}}
+  .dv-profile-page .dv-section-head>*{animation:dv-head-in linear both;animation-timeline:--dv-head;animation-range:entry 30% cover 30%}
+  .dv-profile-page .dv-section-head>:nth-child(2){animation-range:entry 45% cover 35%}
+  .dv-profile-page .dv-section-head>:nth-child(3){animation-range:entry 60% cover 40%}
+  @keyframes dv-head-in{from{clip-path:inset(0 0 100% 0);transform:translateY(110%)}to{clip-path:inset(0 0 -20% 0);transform:none}}
+
+  .dv-profile-page :is(.dv-about-text,.dv-history-text,.dv-people-grid,.dv-track-grid){
+   animation:dv-curtain linear both,dv-dim linear both;animation-timeline:view(),view();animation-range:entry 0% cover 30%,exit 30% exit 100%}
+  @keyframes dv-curtain{from{clip-path:inset(10% 7% 0 7% round 28px);transform:translateY(80px)}to{clip-path:inset(-200px -100vw round 0px);transform:none}}
+  @keyframes dv-dim{to{opacity:.25}}
+
+  .dv-people-word{animation:dv-drift linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes dv-drift{from{translate:12% 0}to{translate:-12% 0}}
+  .dv-track-photo img{scale:1.16;animation:dv-parallax linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes dv-parallax{from{translate:0 -7%}to{translate:0 7%}}
+  /* Ends once the word is fully in view: it sits at the foot of the page, so it can never scroll up to mid-screen. */
+  .dv-shell .dv-outro-word{animation:dv-slide-in linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+  @keyframes dv-slide-in{from{translate:-18% 0;opacity:0}}
+ }
+}
